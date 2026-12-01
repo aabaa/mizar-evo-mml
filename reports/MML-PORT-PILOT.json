@@ -80,6 +80,7 @@
       "provenance/tarski_0.notice",
       "provenance/xboole_0.notice",
       "provenance/xboole_1.notice"
-    ]
+    ],
+    "concurrent_owner_commit_preserved": "d71a64309d1d5d3c8376bfb5bb41a5e08aef4f3a: owner README license policy and already-staged readiness artifacts; not amended or reverted"
   }
 }

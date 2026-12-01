@@ -1,0 +1,75 @@
+{
+  "schema_version": 1,
+  "release": {
+    "mizar": "8.1.15",
+    "mml": "5.106.1517",
+    "date": "2026-11-07"
+  },
+  "archive": {
+    "uri": "https://mizar.uwb.edu.pl/~softadm/pub/system/i386-linux/mizar-8.1.15_5.106.1517-i386-linux.tar",
+    "sha256": "2ca6aa03a8a19aa1d96e4d80c15e32b59bd789c9aff7b0ca9168834c468e8637",
+    "bytes": 55941120
+  },
+  "license": "GPL-3.0-or-later",
+  "license_documents": [
+    {
+      "path": "licenses/COPYING.GPL",
+      "archive_member": "mizdoc.tar.gz:./COPYING.GPL",
+      "sha256": "8ceb4b9ee5adedde47b31e975c1d90c73ad27b6b165a1dcd80c7c545eb65b903"
+    },
+    {
+      "path": "licenses/COPYING.interpretation",
+      "archive_member": "mizdoc.tar.gz:./COPYING.interpretation",
+      "sha256": "f7e7279f10f7cd50d189db71c38f169493fae09f6078053074f4882b8e5caad8"
+    }
+  ],
+  "sources": [
+    {
+      "article": "TARSKI",
+      "items": [
+        "def 3"
+      ],
+      "role": "selected",
+      "archive_member": "mizshare.tar.gz:./mml/tarski.miz",
+      "sha256": "77b9714ef37fcfd4196c3815828e4004687008f446ec9bb5e4ae0401c74d7ae0",
+      "source_uri": "https://mizar.uwb.edu.pl/version/current/mml/tarski.miz"
+    },
+    {
+      "article": "XBOOLE_0",
+      "items": [
+        "def 1",
+        "def 2",
+        "def 3",
+        "def 4"
+      ],
+      "role": "selected",
+      "archive_member": "mizshare.tar.gz:./mml/xboole_0.miz",
+      "sha256": "039b9d989864a387dd34584be4558458b66b6ef8d99c72c4d78df9fb2f617fbd",
+      "source_uri": "https://mizar.uwb.edu.pl/version/current/mml/xboole_0.miz"
+    },
+    {
+      "article": "XBOOLE_1",
+      "items": [
+        "1",
+        "2",
+        "7",
+        "17",
+        "19",
+        "23"
+      ],
+      "role": "selected",
+      "archive_member": "mizshare.tar.gz:./mml/xboole_1.miz",
+      "sha256": "6561c5eb6f3b401ff4520cb68d934981d1cc53ff97fb17930c56d2be08378fc6",
+      "source_uri": "https://mizar.uwb.edu.pl/version/current/mml/xboole_1.miz"
+    },
+    {
+      "article": "TARSKI_0",
+      "items": [],
+      "role": "foundation_reference_only",
+      "archive_member": "mizshare.tar.gz:./mml/tarski_0.miz",
+      "sha256": "fa177f37eb4d22f72c48c782b55b164672106527fd5895a044c220712096a391",
+      "source_uri": "https://mizar.uwb.edu.pl/version/current/mml/tarski_0.miz"
+    }
+  ],
+  "policy": "Archive bytes and member hashes are authoritative; current URLs are browsing links only. Do not import whole articles. No upstream signature or authenticated checksum is asserted."
+}

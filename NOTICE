@@ -1,0 +1,50 @@
+MML Boolean sets pilot — selected license: GPL-3.0-or-later (L1).
+
+Source: Mizar 8.1.15 / MML 5.106.1517, release 2026-11-07.
+Archive and article hashes/URIs: provenance/mml-source.lock.json.
+
+TARSKI, “Tarski Grothendieck Set Theory”, by Andrzej Trybulec.
+Received January 1, 1989.
+Copyright (c) 1990-2026 Association of Mizar Users
+           (Stowarzyszenie Uzytkownikow Mizara, Bialystok, Poland).
+
+XBOOLE_0, “Boolean Properties of Sets - Definitions”, by Library Committee.
+Received April 6, 2002.
+XBOOLE_1, “Boolean Properties of Sets - Theorems”, by Library Committee.
+Received April 08, 2002.
+Copyright (c) 2002-2026 Association of Mizar Users
+           (Stowarzyszenie Uzytkownikow Mizara, Bialystok, Poland).
+
+Original notice (retained):
+This code can be distributed under the GNU General Public Licence
+version 3.0 or later, or the Creative Commons Attribution-ShareAlike
+License version 3.0 or later, subject to the binding interpretation
+detailed in file COPYING.interpretation.
+See COPYING.GPL and COPYING.CC-BY-SA for the full text of these
+licenses, or see http://www.gnu.org/licenses/gpl.html and
+http://creativecommons.org/licenses/by-sa/3.0/.
+
+This port elects only the GPL route. The original GPL text, including its
+warranty disclaimer, is retained at licenses/COPYING.GPL, and the binding
+interpretation at licenses/COPYING.interpretation. LICENSE is the repository
+GPL v3 text. Ported/adapted content is licensed GPL version 3 or any later version.
+The original alternative-license notice above does not change this election.
+
+Modification record, 2026-12-02, mizar-evo-mml contributors:
+Selected only the eleven scoped definitions/results; restated their interface
+in mathematical notation and organized it by subject. No executable translated
+proof is supplied or certified by this record. Future translations must retain
+these notices, source item links, and dated modification records.
+
+Source dependencies include TARSKI_0 foundations and TARSKI construction and
+replacement/separation results; they are referenced, not migrated or accepted.
+Any later inclusion of dependency source must retain its own notices.
+
+Convey covered source/adaptations under GPL-3.0-or-later, preserving notices,
+license, warranty disclaimer and modification records. Conveying non-source
+forms requires Corresponding Source under the GPL's applicable conditions.
+The binding interpretation treats MML environment use as linking/combination.
+Repository separation from MIT mizar-evo is not a copyleft exemption: apply
+GPL obligations to covered combined mathematical works. Using MIT checker
+services does not relicense this library or authorize copying it into MIT-only
+source. No license compatibility exemption is claimed for consumer distribution.

@@ -1,0 +1,85 @@
+{
+  "task": "MML-PORT-PILOT",
+  "status": "stopped_prerequisite",
+  "recorded_utc": "2026-12-01T22:52:05.086304+00:00",
+  "freeze_commit": "55305d99f6546257ffdd99b4713230ea2492f264",
+  "destination_revision": "b1375e1c8f873dc9f1961b7a48af72ff94c80832",
+  "readiness": {
+    "prerequisite": "Normal membership proof checking, checked library definitions/dependencies, and justified set constructions",
+    "source_inspections": [
+      {
+        "path": "crates/mizar-resolve/src/names.rs",
+        "line": 7623,
+        "sha256": "f406bab909204314b32d70bf96625b2b83a68f864c1731b7467c29c13a86df41"
+      },
+      {
+        "path": "crates/mizar-checker/src/type_checker.rs",
+        "line": 10525,
+        "sha256": "9f78db843d37ff9ec77943cd36acd9ad7b970cde1eb6b4e50a58abbe0df7cc91"
+      },
+      {
+        "path": "crates/mizar-resolve/src/symbols.rs",
+        "line": 7229,
+        "sha256": "f646790815618cb51d4bfabfdcf7ea891b8552d375d2b7de7f8d450a614ae715"
+      },
+      {
+        "path": "crates/mizar-lsp/src/main.rs",
+        "line": 32,
+        "sha256": "e7793b8259903728ede00a81a777e5e089e6e37816e6469da8f53f1cfbe4cb13"
+      }
+    ],
+    "cli_probe": {
+      "argv": [
+        "/home/nakasho/mizar-evo/target/debug/mizar",
+        "build",
+        "--workspace",
+        "/home/nakasho/mizar-evo-mml",
+        "--target",
+        "mathematics.set_theory.boolean_sets"
+      ],
+      "exit_code": 3,
+      "stdout": "",
+      "stderr": "mizar: filesystem build bootstrap is unavailable\n",
+      "elapsed_seconds": 0.0027175848372280598,
+      "binary_sha256": "bdf5bee94f3bd6962b56e3766ca02d003c36ddc7a7a03a8ad272c1712e069c94",
+      "provenance": "Existing binary build provenance is unverified; observation is corroborated by tracked source and earns no proof credit.",
+      "interpretation": "Filesystem bootstrap unavailable before any source checking. This is not a negative mathematical proof test."
+    }
+  },
+  "proof_results": {
+    "accepted_results": 0,
+    "invalid_premise_rejections": 0,
+    "completed_downstream_examples": 0,
+    "completed_boundary_controls": 0,
+    "certified_imports": 0
+  },
+  "measurements": {
+    "authored_port_proof_lines": 0,
+    "accepted_proof_length": null,
+    "manual_proof_effort_minutes": null,
+    "verification_seconds": null,
+    "import_seconds": null,
+    "reused_proved_lemmas": 0,
+    "unavailable_reason": "Normal checking prerequisite failed before proof development; no proof/import costs or manual proof timing can be measured. CLI process duration is a readiness observation only."
+  },
+  "unresolved_obligations": [
+    "Relative universe/membership/extensionality/construction correspondence; no TARSKI_0:1 import",
+    "Destination empty-set, union and intersection existence, uniqueness, sethood and declared properties"
+  ],
+  "boundaries": {
+    "destination_git_status": "",
+    "destination_writes": false,
+    "pushed": false,
+    "unowned_untracked_files_preserved": [
+      "doc/design/correspondence.md",
+      "provenance/README.md",
+      "provenance/boolean-sets.tsv",
+      "provenance/licenses/COPYING.interpretation",
+      "provenance/source-lock.json",
+      "provenance/tarski.notice",
+      "provenance/tarski_0.notice",
+      "provenance/xboole_0.notice",
+      "provenance/xboole_1.notice"
+    ]
+  }
+}

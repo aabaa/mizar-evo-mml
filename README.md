@@ -1,14 +1,14 @@
 # mizar-evo-mml
 
-MML port for mizar-evo — selective migration of the Mizar Mathematical Library (GPL-3.0).
+A natively written mathematics library for mizar-evo, built with the Mizar Mathematical Library (MML) as its specification and coverage reference. Licensed under the MIT License.
 
 ## Design principles
 
 - The directory structure does NOT mirror MML's file layout. Content is organized by mathematical subject, following the structure of the Iwanami Dictionary of Mathematics.
-- Each ported item carries a link to its source theorem in MML; that link is the traceability mechanism. Structural correspondence with MML is not maintained.
+- Each item carries a link to its source theorem in MML; that link is the traceability mechanism. Structural correspondence with MML is not maintained.
 - MML serves as the specification and coverage reference — what a mature library contains, and in what dependency order. The corpus itself is written natively in mizar-evo's idiom rather than translated from MML's text.
 
 ## License policy
 
-- Items migrated from MML are derivative work and stay GPL-3.0, labeled as such.
-- Content that must be MIT-licensed is created by re-formalization only: the theorem's facts are restated and the definitions and proofs are made originally. Migrated content is never relabeled.
+- This repository is MIT-licensed: the corpus is written natively (re-formalization — theorem facts restated, definitions and proofs made originally), so it is original work.
+- Material migrated from MML is derivative work under GPL and is NOT part of the MIT corpus. A migrated sample kept for measurement or reference must live in a clearly marked area with its GPL labeling intact.

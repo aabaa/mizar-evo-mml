@@ -9,6 +9,24 @@ A natively written mathematics library for mizar-evo, built with the Mizar Mathe
 - MML serves as the specification and coverage reference — what a mature library contains, and in what dependency order. The corpus itself is written natively in mizar-evo's idiom rather than translated from MML's text.
 - Definitions are rebuilt on mizar-evo's own mechanisms — templates, algorithmic definitions, and its inheritance structure — not transliterated from Mizar's idioms.
 
+
+## Library construction and dependency discipline
+
+- Build mathematical concepts and their reusable definitions first, in actual dependency order. Add the basic lemmas needed to use those concepts, then selectively re-formalize further results from MML. Coverage is a research goal, not a requirement to reproduce every source article or theorem.
+- Use one canonical definition for each mathematical concept where appropriate. Prefer genuinely reusable abstractions (templates, structures, inheritance and verified algorithms) over repeated specialized definitions or proofs. Do not force abstraction where it makes the mathematical interface or dependencies worse.
+- Organize by mathematical subject, but distinguish the subject taxonomy from the module dependency DAG. Keep modules coherent and reasonably small. Put cross-theory results in modules that depend on the relevant theories, not in a foundational module merely because one of its objects occurs in the statement.
+- Keep imports and re-exports as narrow as practical. Avoid a mandatory all-library prelude, broad facade imports in foundational modules, and unnecessary transitive dependencies. Keep implementation-only lemmas private; separate optional clusters, registrations, reductions, overloads and notation when the language's visibility rules permit. Preserve mathematical meaning and downstream visibility when optimizing imports.
+- Maintain a small, stable, independently usable foundational core (sets, relations, functions, natural numbers, integers, finite collections and induction as required). The core must not depend on advanced mathematics or application-specific libraries. General mathematics and external projects such as mizar-evo-formal and Oirase may share this core without importing the whole library. Exact boundaries follow actual mathematical dependencies and consumer needs; no premature repository split or fixed module-size quota.
+- Keep global theorem discovery separate from import visibility and proof execution. Use the processor's dependency analysis, policy checking and import optimization as they become available; do not invent replacement semantics or treat a tool that is only specified as implemented. Use the existing module graph and verification results for reviews until those facilities are ready.
+- Preserve source provenance for reference-derived concepts and results (MML version and stable article/item identifier or link). For new supporting material without a corresponding MML item, record that it is original rather than inventing a correspondence. Preserve the license policy below: native re-formalization is not textual translation, and derivative samples must not enter the MIT corpus.
+- Distinguish drafted definitions/statements from mechanically accepted ones. Verify against the actual mizar-evo revision; record unsupported features and blockers without weakening the mathematical statement, inventing syntax, introducing unproved assumptions or counting a parser-only check as a proof. Do not make an unrelated processor capability gap a blanket stop for independent library design.
+
+## Review and improvement workflow
+
+Development proceeds on mathematical concepts and their real prerequisites. At the owner's request, review the current repository and register actionable improvements in GitHub Issues rather than maintaining a duplicate review backlog or rewriting active work. Check existing open issues before adding another.
+
+Reviews focus on mathematical correctness and statement fidelity, canonical definitions and abstraction, dependency direction and import closure, exported interface and automatic-reasoning footprint, proof duplication and provenance/license separation, and actual verification status. Use concrete file/item references and distinguish observed defects from design suggestions or unverified risks. For each actionable finding, state the problem, a minimal proposed correction and a checkable completion condition; link related issues when necessary. Processor limitations are reported separately to the processor's existing TODO workflow, rather than being hidden by library workarounds. Avoid mandatory recurring audits, arbitrary quotas and unnecessary administrative gates.
+
 ## License policy
 
 - This repository is MIT-licensed: the corpus is written natively (re-formalization — theorem facts restated, definitions and proofs made originally), so it is original work.

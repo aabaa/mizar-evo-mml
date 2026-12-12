@@ -1,0 +1,4 @@
+rank	article	miz_member	bytes	lines	miz_sha256	abs_sha256	D	T	S	unnumbered	cluster	bound	identify	reduce	alias	reserve	support	canceled_D	canceled_T	distinct_targets	cited_articles	closure_size
+ext	hidden	./mml/hidden.miz	1265	47	6bc95ade60e9799a0fab227aef17c1237cff0b3faffa7ebf29df65267e4facf4	b190e6822fa4909b2bdc07e78f771e84820897961766632c70d3b4329cf3fe46	0	0	0	4	0	0	0	0	1	0	0	0	0	0	0	0
+ext	tarski_0	./mml/tarski_0.miz	1486	54	fa177f37eb4d22f72c48c782b55b164672106527fd5895a044c220712096a391	0464611070fcfc81cb3a588fee470358198dff781fe78f1e1cde56ed42cf2a83	0	5	1	0	0	0	0	0	0	2	0	0	0	0	0	1
+ext	tarski_a	./mml/tarski_a.miz	1965	54	55b7bcc64beb49f2689c3aad8c79a1d9f1c31b3c4a4c251c834148039db668cc	3789ec471fe34014ced3aa51925d471d1e53594654345ff5a6ab01ee17fb4b5b	0	1	0	0	0	0	0	0	0	2	0	0	0	0	0	3

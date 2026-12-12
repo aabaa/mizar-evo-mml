@@ -1,0 +1,17 @@
+article	key	kind	miz	abs	markers	outer_types	head	constructors	citations	local	checks
+hidden	A29	mode	27	29	-	-	-	-	-	-	-
+hidden	A33	mode	31	33	-	-	-	-	-	-	-
+hidden	A37	pred	35-37	37-39	l36	-	-	-	-	-	reflexivity symmetry
+hidden	A43	antonym	41	43	l42	-	-	-	-	-	-
+hidden	A47	pred	45	47	l46	-	-	-	-	-	-
+tarski_0	A21	reserve	19	21	-	-	-	-	-	-	-
+tarski_0	A22	reserve	20	22	-	-	-	-	-	-	-
+tarski_0	T1	theorem	23-24	25-26	-	obj	-	hidden.M1 hidden.M2	-	-	-
+tarski_0	T2	theorem	27-28	29-30	i30	set set	-	hidden.M2 hidden.M1 hidden.R2 hidden.R1	-	-	-
+tarski_0	T3	theorem	31-34	33-36	s34	obj obj	-	hidden.M1 hidden.M2 hidden.R2 hidden.R1	-	-	-
+tarski_0	T4	theorem	37-41	39-43	s41 s43	set	-	hidden.M2 hidden.M1 hidden.R2	-	-	-
+tarski_0	T5	theorem	44-45	46-47	i47 s47	obj set	-	hidden.M1 hidden.M2 hidden.R2	-	-	-
+tarski_0	S1	scheme	48-54	50-54	s52 p53 s54	set	-	hidden.M2 hidden.M1 hidden.R2 hidden.R1	-	-	-
+tarski_a	A24	reserve	23	24	-	-	-	-	-	-	-
+tarski_a	A25	reserve	24	25	-	-	-	-	-	-	-
+tarski_a	T1	theorem	50-54	51-55	s52 i53 s54 i55	set	-	hidden.M2 1.R2 1.R1 1.R3	-	-	-

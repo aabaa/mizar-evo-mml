@@ -2,7 +2,9 @@
 
 English canonical research note, 2026-12-12 · [Issue #3](https://github.com/aabaa/mizar-evo-mml/issues/3) · [initial research](https://github.com/aabaa/mizar-evo-mml/issues/3#issuecomment-7648159601) · [owner decision](https://github.com/aabaa/mizar-evo-mml/issues/3#issuecomment-7648566905)
 
-**Foundation decision.** [Processor #32](https://github.com/aabaa/mizar-evo/issues/32) supersedes the conflicting parts of [Phase 3E §3.1, M-04/M-05](https://github.com/aabaa/mizar-evo/blob/092f6fc3c688420c1fa8e80d789cb806d91ab37f/doc/design/spec_phase3e_review_resolution.md#31-tg-and-source-setmembership-m-04-m-05) and their consequences. [MML #3](https://github.com/aabaa/mizar-evo-mml/issues/3#issuecomment-7649612512) applies that decision to this design. [Base #1](https://github.com/aabaa/mizar-evo-base/issues/1#issuecomment-7649612108) withdrew the singleton-image proposal in [Base draft 88822d8](https://github.com/aabaa/mizar-evo-base/blob/88822d861a07d76ce689100cb05bdb67c83c36ec/foundation/design.md), including the associated pure-set embedding and conversions. The revised specification and Base declaration pins still need review before any contract freeze.
+**Design target.** The [owner's review of #4](https://github.com/aabaa/mizar-evo-mml/pull/4#issuecomment-7651579101) adopts [processor draft #33 at 5e1d429e](https://github.com/aabaa/mizar-evo/blob/5e1d429ed1ef6654bcad767369b020c870c42dbe/doc/design/spec_32_tg_membership.md) for correspondence. Design review passed. Integration, admission and compatible declaration pins remain open. The last admitted [English specification at 092f6fc3](https://github.com/aabaa/mizar-evo/tree/092f6fc3c688420c1fa8e80d789cb806d91ab37f/doc/spec/en) remains the historical pin.
+
+[Processor #32](https://github.com/aabaa/mizar-evo/issues/32) supersedes the conflicting parts of [Phase 3E §3.1, M-04/M-05](https://github.com/aabaa/mizar-evo/blob/092f6fc3c688420c1fa8e80d789cb806d91ab37f/doc/design/spec_phase3e_review_resolution.md#31-tg-and-source-setmembership-m-04-m-05) and their consequences. [MML #3](https://github.com/aabaa/mizar-evo-mml/issues/3#issuecomment-7649612512) applies that decision here. [Base #1](https://github.com/aabaa/mizar-evo-base/issues/1#issuecomment-7649612108) withdrew the singleton-image proposal in [Base draft 88822d8](https://github.com/aabaa/mizar-evo-base/blob/88822d861a07d76ce689100cb05bdb67c83c36ec/foundation/design.md), including the associated pure-set embedding and conversions.
 
 **Source evidence is ready for X-ORDER review.** The [ordered inventory](first100/articles.tsv) starts at `tarski` and ends at `seq_2`. Rank 101 is `margrel1`. The [extraction record and item index](first100/README.md) explain how to reproduce the boundary and inspect each result. The [subject map](first100/subjects.tsv) proposes destinations and highlights conditions for all 100 articles. Every row still needs native correspondence and verification. No handoff, contract, proof or gate is accepted here.
 
@@ -44,15 +46,24 @@ The [frozen pilot](../../mathematics/set_theory/boolean_sets/README.md#open-obli
 
 ### Which predicate does `in` denote?
 
-The designated primitive predicate has static signature `object × set` and denotes ordinary TG membership. The spelling `in` also admits ordinary predicate definitions. The locked [HIDDEN and TARSKI declarations](first100/README.md#membership-identities) and [PBOOLE D1](first100/items-26-53.tsv) illustrate why the distinction matters.
+The [implicit prelude](https://github.com/aabaa/mizar-evo/blob/5e1d429ed1ef6654bcad767369b020c870c42dbe/doc/spec/en/12.modules_and_namespaces.md#123-import-statements) supplies one non-Template primitive `miz_core.in` of static signature `object × set`. Authenticate the [virtual module](https://github.com/aabaa/mizar-evo/blob/5e1d429ed1ef6654bcad767369b020c870c42dbe/doc/spec/en/23.package_management_and_build_system.md#232-versioning-and-dependency-resolution) by (language edition, authenticated TG interface digest, `miz_core`) and check its designated declaration, signature and trusted basis against Foundation. Reject missing, conflicting or stale authority. This semantic dependency creates no Cargo package. The target label `TGMembership` supplies no theorem.
 
-At rank 40, PBOOLE D1 defines `X in Y` for families indexed by I to mean that each X(i) belongs to Y(i) for i in I. For empty I this is vacuously true even for X = Y. Preserve the nonempty-index condition on asymmetry (A76). Applying primitive membership directly to the two family graphs would change the statement. For PBOOLE D21 (2447–2450), prove the pointwise characterization of equality under its nonempty-index premise. Logical equality and its negation remain primitive.
+Keep the [locked constructor identities](first100/README.md#membership-identities) distinct in the record. Neither the index, the spelling nor universal TG sethood proves correspondence.
+
+| Legacy occurrence | Native target and proof still required |
+| --- | --- |
+| HIDDEN A47 · `hidden.R2` | Map the object and set in that order to positive `miz_core.in`. Justify the TG interpretation over the full domain. Check both atoms in TARSKI D3 against this root. |
+| TARSKI A60 · `1.R2` | Preserve the restriction to two sets as a coherent refinement of the **same** root. Check the original guards and prove any native description equivalent to the earlier atom in the old signature. Prove asymmetry separately using pairing and regularity. The primitive needs no user definition. |
+| [PBOOLE D1](first100/items-26-53.tsv) · `40.R1` | Use a **separate ordinary root** for families X and Y of type `ManySortedSet of I`. Prove that `X in Y` holds iff X(i) ∈ Y(i) for every object i with i ∈ I. The index guard uses `hidden.R2`. Under that guard justify both evaluations and their set typing, then use `1.R2` for the component comparison. Membership of the family graphs would change the statement. |
+
+For I = ∅ the family predicate holds even for X = Y. PBOOLE A76 refines that family root under I ≠ ∅. Check coherence and prove asymmetry by choosing an index and applying component asymmetry there. For D21 (2447–2450) prove the pointwise characterization of equality under its nonempty-index premise. Logical equality and its negation remain fixed.
 
 These schematic checks have not been executed. Take x as an object, S as a set and R as a OneSorted Structure with a set-valued carrier. Let H justify the mathematical sethood of R. Assume only the indicated declarations are in scope.
 
 | Occurrence or change | Expected checking stage and obligation |
 | --- | --- |
 | `x in S`, `R in {R}` | Both form primitive applications. The first is a proposition to establish when claimed. The second follows from the ordinary singleton law and identity. |
+| A local `in` has the same signature as the imported primitive | The local root wins the tie. Write `x miz_core.in S` for the primitive. If a variable shadows the qualifier, use `import miz_core as C;` in the prelude with C fresh, then `x C.in S`. Reject unresolved qualification without fallback. |
 | `x in R` with only the primitive visible | Static refusal without admitted set typing for R, even given H. No implicit carrier projection. Explicit `x in R.carrier` uses the primitive. |
 | Import an admitted `object × OneSorted` predicate named `in` | Resolve `x in R` to that ordinary root. Its carrier-membership definition unfolds to `x in R.carrier`. Check qualification against the same declaration. Removing visibility restores the previous refusal. |
 | `reconsider A = R as set by H;` then `x in A` | Check H against the full target guard. The scoped binding preserves A = R. With the primitive alone, the right operand is R itself. No carrier extraction or executable conversion occurs. |
@@ -60,7 +71,11 @@ These schematic checks have not been executed. Take x as an object, S as a set a
 
 Resolve role and lexical visibility first. Check static argument compatibility and compare instantiated signatures with full actuals, operand mappings and admitted same-value views against **all** viable candidates. Apply the existing tie rules to the greatest candidates (§19.4). A failed obligation after selection cannot trigger another search. Keep binder and iteration roles separate.
 
-Apply TG rules, including direct membership bounds for comprehension, only through the primitive identity. Preserve resolved identities through Core, VC, ATP, imports, proof and cache keys, raw Reflection heads and semantic Reflection indices T/I/G. Recheck affected evidence when visibility, resolution or the foundation pin changes.
+Compose operand permutations and signs through synonyms, antonyms and segment negation. For example, if `A contains x` denotes `x miz_core.in A` and `exclude` is its antonym, `A does not exclude x` restores positive membership with x first. Keep distinct mappings and signs separate during resolution. Check each refinement against its unique earlier signed application under all guards and on overlaps, excluding pending facts from its own coherence proof.
+
+Expand a [predicate chain](https://github.com/aabaa/mizar-evo/blob/5e1d429ed1ef6654bcad767369b020c870c42dbe/doc/spec/en/14.formulas.md#1421-predicate-applications) as an ordered, left-associated conjunction. Share only the last written ordinary term before permutation. Thus `A contains x in B` gives `x miz_core.in A & x in B`. Preserve both source roles of x. Resolve, type and admit each constituent independently, including its guards and local negation. Each `=` or `<>` stays binary. No transitivity or static fact follows from chaining.
+
+Use TG membership laws and direct comprehension bounds only for the mapped **positive** primitive atom. Preserve the instance, operands, sign, views, coherence dependencies and source roles through Core, VC, ATP, Kernel, imports and cache keys. Distinguish raw Reflection heads from semantic indices T/I/G. Reject changed evidence origins even with identical CNF. Recheck affected claims on visibility, resolution or foundation changes.
 
 ### Remaining correspondence checks
 
@@ -71,14 +86,37 @@ Apply TG rules, including direct membership bounds for comprehension, only throu
 
 ## Dependency-ready examples
 
-Follow the reviewed [ready order](https://github.com/aabaa/mizar-evo/blob/7f5d58ad9d4c2bd4267d9b0b5d1a9e790ea7d37f/doc/design/todo.md#ready-order). F concerns prerequisite contracts, I accepted implementation inputs and V extra final checks, also inherited along I edges. External rows need a decision or pinned receipt. X-ORDER takes PLAN.
+Use [#28's reviewed order](https://github.com/aabaa/mizar-evo/blob/7f5d58ad9d4c2bd4267d9b0b5d1a9e790ea7d37f/doc/design/todo.md#ready-order) with [#33's proposed amendments](https://github.com/aabaa/mizar-evo/blob/5e1d429ed1ef6654bcad767369b020c870c42dbe/doc/design/todo.md#membership-amendment-proposal) for planning. F concerns prerequisite contracts, I accepted implementation inputs and V extra final checks, also inherited along I edges. External rows need a decision or pinned receipt. X-ORDER takes PLAN.
 
-[Phase 5a coordination](https://github.com/aabaa/mizar-evo/issues/30#issuecomment-7649613722) keeps disjoint repairs running against their frozen contracts, baselines and evidence. Before R0, reconcile any grammar, source-test and evidence-identity impact with the processor owner. Changes of scope, base or custody require separate review and authorization. Preserve independent review, approved renewal, unfiltered real-solver regression on the exact combined commit/tree and fresh signed prior-main admission. Phase 5b requires explicit owner permission.
+[Phase 5a coordination](https://github.com/aabaa/mizar-evo/issues/30#issuecomment-7649613722) keeps disjoint repairs running against their frozen contracts, baselines and evidence. Before R0, [reconcile R-ATP](https://github.com/aabaa/mizar-evo/issues/30#issuecomment-7651586563) and any grammar, source-test and evidence-identity impact with the processor owner. Changes of scope, base or custody require separate review and authorization. Preserve independent review, approved renewal, unfiltered real-solver success on the exact combined commit/tree and fresh signed prior-main admission. Phase 5b requires explicit owner permission.
 
-1. X-BASE needs S-PKG at F and R0 at I. Pin package/version/source key, bytes and digest, module, typed declarations, assumptions and locations. Recheck inherited identities on each extension. M-SEQ needs X-BASE at F and S-LOCAL plus X-BASE at I. M1a consumes M-SEQ, S-PKG and S-CLAIM. Require the normal proof route and a well-formed unproved obligation when the second inclusion is removed.
-2. M1b needs M1a and S-IMPORT, with SAT-CHECK at V. Check strict closure, atomic export and an accepted contract-only importing client. Reject stale identity, weaker cache and interrupted publication. After X-ORDER and M1b reuse that client for X-MML. Chain three inclusions with two citations, removing the middle premise as a control. Escalate missing structured proof support to M-PROOF. Record an original example separately.
-3. For constructions use M-DEF with X-REL at F and M-ACT, M1a and X-REL at I. Prove the empty construction and T2, intersection and T17/T19, union and T7 as each becomes ready. Combine them in the [downstream tests](../../mathematics/set_theory/boolean_sets/README.md#test-matrix), then T23. BOOLE T1–T8 form a small whole-article candidate once difference and symmetric difference are included. Unsupported syntax or timeout cannot satisfy a proof negative.
-4. Reconcile every article. X-MML adds X-STD, S-REFINE and S-DEPS at V. [G2](https://github.com/aabaa/mizar-evo/blob/7f5d58ad9d4c2bd4267d9b0b5d1a9e790ea7d37f/doc/design/release_criteria.md#g2--native-library-covering-at-least-100-legacy-mml-articles) requires the whole candidate checked under release policy, without placeholders. Use compatible processor, Base, MML and Formal pins and common toolchain and evidence identities. Include the same closure in G1 performance and G3 independent validation. G3 also requires X-FORMAL, independent obligations and checked sufficiency of production obligations, with production validity assessed separately.
+### First source pair
+
+Base alone owns `SubsetDef`. The [exact pilot](https://github.com/aabaa/mizar-evo/blob/5e1d429ed1ef6654bcad767369b020c870c42dbe/doc/design/todo.md#first-source-pairs-to-freeze) below is unexecuted. X-BASE needs S-PKG at F and R0 at I. Pin the Foundation revision, package/version/source key, bytes and digest, module, typed declarations, dependencies, assumptions and locations. Recheck inherited identities on each extension. Require both `in` occurrences to select positive `miz_core.in` with x first. A primitive-only prelude may refuse unsupported competition without waiting for general overloads or chains.
+
+```mizar
+definition
+  let X, Y be set;
+  pred SubsetDef: X c= Y means
+    for x being object st x in X holds x in Y;
+end;
+
+theorem SubsetTrans:
+  for X, Y, Z being set st X c= Y & Y c= Z holds X c= Z
+  by SubsetDef;
+```
+
+1. **M-SEQ and M1a.** Use the actual Base source and prelude locally. Add the theorem there and check `SubsetTrans` by `SubsetDef` through the normal proof route. M-SEQ needs X-BASE at F and S-LOCAL plus X-BASE at I. M1a consumes M-SEQ, S-PKG and S-CLAIM.
+2. **M1b.** In a second module import the admitted subset definition through its contract only. Check the identical theorem and citation above with strict closure and atomic export. M1b needs M1a and S-IMPORT, with SAT-CHECK at V. Exercise adequate non-SAT evidence first and require the independent witness for the SAT variant.
+3. **M1c.** Independently check the strict M1b client proving `SubsetTrans` by `SubsetDef`. M-EXPORT takes M1a at I and M1b at V. M1c takes M-EXPORT at I. Pin source bytes, dependencies, processor, Base, Formal, executables, codec and policy. Check source-to-AST fidelity, resolve independently and generate reference obligations R. Verify complete, exact coverage and P ⇒ R for production obligations P with their contexts and prerequisites. Reject missing or duplicate rows. Check production validity separately against Kernel evidence. The [Formal handoff](https://github.com/aabaa/mizar-evo-formal/issues/60#issuecomment-7651586042) leaves compatible pins and actual Tracer and Translation Checker readiness open. Any schedule change needs separate approval.
+
+**Controls.** Delete only `& Y c= Z`, retaining all binders and the same citation. Require a well-formed unproved obligation. Unsupported syntax and timeout cannot satisfy this control. Separately change only the importing module's dependency identity and reject the original receipt. Reject foreign substitutions, weaker cached methods and interrupted publication.
+
+### Downstream X-MML work
+
+1. After X-ORDER and M1b, reuse the accepted imported theorem in an **additional** client. Derive W ⊆ Z from W ⊆ X, X ⊆ Y and Y ⊆ Z with two citations of `SubsetTrans`. Remove the middle premise as a separate proof control. This three-link example cannot stand in for M1b or M1c. Escalate missing structured proof support to M-PROOF. Record an original example separately.
+2. For constructions use M-DEF with X-REL at F and M-ACT, M1a, X-REL and **S-FRONT** at I. S-FRONT supplies the reference syntax for checking refinements. Prove the empty construction and T2, intersection and T17/T19, union and T7 as each becomes ready. Combine them in the [downstream tests](../../mathematics/set_theory/boolean_sets/README.md#test-matrix), then T23. BOOLE T1–T8 form a small whole-article candidate once difference and symmetric difference are included.
+3. Reconcile every article. X-MML adds X-STD, S-REFINE and S-DEPS at V. [G2](https://github.com/aabaa/mizar-evo/blob/7f5d58ad9d4c2bd4267d9b0b5d1a9e790ea7d37f/doc/design/release_criteria.md#g2--native-library-covering-at-least-100-legacy-mml-articles) requires the whole candidate checked under release policy, without placeholders. Use compatible processor, Base, MML and Formal pins and common toolchain and evidence identities. Include the same closure in G1 performance and G3 independent validation. G3 also requires X-FORMAL, independent obligations and checked sufficiency of production obligations, with production validity assessed separately.
 
 ### Feature proposals
 
@@ -95,7 +133,7 @@ For each article, use the [item kinds](first100/README.md#reading-the-item-recor
 
 ## Effort and authority
 
-Retain the [reviewed active-hour scenarios](https://github.com/aabaa/mizar-evo/blob/7f5d58ad9d4c2bd4267d9b0b5d1a9e790ea7d37f/report.md#estimation-method-and-limits). X-MML includes the pilot and assumes 3/8/18 large units per article plus 20/40/100 outside Base. Exclude processor, Base, Formal, separate integration, full regressions and waiting.
+Retain the conditional [reviewed active-hour scenarios](https://github.com/aabaa/mizar-evo/blob/7f5d58ad9d4c2bd4267d9b0b5d1a9e790ea7d37f/report.md#estimation-method-and-limits). X-MML includes the pilot and assumes 3/8/18 large units per article plus 20/40/100 outside Base. Exclude processor (including #33's allowance), Base, Formal, separate integration, full regressions and waiting.
 
 | Scope | Low | Base | High |
 | --- | ---: | ---: | ---: |
@@ -106,4 +144,6 @@ Retain the [reviewed active-hour scenarios](https://github.com/aabaa/mizar-evo/b
 
 X-REL and X-NUM may prepare independently after X-BASE. Reconcile both for X-DATA. Parallelize disjoint proof families after common definitions, serialize shared edits and reserve sealed runs exclusively. Keep the planning overlap factors 1.139/1/1. The [six-article sample](first100/README.md#recalibration-sample) measures indexing only. There is no native throughput estimate.
 
-Inputs checked against [MML main at 71bdc7d](https://github.com/aabaa/mizar-evo-mml/tree/71bdc7d6979c9caf7163af3415418218689c31dd) and [Base at 65c5d3e](https://github.com/aabaa/mizar-evo-base/tree/65c5d3ee4e222708cb98bb49598f79ff61a2abf6). The [English specification](https://github.com/aabaa/mizar-evo/tree/092f6fc3c688420c1fa8e80d789cb806d91ab37f/doc/spec/en) and [Batch 19A](https://github.com/aabaa/mizar-evo/blob/092f6fc3c688420c1fa8e80d789cb806d91ab37f/doc/design/spec_phase4_19a_decisions.md#q6--delivery-and-quality) are unchanged at the reviewed plan revision. [PR #28](https://github.com/aabaa/mizar-evo/pull/28) remains review-only. The [library certification table](https://github.com/aabaa/mizar-evo/blob/092f6fc3c688420c1fa8e80d789cb806d91ab37f/doc/spec/en/20.algorithm_and_verification.md#library-certification) uses **8.1.15 / 5.94.1493**. Its XBOOLEAN and MARGREL1 references do not change the G2 lock or bring rank 101 inside it. Reconcile editions and the Boolean literal and representation proofs with Base before use.
+Historical inputs were checked against [MML main at 71bdc7d](https://github.com/aabaa/mizar-evo-mml/tree/71bdc7d6979c9caf7163af3415418218689c31dd) and [Base at 65c5d3e](https://github.com/aabaa/mizar-evo-base/tree/65c5d3ee4e222708cb98bb49598f79ff61a2abf6). The admitted English specification and [Batch 19A](https://github.com/aabaa/mizar-evo/blob/092f6fc3c688420c1fa8e80d789cb806d91ab37f/doc/design/spec_phase4_19a_decisions.md#q6--delivery-and-quality) are unchanged at the reviewed [#28 planning revision](https://github.com/aabaa/mizar-evo/pull/28). Both #28 and the stacked #33 await integration.
+
+The [G2 source lock](../../provenance/mml-source.lock.json) fixes **8.1.15 / 5.106.1517**. The [library certification table](https://github.com/aabaa/mizar-evo/blob/092f6fc3c688420c1fa8e80d789cb806d91ab37f/doc/spec/en/20.algorithm_and_verification.md#library-certification) uses **8.1.15 / 5.94.1493**. Its XBOOLEAN and MARGREL1 references do not change the G2 lock or bring rank 101 inside it. Reconcile editions and the Boolean literal and representation proofs with Base before use.

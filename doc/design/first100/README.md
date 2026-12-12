@@ -115,9 +115,11 @@ Explicit item references span 1,021 article pairs. In [articles.tsv](articles.ts
 
 ### Membership identities
 
-In the locked release, [HIDDEN A47](items-foundations.tsv) (source lines 44–45 including its binders) declares primitive membership with an object on the left and a set on the right. Its constructor is `hidden.R2`. [TARSKI A60](items-01-25.tsv) (100–113) refines membership for two sets and proves asymmetry. Its constructor `1.R2` refers back to HIDDEN in `prel/t/tarski.dco`.
+In the locked release, [HIDDEN A47](items-foundations.tsv) (source lines 44–45 including its binders) declares primitive membership with an object on the left and a set on the right. Its constructor is `hidden.R2`. [TARSKI A60](items-01-25.tsv) (100–113) refines membership for two sets and proves asymmetry using D2 and TARSKI_0:5. Its constructor `1.R2` refers back to HIDDEN in `prel/t/tarski.dco`. Both unnumbered rows have `-` in the `head` column. Recover their identities from the declarations and constructor files.
 
-[PBOOLE D1](items-26-53.tsv) (125–129) defines a distinct pointwise predicate `40.R1`. Its exported formula in `prel/p/pboole.the` uses `hidden.R2` for the index condition and `1.R2` for the component comparison. The D1 row contains all three constructor references. Check the head, arguments and defining formula before assigning a [native meaning](../first100.md#which-predicate-does-in-denote) to any occurrence.
+[PBOOLE D1](items-26-53.tsv) (125–129) defines a distinct pointwise predicate `40.R1`. Its exported formula in `prel/p/pboole.the` uses `hidden.R2` for the index condition and `1.R2` for the component comparison. The D1 row contains all three constructor references. Preserve the argument order (I, X, Y), (i, I) and (X.i, Y.i) respectively. The nonempty index assumption belongs to A76 (137–154), where XBOOLE_0:def 1 supplies an index for the asymmetry proof. D1 itself includes the vacuous empty case.
+
+For [native correspondence](../first100.md#which-predicate-does-in-denote) target authenticated `miz_core.in`, its coherent set restriction and a separate family root for `hidden.R2`, `1.R2` and `40.R1` respectively. The source keys locate evidence. Check each occurrence, its guards and its proof independently of these identifiers.
 
 The exact token `1.T1` (TARSKI:1) occurs in the `citations` column of 148 rows across 32 articles in the four numbered item files. Count each row once. This locates explicit references for static typing and proof review. It neither measures all implicit uses nor establishes native coverage.
 

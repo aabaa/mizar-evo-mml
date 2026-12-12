@@ -75,6 +75,22 @@ for row in src['sources'] + src['license_documents']:
 PY
 ```
 
+### Index generator provenance
+
+The original study retained its Python scripts outside this repository in `2026-12-12-mizar-mml-r2/analysis/`. They have no recorded Git revision. The entry point `build.py` has SHA-256 `9070eb343aa4410c6819e2a9a9839682f8d51740761bd1ad8fce042255cf40d4`. The first pipeline below identifies the generator and its four local imports together. Expect `31501e09f6a5f650b9a1a6197d92fd231d7e662ef75acc627593965a2b9f0026`.
+
+To reproduce the **original** tables, use an isolated copy of that study's `analysis/` with Python 3.14.4, assertions enabled, and an empty sibling `repo/`. Retain the checked `lar`, `hash.json`, `raw/mml.lar`, `raw/mml/`, `raw/abstr/` and `raw/prel/` inputs. The archive check above alone omits the export XML and member hash database. Run from the copied `analysis/` directory.
+
+```bash
+set -euo pipefail
+sha256sum build.py ledger.py checkseg.py seg.py explore.py | sha256sum
+nice -n 15 python3 build.py
+nice -n 15 python3 subjects.py
+nice -n 15 python3 cross.py
+```
+
+`build.py` writes the eight source TSVs under `../repo/doc/design/first100/` and local timings. `subjects.py` uses `sample.py` and the hand-written `subjects` input to format the original proposals. `cross.py` checks the result. Compare with [the indexed revision](https://github.com/aabaa/mizar-evo-mml/tree/cb2acd1c73f12855a136fdf623827096799a84f4/doc/design/first100). Keep subsequent editorial changes to [subjects.tsv](subjects.tsv) separate from generator output. The repository alone does not contain these scripts or the original study inputs.
+
 ## Reading the item records
 
 [1–25](items-01-25.tsv) · [26–53](items-26-53.tsv) · [54–77](items-54-77.tsv) · [78–100](items-78-100.tsv) · [Outside the order](items-foundations.tsv)
@@ -96,6 +112,14 @@ Cluster, identification, reduction and standalone sethood totals also match per-
 In [dependencies.tsv](dependencies.tsv) the ten environment columns preserve each source directive's list with lowercase IDs. There are 1,634 distinct non-vocabulary article pairs before adding HIDDEN. `closure` takes their transitive union including requirements and implicit HIDDEN, excluding self. The graph is acyclic. FUNCT_3 (26) requests NUMERALS (30). A requirement activates a table (`.dre`), so this forward edge does not establish a proof dependency on T1 of article 30. The 24 vocabulary names outside the prefix occur in `mml.vct`. Do not import their entire articles on that basis.
 
 Explicit item references span 1,021 article pairs. In [articles.tsv](articles.tsv), distinct_targets counts different foreign items cited anywhere in that article. cited_articles counts their source articles. TARSKI cites TARSKI_0 T1–T5 and S1. ZFMISC_1 D1 and T112 cite TARSKI_A T1. HIDDEN supplies primitive object, set, equality and membership. SEQ_2 names 16 articles in explicit references but has 84 in the conservative closure. Its D6 specializes COMSEQ_2's convergence predicate and D7 requires convergence at abstract line 95. Preserve the positive tolerance and the order of eventual quantifiers. Review implicit definitions, registrations, reductions and actual proofs even for articles with no explicit foreign citation.
+
+### Membership identities
+
+In the locked release, [HIDDEN A47](items-foundations.tsv) (source lines 44–45 including its binders) declares primitive membership with an object on the left and a set on the right. Its constructor is `hidden.R2`. [TARSKI A60](items-01-25.tsv) (100–113) refines membership for two sets and proves asymmetry. Its constructor `1.R2` refers back to HIDDEN in `prel/t/tarski.dco`.
+
+[PBOOLE D1](items-26-53.tsv) (125–129) defines a distinct pointwise predicate `40.R1`. Its exported formula in `prel/p/pboole.the` uses `hidden.R2` for the index condition and `1.R2` for the component comparison. The D1 row contains all three constructor references. Check the head, arguments and defining formula before assigning a [native meaning](../first100.md#which-predicate-does-in-denote) to any occurrence.
+
+The exact token `1.T1` (TARSKI:1) occurs in the `citations` column of 148 rows across 32 articles in the four numbered item files. Count each row once. This locates explicit references for static typing and proof review. It neither measures all implicit uses nor establishes native coverage.
 
 ## Recalibration sample
 

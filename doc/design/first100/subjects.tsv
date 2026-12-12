@@ -1,14 +1,14 @@
 rank	article	subject_proposal	Base_contact	anchors	correspondence_checks
-1	tarski	Sets / primitives and pairing	X-BASE D3, X-REL D1 D2 D4 D5	T1 T2 S1 D6	Keep object quantification in extensionality, functional replacement and both directions of equipotence. Resolve universal setness separately.
-2	xboole_0	Sets / operations	X-REL D1-D4	S1 D3 D4 T8	Derive bounded separation and empty existence first. Recover both membership directions, operation laws and a witness for strict inclusion.
+1	tarski	Sets / primitives and pairing	X-BASE D3, X-REL D1 D2 D4 D5	T1 T2 S1 D6	Justify T1 under ordinary TG with Base. Keep static object and set distinct. Preserve object quantification, primitive membership, extensionality, functional replacement and both directions of equipotence.
+2	xboole_0	Sets / operations	X-REL D1-D4	S1 D3 D4 T8	Derive bounded separation and empty existence first. Prove both directions of the primitive membership laws, operation properties and a witness for strict inclusion.
 3	boole	Sets / empty boundaries	X-REL T1 T2	T1 T2 T6 T8	Check empty identities including differences, uniqueness of an empty set and the inequality guard for nonemptiness.
-4	xboole_1	Sets / inclusion and distributivity	X-BASE T1, X-REL T2 T7 T17 T19	T1 T19 T23 T117	Retain both inclusions for chaining and intersection introduction. Check distributivity by equality and the containment premise for difference decomposition.
+4	xboole_1	Sets / inclusion and distributivity	X-BASE T1, X-REL T2 T7 T17 T19	T1 T19 T23 T117	Retain both inclusions for chaining and intersection introduction. Prove T23 as equality in MML unless shared Base use is established. Keep the containment premise for difference decomposition.
 5	enumset1	Sets / enumerations	X-REL pairs	D1 D8 T87	Cover membership and union laws through arity ten. Allow repetitions unless distinctness is required.
 6	xtuple_0	Products / tuple projections	X-REL D1-D3 D12 D13, X-DATA tuples	T1 D4 D17 T46	Prove pair injectivity, preserve nesting order and address projections on nonpairs. Track the inclusion direction for symmetric difference.
-7	xfamily	Sets / restricted comprehension	X-REL projections	S1 S2 S3	Recover set-restricted separation and equality, including bridges for object members and set-valued projections.
+7	xfamily	Sets / restricted comprehension	X-REL projections	S1 S2 S3	Recover set-restricted separation. In S2 justify same-value retyping by TARSKI:1 in both directions before extensionality. Prove coherence for the six set-valued projection refinements.
 8	xregular	Sets / regularity	TG	T1 T10	Extract disjoint members only for nonempty sets. Recover each finite membership-cycle exclusion.
 9	zfmisc_1	Sets / powers and products	X-REL D1 D2	D1 D2 T1 T112 T141	Handle empty products, arbitrary subsets and power-set separation. Discharge the Tarski universe dependency.
-10	subset_1	Sets / elements and subtypes	X-REL D1	D1 T1 S6	Retain the empty fallback, domain bounds, complement and enumerated-subset guards. Inhabitation alone gives no membership.
+10	subset_1	Sets / elements and subtypes	X-REL D1	D1 T1 S6	Justify witness retyping in D1. For empty S the Element value is ∅ and {∅} bounds it. Require nonempty S to infer membership from Element typing. Keep complement and enumerated-subset guards.
 11	subset	Sets / subtype consequences	X-REL membership	T1 T5	Use actual membership to obtain an element or a nonempty containing set. Audit implication directions.
 12	setfam_1	Sets / families	X-REL set operations	D1 D12 T1 T49	Handle the empty meet convention separately. Preserve proper-subset conditions and the singleton exception in witness selection.
 13	relat_1	Relations / graph calculus	X-REL D1 D6 D7 D10 D11 D18 D19	T7 D12 D13 T189	Use pair graphs, actual domain and range, converse, restriction and images. Check singleton projections force a singleton graph.
@@ -28,7 +28,7 @@ rank	article	subject_proposal	Base_contact	anchors	correspondence_checks
 27	funcop_1	Functions / pointwise operators	X-REL D2	D1 D2 T1 T89	Check constant maps, diagonal pairing, component swaps and the intermediate membership needed for constant composition.
 28	realset1	Algebra / closed subsets	X-REL restriction	D1 T2 D4 T7	Transport operations only to closed subsets. Check both formulations of preservation and the deleted-point case.
 29	funct_4	Functions / updates	X-DATA map updates	D1 D8 T147	Preserve right priority on overlap, union of domains and distinct keys where the range enumeration depends on them.
-30	numerals	Ordinals / zero	X-NUM zero	T1	Recover the empty-set representation of zero as an element of omega. Keep the requirement table distinct from the one live assertion.
+30	numerals	Ordinals / zero	X-NUM zero	T1	Check ordinary ordinal zero (∅) as an Element of omega. Separate the live assertion, requirements table, static numeral typing and executable representation.
 31	ordinal2	Ordinals / sequences and recursion	X-NUM finite restriction	S1 T1 S20 T50	Separate zero, successor and limit steps. Track domains in uniqueness and cofinality arguments.
 32	ordinal3	Ordinals / arithmetic	X-NUM finite restriction	D1 D7 T75	Keep ordinal operand order, quotient and remainder conventions, and the nonzero finite-product hypothesis.
 33	wellset1	Orders / existence of well-orders	TG	S1 T1 T6	Preserve separation on relations and well-order existence for an arbitrary prescribed field. Track choice premises.
@@ -38,7 +38,7 @@ rank	article	subject_proposal	Base_contact	anchors	correspondence_checks
 37	finset_1	Sets / finiteness	X-DATA D1	T1 S2 T7 D6	Use a finite enumeration witness. Keep both directions of finite union characterization and the hypotheses of finite induction.
 38	card_1	Cardinals / comparison	X-DATA finite size	D1 T2 D7 T71	Distinguish the least equipotent ordinal from finite length. Preserve bijection and update invariance.
 39	classes1	Sets / Tarski classes and ranks	TG	D1 T1 T84	Distinguish subset closure and powerset closure, cardinal bounds and strict rank inequalities for pair components.
-40	pboole	Families / indexed sets	X-REL function graphs	S1 S7 T146	Use a fixed index set for pointwise operations and antisymmetry. Distinguish set and object indices.
+40	pboole	Families / indexed sets	X-REL function graphs	S1 S7 T146	Preserve D1 pointwise membership (40.R1) over object indices in the fixed set, distinct from primitive graph membership. Check empty-index vacuity and nonemptiness for asymmetry (A76) and D21. Retain inclusion antisymmetry and the set-quantified conclusion of S7.
 41	gate_1	Logic / gates and adders	X-BASE Boolean bridge	D1 D40 T1 T42	Interpret wire truth by nonemptiness. Prove truth-table, carry and adder relationships under the wiring equations.
 42	gate_2	Logic / binary counters	X-BASE Boolean bridge	T1 T4	Preserve bit width, state encoding, next-state equations and reset cases for counters.
 43	gate_3	Logic / Johnson counters	X-BASE Boolean bridge	T1 T6	Keep each state width and feedback and next-state constraints. Check each counter transition implication.
@@ -96,6 +96,6 @@ rank	article	subject_proposal	Base_contact	anchors	correspondence_checks
 95	valued_1	Functions / pointwise arithmetic	X-REL domains, X-NUM embedding	D1 D19 T68	Use domain intersection for sums. Require nonempty finite natural domains for first and last positions.
 96	seq_1	Analysis / real sequences	X-REL maps, X-NUM indices	T1 S1 T7 D1	Require the full natural domain. Preserve pointwise operations and nonzero conditions on entries.
 97	comseq_1	Analysis / complex sequences	X-REL maps, X-NUM indices	T1 S1 T50	Keep totality, complex range and the modulus law for scalar multiplication.
-98	xboolean	Logic / Boolean algebra	X-BASE D1-D3	D1 D2 D3 T147	Prove zero and one distinct and exhaustive for the Boolean guard, and recover the exclusive-or identities.
+98	xboolean	Logic / Boolean algebra	X-BASE D1-D3	D1 D2 D3 T147	Relate FALSE and TRUE to 0 = ∅ and 1 = {∅}. Prove distinctness, exhaustiveness and exclusive-or identities. Check literal and native correspondence separately against the certification edition.
 99	comseq_2	Analysis / complex limits	X-REL maps, X-NUM indices	D1 D5 D6 T45	Preserve conjugate domains, positive tolerance and quantifier order. Require convergence before limit use and boundedness of the other factor.
 100	seq_2	Analysis / real limits	X-REL maps, X-NUM indices	D6 D7 T3 T35	Recover the real specialization with absolute-value bounds and uniqueness. Retain the complex product hypothesis in the final limit result.

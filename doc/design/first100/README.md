@@ -119,7 +119,7 @@ In the locked release, [HIDDEN A47](items-foundations.tsv) (source lines 44–45
 
 [PBOOLE D1](items-26-53.tsv) (125–129) defines a distinct pointwise predicate `40.R1`. Its exported formula in `prel/p/pboole.the` uses `hidden.R2` for the index condition and `1.R2` for the component comparison. The D1 row contains all three constructor references. Preserve the argument order (I, X, Y), (i, I) and (X.i, Y.i) respectively. The nonempty index assumption belongs to A76 (137–154), where XBOOLE_0:def 1 supplies an index for the asymmetry proof. D1 itself includes the vacuous empty case.
 
-For [native correspondence](../first100.md#which-predicate-does-in-denote) target authenticated `miz_core.in`, its coherent set restriction and a separate family root for `hidden.R2`, `1.R2` and `40.R1` respectively. The source keys locate evidence. Check each occurrence, its guards and its proof independently of these identifiers.
+For [native correspondence](../first100.md#which-predicate-does-in-denote) target the [pinned](../first100.md#x-order-receipt) `core.in`, its coherent set restriction and a separate family root for `hidden.R2`, `1.R2` and `40.R1` respectively. The source keys locate evidence. Check each occurrence, its guards and its proof independently of these identifiers.
 
 The exact token `1.T1` (TARSKI:1) occurs in the `citations` column of 148 rows across 32 articles in the four numbered item files. Count each row once. This locates explicit references for static typing and proof review. It neither measures all implicit uses nor establishes native coverage.
 

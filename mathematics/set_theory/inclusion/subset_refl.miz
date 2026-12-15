@@ -1,0 +1,6 @@
+:: MML 5.106.1517, TARSKI:def 3, reflexivity of the Base predicate.
+import base.subset;
+
+theorem SubsetRefl:
+  for A being set holds A c= A
+  by SubsetDef;

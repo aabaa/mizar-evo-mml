@@ -1,0 +1,22 @@
+:: MML 5.106.1517, XBOOLE_0:def 8. Reverse inclusion would force equality.
+import base.subset;
+
+definition
+  let A, B be set;
+  pred ProperSubsetDef: A is_proper_subset_of B means
+    A c= B & not B c= A;
+end;
+
+theorem ProperSubsetIrrefl:
+  for A being set holds not A is_proper_subset_of A
+  by ProperSubsetDef;
+
+theorem ProperSubsetAsym:
+  for A, B being set st A is_proper_subset_of B
+  holds not B is_proper_subset_of A
+  by ProperSubsetDef;
+
+:: MML 5.106.1517, XBOOLE_1:60.
+theorem SubsetExcludesReverseProper:
+  for A, B being set st A c= B holds not B is_proper_subset_of A
+  by ProperSubsetDef;

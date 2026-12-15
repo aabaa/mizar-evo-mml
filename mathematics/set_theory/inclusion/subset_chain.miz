@@ -1,0 +1,12 @@
+:: Original downstream example. Both steps use the imported theorem.
+import base.subset;
+import .subset_trans;
+
+theorem SubsetChain:
+  for W, X, Y, Z being set st W c= X & X c= Y & Y c= Z holds W c= Z
+proof
+  let W, X, Y, Z be set;
+  assume W c= X & X c= Y & Y c= Z;
+  W c= Y by SubsetTrans;
+  hence W c= Z by SubsetTrans;
+end;

@@ -1,0 +1,22 @@
+:: MML 5.106.1517, XBOOLE_1. The strict step can occur on either side.
+import base.subset;
+import .subset_trans;
+import .proper;
+
+:: T58
+theorem ProperSubsetThenSubset:
+  for A, B, C being set st A is_proper_subset_of B & B c= C
+  holds A is_proper_subset_of C
+  by ProperSubsetDef, SubsetTrans;
+
+:: T59
+theorem SubsetThenProperSubset:
+  for A, B, C being set st A c= B & B is_proper_subset_of C
+  holds A is_proper_subset_of C
+  by ProperSubsetDef, SubsetTrans;
+
+:: T56
+theorem ProperSubsetTrans:
+  for A, B, C being set st A is_proper_subset_of B & B is_proper_subset_of C
+  holds A is_proper_subset_of C
+  by ProperSubsetDef, ProperSubsetThenSubset;

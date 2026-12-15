@@ -1,0 +1,6 @@
+:: MML 5.106.1517, XBOOLE_1:1. Pilot consumer of the Base contract.
+import base.subset;
+
+theorem SubsetTrans:
+  for X, Y, Z being set st X c= Y & Y c= Z holds X c= Z
+  by SubsetDef;

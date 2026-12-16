@@ -34,6 +34,10 @@ Development proceeds on mathematical concepts and their real prerequisites. At t
 
 Reviews focus on mathematical correctness and statement fidelity, canonical definitions and abstraction, dependency direction and import closure, exported interface and automatic-reasoning footprint, proof duplication and provenance/license separation, and actual verification status. Use concrete file/item references and distinguish observed defects from design suggestions or unverified risks. For each actionable finding, state the problem, a minimal proposed correction and a checkable completion condition; link related issues when necessary. Processor limitations are reported separately to the processor's existing TODO workflow, rather than being hidden by library workarounds. Avoid mandatory recurring audits, arbitrary quotas and unnecessary administrative gates.
 
+### Research evidence
+
+For significant results such as a statement mismatch, an import failure or a change in verification cost, reuse the existing issue or PR. Add only missing details from the [research agenda](https://github.com/aabaa/mizar-evo-research/blob/main/research-agenda.md). Identify the article or item, whether it is native or migrated, the tested revisions, input, command, conditions, results and limitations. Link any upstream fix and comparable before/after runs. Use stable source references that respect the license policy below. No separate research backlog or retrospective rewrite is needed.
+
 ## License policy
 
 - This repository is MIT-licensed: the corpus is written natively (re-formalization — theorem facts restated, definitions and proofs made originally), so it is original work.

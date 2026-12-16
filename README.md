@@ -36,7 +36,7 @@ Reviews focus on mathematical correctness and statement fidelity, canonical defi
 
 ### Research evidence
 
-For significant results such as a statement mismatch, an import failure or a change in verification cost, reuse the existing issue or PR. Add only missing details from the [research agenda](https://github.com/aabaa/mizar-evo-research/blob/main/research-agenda.md). Identify the article or item, whether it is native or migrated, the tested revisions, input, command, conditions, results and limitations. Link any upstream fix and comparable before/after runs. Use stable source references that respect the license policy below. No separate research backlog or retrospective rewrite is needed.
+For significant results such as a statement mismatch, an import failure or a change in verification cost, reuse the existing issue or PR. Add only missing details from the [research agenda](https://github.com/aabaa/mizar-evo-research/blob/main/research-agenda.md). Identify the article or item, whether it is native or migrated, the tested revisions, input, command, conditions, results and limitations. Cross-link the MML report with the corresponding processor report and any subsequent fix. When before/after runs are available, use the same input and record both full commit SHAs and any differences in conditions. Use stable source references that respect the license policy below. No separate research backlog or retrospective rewrite is needed.
 
 ## License policy
 

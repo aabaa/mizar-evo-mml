@@ -1,0 +1,61 @@
+# TARSKI measurement · 12/19 第2回・R7
+
+19 December 2026 JST · [Issue #3](https://github.com/aabaa/mizar-evo-mml/issues/3) · [Pilot](../inclusion.md) · [Coverage criteria](../../doc/design/first100.md#coverage-criteria)
+
+**Partial, zero new complete articles.** One module using Base passed staged checking for six source items (T2, D1, D2, D3, D5 and D6), with separate commutativity and a set-valued ordered pair. Five items remain blocked or incomplete (T1, D4, T3, A60 and S1). No new strict TARSKI claim. The positive strict control is XBOOLE_1:1, outside the count.
+
+## Inputs and first stops
+
+- [MML](https://github.com/aabaa/mizar-evo-mml/tree/c615e2568aae51a94d2beec0d4caf5cc8743f7cf) `c615e2568aae51a94d2beec0d4caf5cc8743f7cf`, tree `29659c35422b797adb53bf80830fe51d9bffbd9a`. [Processor](https://github.com/aabaa/mizar-evo/tree/a061ec62442d4eabe783db3c5fba76be05819ca8) `a061ec62442d4eabe783db3c5fba76be05819ca8`, tree `42e20aff81b9e972d70099f2c45f57ef534dc41e`.
+- [Source lock](../../provenance/mml-source.lock.json), Mizar 8.1.15 / MML 5.106.1517. Checked the 55,941,120-byte distribution against SHA-256 `2ca6aa03a8a19aa1d96e4d80c15e32b59bd789c9aff7b0ca9168834c468e8637` and the four locked source members in `mizshare.tar.gz`. TARSKI `77b9714ef37fcfd4196c3815828e4004687008f446ec9bb5e4ae0401c74d7ae0`, TARSKI_0 `fa177f37eb4d22f72c48c782b55b164672106527fd5895a044c220712096a391`. Used as mathematical references only. The lock's pilot selection stays at D3.
+- [Base transport](https://github.com/aabaa/mizar-evo/blob/a061ec62442d4eabe783db3c5fba76be05819ca8/tests/fixtures/x-base2026/pin.json) matched all eight blobs of [Base](https://github.com/aabaa/mizar-evo-base/tree/28693cac0365e472edeb4df3bbafebd4080bfffb) `28693cac0365e472edeb4df3bbafebd4080bfffb`, tree `829c272940ec05cbe80a36ef765db31683eca046`. Verified the [3,830-byte TG record](https://github.com/aabaa/mizar-evo/blob/a061ec62442d4eabe783db3c5fba76be05819ca8/crates/mizar-resolve/src/resolved_ast.rs#L21-L23) against the pin. Edition 2026, toolchain 0.1.0, positive `core.in` with the element first.
+- [R7 native inputs](cases.py) are measurement cases outside the library. Uncited theorem goals request automatic discharge. No assumptions were added. `all_items` (1,962 bytes, SHA-256 `290c12f8959f09d6f7fb581968e35102a46c577bc3d7a573ba70cf25d82623d6`) retains the direct D2 property, D5 result and S1 schema. `partial` (1,181 bytes, `e3cf7896a5a6b9fd202c575ac7d897695954bfbd7a5aff7ff075cb0c458b4843`) is a separate integration experiment.
+
+**First in article order.** The first substantive item, T1 (26–27), stops on the [two-line input](cases.py#L8-L10) in the local formula reader. The resolver loads it. `check_source_definitions` returns `subset.source.unsupported_or_inconsistent` before Kernel checking. The [reader](https://github.com/aabaa/mizar-evo/blob/a061ec62442d4eabe783db3c5fba76be05819ca8/crates/mizar-checker/src/source_sequent.rs#L3229-L3234) handles attribute tests here. Changing just the conclusion to identity passes. The alternate set witness `take u` fails static operand typing. TG sethood does not change the static type of an object.
+
+**First on the combined file.** The frontend parses the entire file before checking T1. At line 41, byte range [1198,1199), S1's `[` in `FunctionalImage[R]` triggers `malformed_formula_expression` (expected a colon after the label). The isolated S1 reproduces it at [68,69). No mathematical obligation was checked in that file. The following measurements use separate modules.
+
+## Item results
+
+[All 13 inventory rows](../../doc/design/first100/items-01-25.tsv#L2-L14) · [External dependencies](../../doc/design/first100/items-foundations.tsv#L2-L14) · [API log](api.log) · [CLI log](cli.log)
+
+| Key and original lines | Observation and remaining boundary |
+| --- | --- |
+| A22 23, A23 24 | Object and set reservations are expressed by explicit binders. Neither is a proof target. |
+| T1 26–27 | Blocked as above. No proof of the sethood statement or automatic object-to-set conversion. |
+| T2 29–30 | Local Kernel pass for equality from pointwise membership equivalence on all objects. Replacing the equivalence with one implication gives `kernel.theorem.unproved`. |
+| D1 33–50 | Local pass for the singleton description including existence and uniqueness. The membership iff client also passes. |
+| D2 52–67 | `checker.definition.property` on `commutativity;` because the [property reader](https://github.com/aabaa/mizar-evo/blob/a061ec62442d4eabe783db3c5fba76be05819ca8/crates/mizar-checker/src/source_sequent.rs#L5266-L5276) requires two sets. Kept both object inputs. The pair description, membership iff and separate `PairSwap` theorem pass locally. Dropping the second alternative breaks the theorem. No automatic property registration. |
+| D3 71–73 | Reused the exact [pilot client](../../mathematics/set_theory/inclusion/subset_refl.miz). Base contract published locally. Reflexivity passes staged checking across the import. Negating only reflexivity gives `kernel.theorem.unproved` there and in the local copy control. The [strict reader](https://github.com/aabaa/mizar-evo/blob/a061ec62442d4eabe783db3c5fba76be05819ca8/crates/mizar-checker/src/source_sequent.rs#L1779-L1794) expects a condition and three set binders. Both signs stop before a strict VC. |
+| D4 77–93 | General union reads, then `kernel.definition.existence`. The [recognized bounds](https://github.com/aabaa/mizar-evo/blob/a061ec62442d4eabe783db3c5fba76be05819ca8/crates/mizar-kernel/src/checker.rs#L6320-L6329) do not cover the existential member-of-a-member description. No separate uniqueness result. |
+| T3 96–98 | `kernel.theorem.unproved` for a member disjoint from the inhabited family. The arbitrary witness of inhabitation remains an object. |
+| A60 101–113 | Both qualified and plain heads stop at [module export](https://github.com/aabaa/mizar-evo/blob/a061ec62442d4eabe783db3c5fba76be05819ca8/crates/mizar-resolve/src/imports/interface.rs#L570-L609) with `declaration.unsupported-notation`. Standalone coherence with `TGMembership` passes. Substituting equality gives `kernel.refinement.coherence`. The asymmetry theorem alone reaches `kernel.theorem.unproved`. |
+| S1 116–123 | Frontend stop above on the [predicate schema header](https://github.com/aabaa/mizar-evo/blob/a061ec62442d4eabe783db3c5fba76be05819ca8/doc/spec/en/18.templates.md#L190-L202). The input requires single-valuedness over all objects. No totality premise. No instance or proof reached. |
+| D5 126–128 | With the D2 body isolated, `-> object` hits [`checker.definition.result_type`](https://github.com/aabaa/mizar-evo/blob/a061ec62442d4eabe783db3c5fba76be05819ca8/crates/mizar-checker/src/source_sequent.rs#L3902-L3920). `-> set` and its equation pass locally on the same object arguments. The outer pair is reversed relative to the reference. D2 symmetry justifies that swap. Check interface use via set-to-object widening before credit. |
+| D6 132–136 | Direct input stops at D5. With the set-valued D5, the predicate passes locally. Both coverage directions and the four-object coordinate equality iff are retained. The witness may have extra elements. No stronger graph restriction or bijection theorem was imported. |
+
+## What was verified
+
+- [Probe](probe.rs) follows the [pilot](../../tests/inclusion.rs) release policy with profile `publish` and search limits [4,3,0,1]. `read` counts declarations before proof, `local` calls [Kernel-backed source checking](https://github.com/aabaa/mizar-evo/blob/a061ec62442d4eabe783db3c5fba76be05819ca8/crates/mizar-proof/src/status.rs#L50-L64). A60's separate `standalone` path follows the [foundation fixture](https://github.com/aabaa/mizar-evo/blob/a061ec62442d4eabe783db3c5fba76be05819ca8/crates/mizar-test/tests/foundation_pin/m_seq.rs#L1713-L1722) without module export.
+- `refs` counts references. `staged` replays mathematical declarations on the locked graph. The integrated positive and its negation each had 24 references. Negating only reflexivity failed in the Kernel. `strict` calls the imported sequent driver. Only the unchanged [XBOOLE_1:1 control](../../mathematics/set_theory/inclusion/subset_trans.miz) returned independent publish evidence with empty assumptions and unfinished lists. No extrapolation to TARSKI or module publication.
+- [CLI](https://github.com/aabaa/mizar-evo/blob/a061ec62442d4eabe783db3c5fba76be05819ca8/crates/mizar-driver/src/bin/cargo-mizar.rs#L1466-L1492) uses its own development policy. It dispatches isolated single-module theorems to a restricted sequent reader, so even T2 alone fails there. With an actual import it can [check staged definitions](https://github.com/aabaa/mizar-evo/blob/a061ec62442d4eabe783db3c5fba76be05819ca8/crates/mizar-driver/src/bin/cargo-mizar.rs#L1618-L1626). `partial` passed and `partial_neg` failed with `kernel.theorem.unproved`. Seven of the 34 CLI invocations exited zero, including the XBOOLE_1 control. The other 27 include intentional mutations, unsupported statements and blocked dependencies. An exit code of zero alone supplies no strict evidence.
+
+## Remaining work
+
+1. **Processor.** Support source type tests for T1, object-domain property clauses, general union bounds and regularity in the checked proof paths, export of the primitive refinement, and predicate-parameterized theorem headers and proof instances. Reconcile object-valued results and the two theorem dispatch paths. Test imported unconditional reflexivity through strict verification with the same negative control. These findings concern the tested paths. No addition to the trusted TG basis is proposed.
+2. **Mathematical dependencies.** Bind usable checked results to HIDDEN and TARSKI_0. Reuse T2 for uniqueness after establishing a union witness. Derive asymmetry by applying regularity to the unordered pair. Each possible minimal member contradicts one of the two membership hypotheses. Instantiate functional replacement over an arbitrary domain, including partial relations and the empty domain. The basis record alone supplies no citable library theorem.
+3. **Port.** Agree canonical Base ownership, reuse the sole subset predicate, reconcile the explicit symmetry proof and set result with downstream use, and review the ordered-pair representation and both directions of D6. Retain each source key, check exports, citations, negative controls and the full dependency closure together. No successful full article replay, independent Formal verification, X-MML or G2 credit. No pin, TCB, acceptance or product changes.
+
+## Reproduction
+
+Linux, Rust/Cargo 1.99.1, Python 3, cached dependencies, bubblewrap and the pinned solvers. From the MML checkout, supply the processor Git checkout and the two executables. The [script](replay.sh) exports the fixed commit, checks input hashes and builds in temporary storage. The upstream tar is only needed to [recheck provenance](../../doc/design/first100/README.md#recheck-from-the-repository-root).
+
+```sh
+bash reports/tarski-r7/replay.sh /path/to/mizar-evo /path/to/vampire /path/to/cadical
+```
+
+The CLI receives one top-level `src/attempt.miz` per invocation, with Base only for import clients. The API uses separate modules in a single snapshot. Compare outcomes by name, ignoring timing and opaque IDs. The script records expected failures and continues. Its exit status does not certify the article.
+
+The initial shared library build took 164 s. The first draft and diagnosis window ran from 10:43:59 (initial inputs on disk) to 10:50:10 JST (final API run started), including overlapping builds and waits. Earlier authoring and later reporting are excluded. The first launcher looked for the binary at the default target and exited 127 before reading any item. The corrected run used the job's Cargo target. In the [first API pass](first.log), D5/D6 included D2's property and stopped there. The final D5/D6 probes use the same pair body without that suffix and test symmetry separately.
+
+The final API pass took about 65 s wall (61.13 s inside the timers including Base and controls), then the CLI loop about 72 s, from log creation to last write. Both exclude compilation. This is a single shared-host observation with repeated loads. Exclusive authoring time and a per-article rate are unknown.

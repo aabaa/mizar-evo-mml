@@ -24,7 +24,7 @@ A natively written mathematics library for mizar-evo, built with the Mizar Mathe
 
 ## First 100 articles
 
-The [native library study](doc/design/first100.md) explains scope, prerequisites, candidate Base ownership and evidence needed for G2. The [source inventory](doc/design/first100/README.md) records the published order and item locations. The [X-ORDER handoff](doc/design/first100.md#x-order-receipt) fixes scope and counting rules for the pilot. The [inclusion pilot](reports/inclusion.md) covers parts of TARSKI, XBOOLE_0 and XBOOLE_1. No full article has been credited.
+The [native library study](doc/design/first100.md) explains scope, prerequisites, candidate Base ownership and evidence needed for G2. The [source inventory](doc/design/first100/README.md) records the published order and item locations. The [X-ORDER handoff](doc/design/first100.md#x-order-receipt) fixes scope and counting rules for the pilot. The [inclusion pilot](reports/inclusion.md) covers parts of TARSKI, XBOOLE_0 and XBOOLE_1. The [TARSKI follow-up](reports/tarski-r7/README.md) records the full attempt, six items checked together and the remaining blockers. No full article has been credited.
 
 先頭100記事の[調査と設計方針（英語正本）](doc/design/first100.md)と[原典の順序・項目表](doc/design/first100/README.md)を参照。[包含関係の先行移植](reports/inclusion.md)では3記事の一部を検査し、XBOOLE_1:1 の厳格検証が通りました。記事単位の完了は0件です。
 

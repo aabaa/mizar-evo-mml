@@ -1,0 +1,98 @@
+{
+  "format_version": 1,
+  "project": "mizar-evo-mml",
+  "repository": "aabaa/mizar-evo-mml",
+  "planning_only": true,
+  "source": {
+    "repository": "aabaa/mizar-evo",
+    "commit": "ad154d4f613b58c78e0ab0e9d443c35d75058ed1",
+    "path": "doc/design/phase4/dag.tsv",
+    "blob": "fe66a614e9cafe4272babd87d006b1be8e2b7032"
+  },
+  "nodes": [
+    {
+      "id": "X-ORDER",
+      "kind": "unit",
+      "output": "corpus-order"
+    },
+    {
+      "id": "X-MML",
+      "kind": "unit",
+      "output": "library-candidate"
+    },
+    {
+      "id": "G2",
+      "kind": "gate",
+      "output": "library-release"
+    },
+    {
+      "id": "PLAN",
+      "kind": "external",
+      "repository": "aabaa/mizar-evo"
+    },
+    {
+      "id": "M1b",
+      "kind": "external",
+      "repository": "aabaa/mizar-evo"
+    },
+    {
+      "id": "X-STD",
+      "kind": "external",
+      "repository": "aabaa/mizar-evo"
+    },
+    {
+      "id": "S-REFINE",
+      "kind": "external",
+      "repository": "aabaa/mizar-evo"
+    },
+    {
+      "id": "S-DEPS",
+      "kind": "external",
+      "repository": "aabaa/mizar-evo"
+    }
+  ],
+  "edges": [
+    {
+      "from": "X-ORDER",
+      "to": "PLAN",
+      "type": "depends_on",
+      "phase": "implement"
+    },
+    {
+      "from": "X-MML",
+      "to": "X-ORDER",
+      "type": "depends_on",
+      "phase": "implement"
+    },
+    {
+      "from": "X-MML",
+      "to": "M1b",
+      "type": "depends_on",
+      "phase": "implement"
+    },
+    {
+      "from": "X-MML",
+      "to": "X-STD",
+      "type": "depends_on",
+      "phase": "verify"
+    },
+    {
+      "from": "X-MML",
+      "to": "S-REFINE",
+      "type": "depends_on",
+      "phase": "verify"
+    },
+    {
+      "from": "X-MML",
+      "to": "S-DEPS",
+      "type": "depends_on",
+      "phase": "verify"
+    },
+    {
+      "from": "G2",
+      "to": "X-MML",
+      "type": "depends_on",
+      "phase": "verify"
+    }
+  ]
+}

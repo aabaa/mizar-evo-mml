@@ -1,0 +1,20 @@
+:: Paper candidate only. MML 5.106.1517, XBOOLE_0:D9, lines 164-167.
+:: Source predicate: X,Y are_c=-comparable (no explicit Def9 label).
+:: xboole_0.miz SHA-256 039b9d989864a387dd34584be4558458b66b6ef8d99c72c4d78df9fb2f617fbd
+:: The two laws below do not register automatic properties.
+import base.subset;
+
+definition
+  let A, B be set;
+  pred InclusionComparableDef: A is_inclusion_comparable_with B means
+    A c= B or B c= A;
+end;
+
+theorem InclusionComparableRefl:
+  for A being set holds A is_inclusion_comparable_with A
+  by SubsetDef, InclusionComparableDef;
+
+theorem InclusionComparableSym:
+  for A, B being set st A is_inclusion_comparable_with B
+  holds B is_inclusion_comparable_with A
+  by InclusionComparableDef;

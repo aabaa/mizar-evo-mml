@@ -1,0 +1,49 @@
+:: MML 5.106.1517, XBOOLE_1. Both chains end in a strict inclusion.
+import base.subset;
+import .proper;
+import .subset_trans;
+
+:: XBOOLE_1:59 (833-834).
+theorem ProperSubsetDownward:
+  for A, B, C being set holds
+    ((A c= B & B is_proper_subset_of C) implies A is_proper_subset_of C)
+proof
+  let A, B, C be set;
+  assume Chain: A c= B & B is_proper_subset_of C;
+  Forward: ((A c= B & B c= C) implies A c= C)
+  proof
+    thus thesis by SubsetTrans;
+  end;
+  :: B is an upper bound of A that cannot contain C.
+  Obstruction: (ex U being set st (C c= A implies C c= U) & not C c= U)
+  proof
+    take B;
+    ReturnPath: ((C c= A & A c= B) implies C c= B)
+    proof
+      thus thesis by SubsetTrans;
+    end;
+    thus thesis by Chain, ReturnPath, ProperSubsetDef;
+  end;
+  thus thesis by Chain, Forward, Obstruction, ProperSubsetDef;
+end;
+
+:: XBOOLE_1:56 (816-818). Only the second step needs to stay strict.
+theorem ProperSubsetChain:
+  for A, B, C being set holds
+    ((A is_proper_subset_of B & B is_proper_subset_of C) implies
+      A is_proper_subset_of C)
+proof
+  let A, B, C be set;
+  assume Chain: A is_proper_subset_of B & B is_proper_subset_of C;
+  Via: (ex U being set st A c= U & U is_proper_subset_of C &
+    ((A c= U & U is_proper_subset_of C) implies A is_proper_subset_of C))
+  proof
+    take B;
+    Step: ((A c= B & B is_proper_subset_of C) implies A is_proper_subset_of C)
+    proof
+      thus thesis by ProperSubsetDownward;
+    end;
+    thus thesis by Chain, Step, ProperSubsetDef;
+  end;
+  thus thesis by Via;
+end;

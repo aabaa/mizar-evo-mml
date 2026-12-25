@@ -1,0 +1,27 @@
+:: MML 5.106.1517, XBOOLE_1:57 (820-821), using XBOOLE_1:60 (836-841).
+import base.subset;
+import .proper;
+
+theorem NoMutualProperSubset:
+  for A, B being set holds
+    not (A is_proper_subset_of B & B is_proper_subset_of A)
+proof
+  let A, B be set;
+  :: The two directions force opposite answers to the same inclusion test.
+  Separate: (ex U being set st
+    (A is_proper_subset_of B implies A c= U) &
+    (B is_proper_subset_of A implies not A c= U))
+  proof
+    take B;
+    Forward: (A is_proper_subset_of B implies A c= B)
+    proof
+      thus thesis by ProperSubsetDef;
+    end;
+    Exclusion: (A c= B implies not B is_proper_subset_of A)
+    proof
+      thus thesis by SubsetExcludesReverseProper;
+    end;
+    thus thesis by Forward, Exclusion;
+  end;
+  thus thesis by Separate;
+end;

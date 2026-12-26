@@ -1,0 +1,68 @@
+:: MML 5.106.1517, ZFMISC_1:T29 (564-585, local Th28).
+import base.relations;
+import base.ordered_pair_injectivity;
+import base.product_membership;
+import base.membership_agreement;
+import base.extensionality;
+
+theorem ProductOfSingletons:
+  for x, y being object holds
+    cartesian_product(unordered_pair(x,x),unordered_pair(y,y)) =
+    unordered_pair(ordered_pair(x,y),ordered_pair(x,y))
+proof
+  let x, y be object;
+  :: Test the two coordinates before eliminating the product witnesses.
+  Images: (for a being object st a in unordered_pair(x,x) holds
+    for b being object st b in unordered_pair(y,y) holds
+      ordered_pair(a,b) in unordered_pair(ordered_pair(x,y),ordered_pair(x,y)))
+  proof
+    let a be object;
+    assume First: a in unordered_pair(x,x);
+    let b be object;
+    assume Second: b in unordered_pair(y,y);
+    Matchxy: (ordered_pair(a,b) = ordered_pair(x,y) iff (a = x & b = y))
+    proof
+      thus thesis by OrderedPairInjectivity;
+    end;
+    thus thesis by First, Second, Matchxy, UnorderedPairDef;
+  end;
+  Pointxy: (ordered_pair(x,y) in cartesian_product(unordered_pair(x,x),unordered_pair(y,y)))
+  proof
+    Test: (ordered_pair(x,y) in cartesian_product(unordered_pair(x,x),unordered_pair(y,y))
+      iff (x in unordered_pair(x,x) & y in unordered_pair(y,y)))
+    proof
+      thus thesis by CartesianProductMembership;
+    end;
+    thus thesis by Test, UnorderedPairDef;
+  end;
+  Members: (for p being object holds
+    (p in cartesian_product(unordered_pair(x,x),unordered_pair(y,y)) iff
+      p in unordered_pair(ordered_pair(x,y),ordered_pair(x,y))))
+  proof
+    let p be object;
+    Forward: (p in cartesian_product(unordered_pair(x,x),unordered_pair(y,y)) implies
+      p in unordered_pair(ordered_pair(x,y),ordered_pair(x,y)))
+    proof
+      assume Source: p in cartesian_product(unordered_pair(x,x),unordered_pair(y,y));
+      thus thesis by Source, Images, CartesianProductDef;
+    end;
+    Fromxy: (p = ordered_pair(x,y) implies
+      p in cartesian_product(unordered_pair(x,x),unordered_pair(y,y)))
+    proof
+      assume Equal: p = ordered_pair(x,y);
+      thus thesis by Equal, Pointxy;
+    end;
+    thus thesis by Forward, Fromxy, UnorderedPairDef;
+  end;
+  Agreement: (ex U being set st U = unordered_pair(ordered_pair(x,y),ordered_pair(x,y)) &
+    same_members(cartesian_product(unordered_pair(x,x),unordered_pair(y,y)),U))
+  proof
+    take unordered_pair(ordered_pair(x,y),ordered_pair(x,y));
+    thus thesis by Members, MemberAgreementDef;
+  end;
+  Ext: (for A, B being set st same_members(A,B) holds A = B)
+  proof
+    thus thesis by SetExtensionality, MemberAgreementDef;
+  end;
+  thus thesis by Agreement, Ext;
+end;

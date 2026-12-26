@@ -1,0 +1,24 @@
+:: MML 5.106.1517, ZFMISC_1:T12 (292-298).
+import base.relations;
+
+theorem SingletonIntersectionEquality:
+  for a, b being object st
+    set_intersection(unordered_pair(a,a),unordered_pair(b,b)) = unordered_pair(a,a)
+  holds a = b
+proof
+  let a, b be object;
+  assume Equal:
+    set_intersection(unordered_pair(a,a),unordered_pair(b,b)) = unordered_pair(a,a);
+  :: Test the equality at the sole member of its right side.
+  Shared: (ex t being object st t = a &
+    t in set_intersection(unordered_pair(a,a),unordered_pair(b,b)))
+  proof
+    take a;
+    Member: (a in unordered_pair(a,a))
+    proof
+      thus thesis by UnorderedPairDef;
+    end;
+    thus thesis by Member, Equal;
+  end;
+  thus thesis by Shared, SetIntersectionDef, UnorderedPairDef;
+end;

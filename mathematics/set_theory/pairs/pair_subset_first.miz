@@ -1,0 +1,21 @@
+:: MML 5.106.1517, ZFMISC_1:T22 (458-464).
+import base.relations;
+import base.subset;
+
+theorem PairSubsetFirst:
+  for a, b, c, d being object st unordered_pair(a,b) c= unordered_pair(c,d)
+  holds a = c or a = d
+proof
+  let a, b, c, d be object;
+  assume Included: unordered_pair(a,b) c= unordered_pair(c,d);
+  Image: (ex t being object st t = a & t in unordered_pair(c,d))
+  proof
+    take a;
+    First: (a in unordered_pair(a,b))
+    proof
+      thus thesis by UnorderedPairDef;
+    end;
+    thus thesis by First, Included, SubsetDef;
+  end;
+  thus thesis by Image, UnorderedPairDef;
+end;

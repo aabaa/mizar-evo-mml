@@ -1,0 +1,13 @@
+:: MML 5.106.1517, ORDINAL1 D2. The member in the definition is a set.
+import base.subset;
+
+definition
+  let C be set;
+  pred EpsilonTransitiveDef: epsilon_transitive(C) means
+    for B being set st B in C holds B c= C;
+end;
+
+:: ORDINAL1 T10. Only C has the transitivity hypothesis.
+theorem MembershipDescent:
+  for A, B, C being set st epsilon_transitive(C) & A in B & B in C holds A in C
+  by EpsilonTransitiveDef, SubsetDef;

@@ -1,0 +1,42 @@
+
+:: MML 5.106.1517, WELLORD1 T19 with D6 expanded.
+theorem SquareMeet:
+  for R, X, Y being set st (for p being object st p in R holds
+    ex x, y being object st p = ordered_pair(x,y)) holds
+    set_intersection(set_intersection(R,cartesian_product(X,X)),cartesian_product(Y,Y)) =
+    set_intersection(R,cartesian_product(set_intersection(X,Y),set_intersection(X,Y)))
+proof
+  Guarded: (for R, X, Y being set st pair_graph(R) holds
+    set_intersection(set_intersection(R,cartesian_product(X,X)),cartesian_product(Y,Y)) =
+    set_intersection(R,cartesian_product(set_intersection(X,Y),set_intersection(X,Y))))
+  proof
+    let R, X, Y be set;
+    assume Graph: pair_graph(R);
+    Pointwise: (for p being object holds
+      (p in set_intersection(set_intersection(R,cartesian_product(X,X)),cartesian_product(Y,Y)) iff
+       p in set_intersection(R,cartesian_product(set_intersection(X,Y),set_intersection(X,Y)))))
+    proof
+      let p be object;
+      :: The two representations of p in the two squares have the same coordinates.
+      Grid: (p in cartesian_product(set_intersection(X,Y),set_intersection(X,Y)) iff
+        (p in cartesian_product(X,X) & p in cartesian_product(Y,Y)))
+      proof
+        thus thesis by CartesianProductDef, SetIntersectionDef, OrderedPairDef, UnorderedPairDef;
+      end;
+      thus thesis by Grid, SetIntersectionDef;
+    end;
+    Agreement: (ex U being set st
+      U = set_intersection(R,cartesian_product(set_intersection(X,Y),set_intersection(X,Y))) &
+      same_members(set_intersection(set_intersection(R,cartesian_product(X,X)),cartesian_product(Y,Y)),U))
+    proof
+      take set_intersection(R,cartesian_product(set_intersection(X,Y),set_intersection(X,Y)));
+      thus thesis by Pointwise, MemberAgreementDef;
+    end;
+    Ext: (for A, B being set st same_members(A,B) holds A = B)
+    proof
+      thus thesis by SetExtensionality, MemberAgreementDef;
+    end;
+    thus thesis by Agreement, Ext;
+  end;
+  thus thesis by Guarded, PairGraphDef;
+end;

@@ -1,0 +1,37 @@
+
+:: MML 5.106.1517, WELLORD1 T20 with D6 expanded.
+:: Compare all members, without a choice of coordinates for a pair.
+theorem SquareExchange:
+  for R, X, Y being set st (for p being object st p in R holds
+    ex x, y being object st p = ordered_pair(x,y)) holds
+    set_intersection(set_intersection(R,cartesian_product(X,X)),cartesian_product(Y,Y)) =
+    set_intersection(set_intersection(R,cartesian_product(Y,Y)),cartesian_product(X,X))
+proof
+  Guarded: (for R, X, Y being set st pair_graph(R) holds
+    set_intersection(set_intersection(R,cartesian_product(X,X)),cartesian_product(Y,Y)) =
+    set_intersection(set_intersection(R,cartesian_product(Y,Y)),cartesian_product(X,X)))
+  proof
+    let R, X, Y be set;
+    assume Graph: pair_graph(R);
+    Pointwise: (for p being object holds
+      (p in set_intersection(set_intersection(R,cartesian_product(X,X)),cartesian_product(Y,Y)) iff
+       p in set_intersection(set_intersection(R,cartesian_product(Y,Y)),cartesian_product(X,X))))
+    proof
+      let p be object;
+      thus thesis by SetIntersectionDef;
+    end;
+    Agreement: (ex U being set st
+      U = set_intersection(set_intersection(R,cartesian_product(Y,Y)),cartesian_product(X,X)) &
+      same_members(set_intersection(set_intersection(R,cartesian_product(X,X)),cartesian_product(Y,Y)),U))
+    proof
+      take set_intersection(set_intersection(R,cartesian_product(Y,Y)),cartesian_product(X,X));
+      thus thesis by Pointwise, MemberAgreementDef;
+    end;
+    Ext: (for A, B being set st same_members(A,B) holds A = B)
+    proof
+      thus thesis by SetExtensionality, MemberAgreementDef;
+    end;
+    thus thesis by Agreement, Ext;
+  end;
+  thus thesis by Guarded, PairGraphDef;
+end;

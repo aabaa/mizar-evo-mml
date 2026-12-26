@@ -1,0 +1,30 @@
+
+:: MML 5.106.1517, ORDINAL1 D2, D3 and D4.
+:: Both membership comparisons in D3 are between sets.
+definition
+  let D be set;
+  pred OrdinalSetDef: ordinal_set(D) means
+    (for A being set st A in D holds A c= D) &
+    (for A, B being set st A in D & B in D holds A in B or A = B or B in A);
+end;
+
+:: ORDINAL1 D7, A268, A278 and RELAT_1 D19.
+:: A sequence is a Function. Its domain is an ordinal, its range lies in X.
+definition
+  let L, X be set;
+  pred SequenceOverDef: sequence_over(L,X) means
+    pair_graph(L) & single_valued(L) & ordinal_set(firsts(L)) & graph_range(L) c= X;
+end;
+
+:: ORDINAL1 T31
+theorem SequenceOverRange:
+  for F being set st
+    (for p being object st p in F holds ex x, y being object st p = ordered_pair(x,y)) &
+    (for x, y, z being object st ordered_pair(x,y) in F & ordered_pair(x,z) in F holds y = z) &
+    ordinal_set(firsts(F)) holds sequence_over(F,graph_range(F))
+  by SequenceOverDef, PairGraphDef, SingleValuedDef, SubsetDef;
+
+:: ORDINAL1 T32
+theorem EnlargeSequenceCodomain:
+  for X, Y, L being set st X c= Y & sequence_over(L,X) holds sequence_over(L,Y)
+  by SequenceOverDef, SubsetDef;

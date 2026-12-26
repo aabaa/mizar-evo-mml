@@ -1,0 +1,77 @@
+
+:: MML 5.106.1517, WELLORD1 L62. Opposite edges already witness
+:: membership of both objects in the field (RELAT_1 T15).
+definition
+  let R be set;
+  private pred OppositeEdgesDef: opposite_edges_agree(R) means
+    for x, y being object st ordered_pair(x,y) in R & ordered_pair(y,x) in R holds x = y;
+end;
+
+:: WELLORD1 T18. The witness is the D6 graph, including its Relation guard.
+theorem SquareAntisymmetry:
+  for R, Y being set st
+    (for p being object st p in R holds ex a, b being object st p = ordered_pair(a,b)) &
+    (for x, y being object st ordered_pair(x,y) in R & ordered_pair(y,x) in R holds x = y)
+  holds ex T being set st T = set_intersection(R,cartesian_product(Y,Y)) &
+    (for p being object st p in T holds ex a, b being object st p = ordered_pair(a,b)) &
+    (for x, y being object st ordered_pair(x,y) in T & ordered_pair(y,x) in T holds x = y)
+proof
+  Guarded: (for R, Y being set st pair_graph(R) & opposite_edges_agree(R)
+    holds ex T being set st T = set_intersection(R,cartesian_product(Y,Y)) &
+      pair_graph(T) & opposite_edges_agree(T))
+  proof
+    let R, Y be set;
+    assume Data: pair_graph(R) & opposite_edges_agree(R);
+    take set_intersection(R,cartesian_product(Y,Y));
+    Graph: pair_graph(R)
+    proof
+      thus thesis by Data;
+    end;
+    Shape: pair_graph(set_intersection(R,cartesian_product(Y,Y)))
+    proof
+      Pairs: (for p being object st p in set_intersection(R,cartesian_product(Y,Y))
+        holds ex a, b being object st p = ordered_pair(a,b))
+      proof
+        let p be object;
+        assume Member: p in set_intersection(R,cartesian_product(Y,Y));
+        Original: (p in R)
+        proof
+          thus thesis by Member, SetIntersectionDef;
+        end;
+        thus thesis by Original, Graph, PairGraphDef;
+      end;
+      thus thesis by Pairs, PairGraphDef;
+    end;
+    Antisymmetric: opposite_edges_agree(R)
+    proof
+      thus thesis by Data;
+    end;
+    Law: (for x, y being object st ordered_pair(x,y) in R & ordered_pair(y,x) in R holds x = y)
+    proof
+      thus thesis by Antisymmetric, OppositeEdgesDef;
+    end;
+    Equal: (for x, y being object st
+      ordered_pair(x,y) in set_intersection(R,cartesian_product(Y,Y)) &
+      ordered_pair(y,x) in set_intersection(R,cartesian_product(Y,Y)) holds x = y)
+    proof
+      let x, y be object;
+      assume Both: ordered_pair(x,y) in set_intersection(R,cartesian_product(Y,Y)) &
+        ordered_pair(y,x) in set_intersection(R,cartesian_product(Y,Y));
+      Opposite: (ordered_pair(x,y) in R & ordered_pair(y,x) in R)
+      proof
+        thus thesis by Both, SetIntersectionDef;
+      end;
+      Apply: ((ordered_pair(x,y) in R & ordered_pair(y,x) in R) implies x = y)
+      proof
+        thus thesis by Law;
+      end;
+      thus thesis by Opposite, Apply;
+    end;
+    Inherited: opposite_edges_agree(set_intersection(R,cartesian_product(Y,Y)))
+    proof
+      thus thesis by Equal, OppositeEdgesDef;
+    end;
+    thus thesis by Shape, Inherited;
+  end;
+  thus thesis by Guarded, PairGraphDef, OppositeEdgesDef;
+end;

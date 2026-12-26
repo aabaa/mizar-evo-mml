@@ -1,0 +1,19 @@
+base.subset contract 891.809862ms
+t1 read=Err("subset.source.unsupported_or_inconsistent") local=Err("subset.source.unsupported_or_inconsistent") 706.268987ms
+t2 read=Ok(1) local=Ok(1) 467.803714ms
+d1 read=Ok(1) local=Ok(1) 989.692602ms
+d2 read=Err("checker.definition.property") local=Err("checker.definition.property") 117.146955ms
+subset_refl refs=Ok(2) staged=Ok(()) sequent=Err("subset.source.unsupported_or_inconsistent") strict=Err("subset.source.unsupported_or_inconsistent") 110.035569ms
+d4 read=Ok(1) local=Err("kernel.definition.existence") 1.186738995s
+t3 read=Ok(1) local=Err("kernel.theorem.unproved") 290.943832ms
+a60_root load="declaration.unsupported-notation" 292.448805ms
+a60 load="declaration.unsupported-notation" 469.311522ms
+s1 load="frontend.[FrontendDiagnostic { code: Syntax(\"malformed_formula_expression\"), message: \"expected `:` after theorem label\", class: Syntax, location: SourceRange(SourceRange { source_id: SourceId(OpaqueId(12)), start: 68, end: 69 }), secondary: [], recovery_note: Some(\"repair the formula expression before continuing\"), export_semicolon_insertion: None }, FrontendDiagnostic { code: Syntax(\"malformed_formula_expression\"), message: \"expected theorem formula\", class: Syntax, location: SourceRange(SourceRange { source_id: SourceId(OpaqueId(12)), start: 68, end: 69 }), secondary: [], recovery_note: Some(\"repair the formula expression before continuing\"), export_semicolon_insertion: None }, FrontendDiagnostic { code: Syntax(\"missing_semicolon\"), message: \"expected `;` before continuing at the next syntax boundary\", class: Syntax, location: SourceRange(SourceRange { source_id: SourceId(OpaqueId(12)), start: 157, end: 160 }), secondary: [], recovery_note: Some(\"insert `;` before continuing\"), export_semicolon_insertion: None }]" 556.049915ms
+d5 read=Err("checker.definition.property") local=Err("checker.definition.property") 465.428262ms
+d6 read=Err("checker.definition.property") local=Err("checker.definition.property") 236.43475ms
+all_items load="frontend.[FrontendDiagnostic { code: Syntax(\"malformed_formula_expression\"), message: \"expected `:` after theorem label\", class: Syntax, location: SourceRange(SourceRange { source_id: SourceId(OpaqueId(15)), start: 1198, end: 1199 }), secondary: [], recovery_note: Some(\"repair the formula expression before continuing\"), export_semicolon_insertion: None }, FrontendDiagnostic { code: Syntax(\"malformed_formula_expression\"), message: \"expected theorem formula\", class: Syntax, location: SourceRange(SourceRange { source_id: SourceId(OpaqueId(15)), start: 1198, end: 1199 }), secondary: [], recovery_note: Some(\"repair the formula expression before continuing\"), export_semicolon_insertion: None }, FrontendDiagnostic { code: Syntax(\"missing_semicolon\"), message: \"expected `;` before continuing at the next syntax boundary\", class: Syntax, location: SourceRange(SourceRange { source_id: SourceId(OpaqueId(15)), start: 1287, end: 1290 }), secondary: [], recovery_note: Some(\"insert `;` before continuing\"), export_semicolon_insertion: None }]" 729.790223ms
+d5_set read=Err("checker.definition.property") local=Err("checker.definition.property") 883.027918ms
+d6_set read=Err("checker.definition.property") local=Err("checker.definition.property") 626.572279ms
+local_refl read=Ok(2) local=Ok(2) 770.598754ms
+local_neg read=Ok(2) local=Err("kernel.theorem.unproved") 398.551288ms
+subset_trans refs=Ok(4) staged=Ok(()) sequent=Ok(()) strict=Ok("independent") 643.764803ms

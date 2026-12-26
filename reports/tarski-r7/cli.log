@@ -1,0 +1,68 @@
+t1 {"command":"verify","error":"mml src/attempt.miz: subset.source.unsupported_or_inconsistent","kind":"command_finished","schema_version":1,"success":false}
+exit=1
+t2 {"command":"verify","error":"mml src/attempt.miz: subset.source.unsupported_or_inconsistent","kind":"command_finished","schema_version":1,"success":false}
+exit=1
+d1 {"command":"verify","error":null,"kind":"command_finished","schema_version":1,"success":true}
+exit=0
+d2 {"command":"verify","error":"mml src/attempt.miz: attempt: checker.definition.property","kind":"command_finished","schema_version":1,"success":false}
+exit=1
+subset_refl {"command":"verify","error":null,"kind":"command_finished","schema_version":1,"success":true}
+exit=0
+d4 {"command":"verify","error":"mml src/attempt.miz: attempt: kernel.definition.existence","kind":"command_finished","schema_version":1,"success":false}
+exit=1
+t3 {"command":"verify","error":"mml src/attempt.miz: subset.source.unsupported_or_inconsistent","kind":"command_finished","schema_version":1,"success":false}
+exit=1
+a60_root {"command":"verify","error":"mml src/attempt.miz: declaration.unsupported-notation","kind":"command_finished","schema_version":1,"success":false}
+exit=1
+a60 {"command":"verify","error":"mml src/attempt.miz: declaration.unsupported-notation","kind":"command_finished","schema_version":1,"success":false}
+exit=1
+s1 {"command":"verify","error":"mml src/attempt.miz: frontend.[FrontendDiagnostic { code: Syntax(\"malformed_formula_expression\"), message: \"expected `:` after theorem label\", class: Syntax, location: SourceRange(SourceRange { source_id: SourceId(OpaqueId(1)), start: 68, end: 69 }), secondary: [], recovery_note: Some(\"repair the formula expression before continuing\"), export_semicolon_insertion: None }, FrontendDiagnostic { code: Syntax(\"malformed_formula_expression\"), message: \"expected theorem formula\", class: Syntax, location: SourceRange(SourceRange { source_id: SourceId(OpaqueId(1)), start: 68, end: 69 }), secondary: [], recovery_note: Some(\"repair the formula expression before continuing\"), export_semicolon_insertion: None }, FrontendDiagnostic { code: Syntax(\"missing_semicolon\"), message: \"expected `;` before continuing at the next syntax boundary\", class: Syntax, location: SourceRange(SourceRange { source_id: SourceId(OpaqueId(1)), start: 157, end: 160 }), secondary: [], recovery_note: Some(\"insert `;` before continuing\"), export_semicolon_insertion: None }]","kind":"command_finished","schema_version":1,"success":false}
+exit=1
+d5 {"command":"verify","error":"mml src/attempt.miz: attempt: checker.definition.result_type","kind":"command_finished","schema_version":1,"success":false}
+exit=1
+d6 {"command":"verify","error":"mml src/attempt.miz: attempt: checker.definition.result_type","kind":"command_finished","schema_version":1,"success":false}
+exit=1
+all_items {"command":"verify","error":"mml src/attempt.miz: frontend.[FrontendDiagnostic { code: Syntax(\"malformed_formula_expression\"), message: \"expected `:` after theorem label\", class: Syntax, location: SourceRange(SourceRange { source_id: SourceId(OpaqueId(1)), start: 1198, end: 1199 }), secondary: [], recovery_note: Some(\"repair the formula expression before continuing\"), export_semicolon_insertion: None }, FrontendDiagnostic { code: Syntax(\"malformed_formula_expression\"), message: \"expected theorem formula\", class: Syntax, location: SourceRange(SourceRange { source_id: SourceId(OpaqueId(1)), start: 1198, end: 1199 }), secondary: [], recovery_note: Some(\"repair the formula expression before continuing\"), export_semicolon_insertion: None }, FrontendDiagnostic { code: Syntax(\"missing_semicolon\"), message: \"expected `;` before continuing at the next syntax boundary\", class: Syntax, location: SourceRange(SourceRange { source_id: SourceId(OpaqueId(1)), start: 1287, end: 1290 }), secondary: [], recovery_note: Some(\"insert `;` before continuing\"), export_semicolon_insertion: None }]","kind":"command_finished","schema_version":1,"success":false}
+exit=1
+d2_def {"command":"verify","error":null,"kind":"command_finished","schema_version":1,"success":true}
+exit=0
+d2_swap {"command":"verify","error":"mml src/attempt.miz: subset.source.unsupported_or_inconsistent","kind":"command_finished","schema_version":1,"success":false}
+exit=1
+a60_plain {"command":"verify","error":"mml src/attempt.miz: declaration.unsupported-notation","kind":"command_finished","schema_version":1,"success":false}
+exit=1
+a60_asym {"command":"verify","error":"mml src/attempt.miz: subset.source.unsupported_or_inconsistent","kind":"command_finished","schema_version":1,"success":false}
+exit=1
+partial {"command":"verify","error":null,"kind":"command_finished","schema_version":1,"success":true}
+exit=0
+partial_neg {"command":"verify","error":"mml src/attempt.miz: attempt: kernel.theorem.unproved","kind":"command_finished","schema_version":1,"success":false}
+exit=1
+t2_bad {"command":"verify","error":"mml src/attempt.miz: subset.source.unsupported_or_inconsistent","kind":"command_finished","schema_version":1,"success":false}
+exit=1
+d5_set {"command":"verify","error":null,"kind":"command_finished","schema_version":1,"success":true}
+exit=0
+d6_set {"command":"verify","error":null,"kind":"command_finished","schema_version":1,"success":true}
+exit=0
+combined {"command":"verify","error":"mml src/attempt.miz: subset.source.unsupported_or_inconsistent","kind":"command_finished","schema_version":1,"success":false}
+exit=1
+t1_witness {"command":"verify","error":"mml src/attempt.miz: subset.source.unsupported_or_inconsistent","kind":"command_finished","schema_version":1,"success":false}
+exit=1
+t1_eq {"command":"verify","error":"mml src/attempt.miz: subset.source.unsupported_or_inconsistent","kind":"command_finished","schema_version":1,"success":false}
+exit=1
+d1_use {"command":"verify","error":"mml src/attempt.miz: subset.source.unsupported_or_inconsistent","kind":"command_finished","schema_version":1,"success":false}
+exit=1
+d2_bad {"command":"verify","error":"mml src/attempt.miz: subset.source.unsupported_or_inconsistent","kind":"command_finished","schema_version":1,"success":false}
+exit=1
+d2_use {"command":"verify","error":"mml src/attempt.miz: subset.source.unsupported_or_inconsistent","kind":"command_finished","schema_version":1,"success":false}
+exit=1
+d5_law {"command":"verify","error":"mml src/attempt.miz: subset.source.unsupported_or_inconsistent","kind":"command_finished","schema_version":1,"success":false}
+exit=1
+a60_bad {"command":"verify","error":"mml src/attempt.miz: declaration.unsupported-notation","kind":"command_finished","schema_version":1,"success":false}
+exit=1
+subset_neg {"command":"verify","error":"mml src/attempt.miz: attempt: kernel.theorem.unproved","kind":"command_finished","schema_version":1,"success":false}
+exit=1
+local_refl {"command":"verify","error":"mml src/attempt.miz: subset.source.unsupported_or_inconsistent","kind":"command_finished","schema_version":1,"success":false}
+exit=1
+local_neg {"command":"verify","error":"mml src/attempt.miz: subset.source.unsupported_or_inconsistent","kind":"command_finished","schema_version":1,"success":false}
+exit=1
+subset_trans {"command":"verify","error":null,"kind":"command_finished","schema_version":1,"success":true}
+exit=0

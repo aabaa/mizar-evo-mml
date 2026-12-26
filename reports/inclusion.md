@@ -4,7 +4,26 @@
 
 **Three partial articles, zero complete.** Only XBOOLE_1:1 passed strict verification across a module boundary. The three-link control remains open. The frozen order, the whole-article sample and G2 are unchanged.
 
-## What was checked
+## XBOOLE_0 D8 follow-up · 26 December 2026 JST
+
+[ProperSubsetIff](../mathematics/set_theory/inclusion/proper_iff.miz) now proves
+the equivalence left open in the earlier reports below. For arbitrary sets
+A and B, the [native predicate](../mathematics/set_theory/inclusion/proper.miz)
+holds exactly when A ⊆ B and A ≠ B. Equality would carry every member of B
+back to A. Conversely, given A ⊆ B and A ≠ B, take B itself as the set
+that reverse inclusion would identify with A by Base `SubsetAntisymmetry`.
+No element witness is required, even when A is empty. Both tests are false
+when A = B.
+
+The [locked](../provenance/mml-source.lock.json) MML 5.106.1517 XBOOLE_0
+member (GPL-3.0-or-later, [notice](../NOTICE)) was checked at lines 158–163.
+The comparison covers the condition at 158–160 only. Lines 161–163 add
+no new property credit. An isolated package importing the unchanged
+`proper` module and Base #11 passed locked offline development verification
+with processor `b909a5fa`. This result leaves declaration admission,
+independent review and whole-article coverage open.
+
+## What was checked in the pilot
 
 All source references use Mizar 8.1.15 / MML 5.106.1517. All arguments below are arbitrary sets, including the empty set. Files are relative to `mml.set_theory.inclusion`.
 

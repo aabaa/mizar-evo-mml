@@ -1,0 +1,127 @@
+
+:: MML 5.106.1517, RELAT_1 D11 uniqueness. Same Base #22 + converse
+:: prefix as RowRestriction. No product or inclusion premise on candidates.
+definition
+  let R, X, P be set;
+  private pred RestrictsDef: restricts(R,X,P) means
+    for x, y being object holds
+      (ordered_pair(x,y) in P iff (x in X & ordered_pair(x,y) in R));
+end;
+
+theorem RowRestrictionUniqueness:
+  for R, X, P, Q being set st
+    (for p being object st p in R holds ex a, b being object st p = ordered_pair(a,b)) &
+    (for p being object st p in P holds ex a, b being object st p = ordered_pair(a,b)) &
+    (for x, y being object holds (ordered_pair(x,y) in P iff
+      (x in X & ordered_pair(x,y) in R))) &
+    (for p being object st p in Q holds ex a, b being object st p = ordered_pair(a,b)) &
+    (for x, y being object holds (ordered_pair(x,y) in Q iff
+      (x in X & ordered_pair(x,y) in R)))
+  holds P = Q
+proof
+  :: Decompose in the source candidate. Its own projections cover
+  :: both coordinates before any use of the restriction test.
+  Transfer: (for R, X, P, Q being set st pair_graph(P) & restricts(R,X,P) & restricts(R,X,Q)
+    holds P c= Q)
+  proof
+    let R, X, P, Q be set;
+    assume Laws: pair_graph(P) & restricts(R,X,P) & restricts(R,X,Q);
+    Graph: pair_graph(P)
+    proof
+      thus thesis by Laws;
+    end;
+    From: (for x, y being object holds (ordered_pair(x,y) in P iff
+      (x in X & ordered_pair(x,y) in R)))
+    proof
+      thus thesis by Laws, RestrictsDef;
+    end;
+    Into: (for x, y being object holds (ordered_pair(x,y) in Q iff
+      (x in X & ordered_pair(x,y) in R)))
+    proof
+      thus thesis by Laws, RestrictsDef;
+    end;
+    Move: (for a being object st a in firsts(P) holds
+      for b being object st b in graph_range(P) holds
+        (ordered_pair(a,b) in P implies ordered_pair(a,b) in Q))
+    proof
+      let a be object;
+      assume Key: a in firsts(P);
+      let b be object;
+      assume Value: b in graph_range(P);
+      Left: (ordered_pair(a,b) in P iff (a in X & ordered_pair(a,b) in R))
+      proof
+        thus thesis by From;
+      end;
+      Right: (ordered_pair(a,b) in Q iff (a in X & ordered_pair(a,b) in R))
+      proof
+        thus thesis by Into;
+      end;
+      thus thesis by Left, Right;
+    end;
+    Inclusion: (for p being object st p in P holds p in Q)
+    proof
+      let p be object;
+      assume Member: p in P;
+      Shape: (ex a, b being object st p = ordered_pair(a,b))
+      proof
+        thus thesis by Member, Graph, PairGraphDef;
+      end;
+      Coordinates: (p in P & (ex a, b being object st
+        a in firsts(P) & b in graph_range(P) & p = ordered_pair(a,b)))
+      proof
+        thus thesis by Member, Shape, FirstsDef, GraphRangeDef, OrderedPairDef, UnorderedPairDef;
+      end;
+      thus thesis by Coordinates, Move;
+    end;
+    thus thesis by Inclusion, SubsetDef;
+  end;
+  Guarded: (for R, X, P, Q being set st pair_graph(R) &
+    pair_graph(P) & restricts(R,X,P) & pair_graph(Q) & restricts(R,X,Q) holds P = Q)
+  proof
+    let R, X, P, Q be set;
+    assume Candidates: pair_graph(R) & pair_graph(P) & restricts(R,X,P) &
+      pair_graph(Q) & restricts(R,X,Q);
+    Forward: ((pair_graph(P) & restricts(R,X,P) & restricts(R,X,Q)) implies P c= Q)
+    proof
+      thus thesis by Transfer;
+    end;
+    Backward: ((pair_graph(Q) & restricts(R,X,Q) & restricts(R,X,P)) implies Q c= P)
+    proof
+      thus thesis by Transfer;
+    end;
+    PQ: (P c= Q)
+    proof
+      thus thesis by Candidates, Forward;
+    end;
+    QP: (Q c= P)
+    proof
+      thus thesis by Candidates, Backward;
+    end;
+    Pointwise: (for p being object holds (p in P iff p in Q))
+    proof
+      let p be object;
+      Left: (p in P implies p in Q)
+      proof
+        assume Member: p in P;
+        thus thesis by Member, PQ, SubsetDef;
+      end;
+      Right: (p in Q implies p in P)
+      proof
+        assume Member: p in Q;
+        thus thesis by Member, QP, SubsetDef;
+      end;
+      thus thesis by Left, Right;
+    end;
+    Agreement: (ex U being set st U = Q & same_members(P,U))
+    proof
+      take Q;
+      thus thesis by Pointwise, MemberAgreementDef;
+    end;
+    Ext: (for A, B being set st same_members(A,B) holds A = B)
+    proof
+      thus thesis by SetExtensionality, MemberAgreementDef;
+    end;
+    thus thesis by Agreement, Ext;
+  end;
+  thus thesis by Guarded, RestrictsDef, PairGraphDef;
+end;

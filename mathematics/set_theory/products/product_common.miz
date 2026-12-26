@@ -1,0 +1,91 @@
+:: MML 5.106.1517, ZFMISC_1:T94 (1348-1361).
+import base.relations;
+import base.subset;
+import base.product_membership;
+
+theorem CommonFactorCancellation:
+  for X, Y, Z being set st
+    cartesian_product(X,Z) c= cartesian_product(Y,Z) or
+    cartesian_product(Z,X) c= cartesian_product(Z,Y)
+  holds ((ex z being object st z in Z) implies X c= Y)
+proof
+  let X, Y, Z be set;
+  assume Either: cartesian_product(X,Z) c= cartesian_product(Y,Z) or
+    cartesian_product(Z,X) c= cartesian_product(Z,Y);
+  :: Each inclusion gives a bound on X by testing just one slice.
+  Slice: (for z being object st z in Z holds X c= Y)
+  proof
+    let z be object;
+    assume Fixed: z in Z;
+    Column: (cartesian_product(X,Z) c= cartesian_product(Y,Z) implies X c= Y)
+    proof
+      assume Bound: cartesian_product(X,Z) c= cartesian_product(Y,Z);
+      Move: (for p being object st p in cartesian_product(X,Z)
+        holds p in cartesian_product(Y,Z))
+      proof
+        thus thesis by Bound, SubsetDef;
+      end;
+      Members: (for x being object st x in X holds x in Y)
+      proof
+        let x be object;
+        assume InX: x in X;
+        Image: (ex p being object st p = ordered_pair(x,z) & p in cartesian_product(Y,Z))
+        proof
+          take ordered_pair(x,z);
+          Start: (ordered_pair(x,z) in cartesian_product(X,Z) iff (x in X & z in Z))
+          proof
+            thus thesis by CartesianProductMembership;
+          end;
+          Step: (ordered_pair(x,z) in cartesian_product(X,Z) implies
+            ordered_pair(x,z) in cartesian_product(Y,Z))
+          proof
+            thus thesis by Move;
+          end;
+          thus thesis by InX, Fixed, Start, Step;
+        end;
+        Finish: (ordered_pair(x,z) in cartesian_product(Y,Z) iff (x in Y & z in Z))
+        proof
+          thus thesis by CartesianProductMembership;
+        end;
+        thus thesis by Image, Finish;
+      end;
+      thus thesis by Members, SubsetDef;
+    end;
+    Row: (cartesian_product(Z,X) c= cartesian_product(Z,Y) implies X c= Y)
+    proof
+      assume Bound: cartesian_product(Z,X) c= cartesian_product(Z,Y);
+      Move: (for p being object st p in cartesian_product(Z,X)
+        holds p in cartesian_product(Z,Y))
+      proof
+        thus thesis by Bound, SubsetDef;
+      end;
+      Members: (for x being object st x in X holds x in Y)
+      proof
+        let x be object;
+        assume InX: x in X;
+        Image: (ex p being object st p = ordered_pair(z,x) & p in cartesian_product(Z,Y))
+        proof
+          take ordered_pair(z,x);
+          Start: (ordered_pair(z,x) in cartesian_product(Z,X) iff (z in Z & x in X))
+          proof
+            thus thesis by CartesianProductMembership;
+          end;
+          Step: (ordered_pair(z,x) in cartesian_product(Z,X) implies
+            ordered_pair(z,x) in cartesian_product(Z,Y))
+          proof
+            thus thesis by Move;
+          end;
+          thus thesis by InX, Fixed, Start, Step;
+        end;
+        Finish: (ordered_pair(z,x) in cartesian_product(Z,Y) iff (z in Z & x in Y))
+        proof
+          thus thesis by CartesianProductMembership;
+        end;
+        thus thesis by Image, Finish;
+      end;
+      thus thesis by Members, SubsetDef;
+    end;
+    thus thesis by Either, Column, Row;
+  end;
+  thus thesis by Slice;
+end;

@@ -1,0 +1,69 @@
+:: MML 5.106.1517, ZFMISC_1:T114 (1854-1865).
+import base.relations;
+import base.subset;
+import base.product_membership;
+
+theorem InhabitedProductInclusion:
+  for A, B, C, D being set st cartesian_product(A,B) c= cartesian_product(C,D)
+  holds ((ex p being object st p in cartesian_product(A,B)) implies
+    (A c= C & B c= D))
+proof
+  let A, B, C, D be set;
+  assume Included: cartesian_product(A,B) c= cartesian_product(C,D);
+  Move: (for p being object st p in cartesian_product(A,B)
+    holds p in cartesian_product(C,D))
+  proof
+    thus thesis by Included, SubsetDef;
+  end;
+  :: Transport a whole pair before projecting either coordinate.
+  Coordinates: (for x being object st x in A holds
+    for y being object st y in B holds x in C & y in D)
+  proof
+    let x be object;
+    assume First: x in A;
+    let y be object;
+    assume Second: y in B;
+    Image: (ex q being object st q = ordered_pair(x,y) & q in cartesian_product(C,D))
+    proof
+      take ordered_pair(x,y);
+      Source: (ordered_pair(x,y) in cartesian_product(A,B) iff (x in A & y in B))
+      proof
+        thus thesis by CartesianProductMembership;
+      end;
+      Step: (ordered_pair(x,y) in cartesian_product(A,B) implies
+        ordered_pair(x,y) in cartesian_product(C,D))
+      proof
+        thus thesis by Move;
+      end;
+      thus thesis by First, Second, Source, Step;
+    end;
+    Target: (ordered_pair(x,y) in cartesian_product(C,D) iff (x in C & y in D))
+    proof
+      thus thesis by CartesianProductMembership;
+    end;
+    thus thesis by Image, Target;
+  end;
+  :: Each coordinate of one source member lets us vary the other freely.
+  Project: (for a being object st a in A holds
+    for b being object st b in B holds A c= C & B c= D)
+  proof
+    let a be object;
+    assume InA: a in A;
+    let b be object;
+    assume InB: b in B;
+    Left: (for x being object st x in A holds x in C)
+    proof
+      let x be object;
+      assume Member: x in A;
+      thus thesis by Member, InB, Coordinates;
+    end;
+    Right: (for y being object st y in B holds y in D)
+    proof
+      let y be object;
+      assume Member: y in B;
+      thus thesis by InA, Member, Coordinates;
+    end;
+    thus thesis by Left, Right, SubsetDef;
+  end;
+  thus thesis by Project, CartesianProductDef;
+end;

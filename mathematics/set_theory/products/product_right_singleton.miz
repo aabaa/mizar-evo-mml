@@ -1,0 +1,24 @@
+:: MML 5.106.1517, ZFMISC_1:T106 (1643-1649).
+import base.relations;
+import base.product_membership;
+
+theorem RightSingletonProductMembership:
+  for x, y, z being object holds
+    for X being set holds
+      (ordered_pair(x,y) in cartesian_product(X,unordered_pair(z,z)) iff
+        (x in X & y = z))
+proof
+  let x, y, z be object;
+  let X be set;
+  Factor: (ex U being set st U = unordered_pair(z,z) & (y in U iff y = z))
+  proof
+    take unordered_pair(z,z);
+    thus thesis by UnorderedPairDef;
+  end;
+  Coordinates: (ordered_pair(x,y) in cartesian_product(X,unordered_pair(z,z)) iff
+    (x in X & y in unordered_pair(z,z)))
+  proof
+    thus thesis by CartesianProductMembership;
+  end;
+  thus thesis by Coordinates, Factor;
+end;

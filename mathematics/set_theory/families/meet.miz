@@ -1,0 +1,276 @@
+
+:: MML 5.106.1517, SETFAM_1 D1, T1, T3-T5. Native comparison fragment.
+:: Append verbatim to Base #26 family_intersection.miz in one module.
+:: The graph has only F as input. The evaluator also takes a bound A.
+definition
+  let F, I be set;
+  pred FamilyMeetDef: family_meet(F,I) means
+    (not F = {} implies family_law(I,F)) & (F = {} implies I = {});
+end;
+
+definition
+  let F, A be set;
+  func MeetAtDef: meet_at(F,A) -> set means
+    for x being object holds x in it iff x in common_part(A,F) & not F = {};
+end;
+
+:: Name the entire conclusion of NonemptyFamilyIntersection so that
+:: eliminating the bound preserves the same witness in all five clauses.
+definition
+  let F be set;
+  private pred IntersectionExistsDef: intersection_exists(F) means
+    ex I being set st family_law(I,F) &
+      (for U being set st family_law(U,F) holds U = I) &
+      (for Y being set st Y in F holds I c= Y) &
+      (for X being set holds (X c= I iff below_each(X,F))) &
+      ({} in F implies I = {});
+end;
+
+:: D1, nonempty existence with the original guard and no supplied member.
+theorem InhabitedFamilyMeet:
+  for F being set st not F = {} holds ex I being set st
+    (for x being object holds (x in I iff (for Y being set st Y in F holds x in Y))) &
+    (for U being set st (for x being object holds
+      (x in U iff (for Y being set st Y in F holds x in Y))) holds U = I) &
+    (for Y being set st Y in F holds I c= Y) &
+    (for X being set holds (X c= I iff (for Y being set st Y in F holds X c= Y))) &
+    ({} in F implies I = {})
+proof
+  let F be set;
+  assume Nonempty: not F = {};
+  Given: (for A being set st A in F holds ex I being set st
+    (for x being object holds (x in I iff (for Y being set st Y in F holds x in Y))) &
+    (for U being set st (for x being object holds
+      (x in U iff (for Y being set st Y in F holds x in Y))) holds U = I) &
+    (for Y being set st Y in F holds I c= Y) &
+    (for X being set holds (X c= I iff (for Y being set st Y in F holds X c= Y))) &
+    ({} in F implies I = {}))
+  proof
+    let A be set;
+    thus thesis by NonemptyFamilyIntersection;
+  end;
+  FromMember: (for A being set st A in F holds intersection_exists(F))
+  proof
+    let A be set;
+    assume Bound: A in F;
+    thus thesis by Given, Bound, IntersectionExistsDef, FamilyLawDef, CommonMemberDef, BelowEachDef;
+  end;
+  :: If the conclusion failed, F could have no member.
+  Failure: (not intersection_exists(F) implies F = {})
+  proof
+    assume Missing: not intersection_exists(F);
+    Void: (for A being set holds not A in F)
+    proof
+      let A be set;
+      Obtain: (A in F implies intersection_exists(F))
+      proof
+        thus thesis by FromMember;
+      end;
+      thus thesis by Missing, Obtain;
+    end;
+    Agreement: (ex T being set st T = {} & same_members(F,T))
+    proof
+      take {};
+      thus thesis by Void, MemberAgreementDef;
+    end;
+    Ext: (for S, T being set st same_members(S,T) holds S = T)
+    proof
+      thus thesis by SetExtensionality, MemberAgreementDef;
+    end;
+    thus thesis by Agreement, Ext;
+  end;
+  ExistsMeet: intersection_exists(F)
+  proof
+    thus thesis by Failure, Nonempty;
+  end;
+  thus thesis by ExistsMeet, IntersectionExistsDef, FamilyLawDef, CommonMemberDef, BelowEachDef;
+end;
+
+:: D1, evaluate at any member. The object test discharges the bound.
+theorem FamilyMeetAtMember:
+  for F, A being set st A in F holds family_meet(F,meet_at(F,A))
+proof
+  let F, A be set;
+  assume Member: A in F;
+  EmptyExcludes: (F = {} implies not A in F)
+  proof
+    thus thesis by Member;
+  end;
+  Nonempty: (not F = {})
+  proof
+    thus thesis by Member, EmptyExcludes;
+  end;
+  Test: (for x being object holds (x in meet_at(F,A) iff common_to(x,F)))
+  proof
+    let x be object;
+    Inside: (common_to(x,F) implies x in A)
+    proof
+      thus thesis by Member, CommonMemberDef;
+    end;
+    thus thesis by Nonempty, Inside, MeetAtDef, CommonPartDef;
+  end;
+  Law: family_law(meet_at(F,A),F)
+  proof
+    thus thesis by Test, FamilyLawDef;
+  end;
+  Value: (ex I being set st I = meet_at(F,A) & family_meet(F,I))
+  proof
+    take meet_at(F,A);
+    thus thesis by Nonempty, Law, FamilyMeetDef;
+  end;
+  thus thesis by Value;
+end;
+
+:: D1 otherwise and T1. No member is required, even for the evaluator.
+theorem EmptyFamilyMeet:
+  for A being set holds meet_at({},A) = {} & family_meet({},{})
+  by MeetAtDef, FamilyMeetDef;
+
+:: D1 uniqueness also identifies the evaluations at any two valid bounds.
+theorem FamilyMeetUnique:
+  for F, I, J being set st family_meet(F,I) & family_meet(F,J) holds I = J
+proof
+  let F, I, J be set;
+  assume Values: family_meet(F,I) & family_meet(F,J);
+  Default: (F = {} implies I = J)
+  proof
+    assume Empty: F = {};
+    Both: (I = {} & J = {})
+    proof
+      thus thesis by Empty, Values, FamilyMeetDef;
+    end;
+    thus thesis by Both;
+  end;
+  Determined: (not F = {} implies I = J)
+  proof
+    assume Nonempty: not F = {};
+    Laws: (family_law(I,F) & family_law(J,F))
+    proof
+      thus thesis by Values, Nonempty, FamilyMeetDef;
+    end;
+    Same: (for x being object holds (x in I iff x in J))
+    proof
+      let x be object;
+      Left: (x in I iff common_to(x,F))
+      proof
+        thus thesis by Laws, FamilyLawDef;
+      end;
+      Right: (x in J iff common_to(x,F))
+      proof
+        thus thesis by Laws, FamilyLawDef;
+      end;
+      thus thesis by Left, Right;
+    end;
+    Match: (ex T being set st T = J & same_members(I,T))
+    proof
+      take J;
+      thus thesis by Same, MemberAgreementDef;
+    end;
+    Ext: (for S, T being set st same_members(S,T) holds S = T)
+    proof
+      thus thesis by SetExtensionality, MemberAgreementDef;
+    end;
+    thus thesis by Match, Ext;
+  end;
+  thus thesis by Default, Determined;
+end;
+
+:: SETFAM_1 T3
+theorem FamilyMeetLower:
+  for F, I, Z being set st family_meet(F,I) & Z in F holds I c= Z
+proof
+  let F, I, Z be set;
+  assume Data: family_meet(F,I) & Z in F;
+  Member: (ex A being set st A = Z & A in F)
+  proof
+    take Z;
+    thus thesis by Data;
+  end;
+  EmptyExcludes: (F = {} implies not Z in F)
+  proof
+    thus thesis by Member;
+  end;
+  Law: family_law(I,F)
+  proof
+    thus thesis by Data, EmptyExcludes, FamilyMeetDef;
+  end;
+  Included: (for x being object st x in I holds x in Z)
+  proof
+    let x be object;
+    assume Point: x in I;
+    Test: (x in I iff common_to(x,F))
+    proof
+      thus thesis by Law, FamilyLawDef;
+    end;
+    Every: common_to(x,F)
+    proof
+      thus thesis by Point, Test;
+    end;
+    thus thesis by Every, Member, CommonMemberDef;
+  end;
+  thus thesis by Included, SubsetDef;
+end;
+
+:: SETFAM_1 T4. An empty member is different from an empty family.
+theorem FamilyMeetEmptyMember:
+  for F, I being set st family_meet(F,I) & {} in F holds I = {}
+proof
+  let F, I be set;
+  assume Data: family_meet(F,I) & {} in F;
+  Instance: ((family_meet(F,I) & {} in F) implies I c= {})
+  proof
+    thus thesis by FamilyMeetLower;
+  end;
+  Bound: (I c= {})
+  proof
+    thus thesis by Data, Instance;
+  end;
+  Agreement: (ex T being set st T = {} & same_members(I,T))
+  proof
+    take {};
+    thus thesis by Bound, SubsetDef, MemberAgreementDef;
+  end;
+  Ext: (for S, T being set st same_members(S,T) holds S = T)
+  proof
+    thus thesis by SetExtensionality, MemberAgreementDef;
+  end;
+  thus thesis by Agreement, Ext;
+end;
+
+:: SETFAM_1 T5
+theorem FamilyMeetGreatest:
+  for F, I, Z being set st family_meet(F,I) & not F = {} &
+    (for Y being set st Y in F holds Z c= Y) holds Z c= I
+proof
+  Guarded: (for F, I, Z being set st family_meet(F,I) & not F = {} &
+    below_each(Z,F) holds Z c= I)
+  proof
+    let F, I, Z be set;
+    assume Data: family_meet(F,I) & not F = {} & below_each(Z,F);
+    Law: family_law(I,F)
+    proof
+      thus thesis by Data, FamilyMeetDef;
+    end;
+    Included: (for x being object st x in Z holds x in I)
+    proof
+      let x be object;
+      assume Point: x in Z;
+      Every: common_to(x,F)
+      proof
+        thus thesis by Data, Point, BelowEachDef, SubsetDef, CommonMemberDef;
+      end;
+      Test: (x in I iff common_to(x,F))
+      proof
+        thus thesis by Law, FamilyLawDef;
+      end;
+      thus thesis by Every, Test;
+    end;
+    Bound: (ex U being set st U = Z & U c= I)
+    proof
+      take Z;
+      thus thesis by Included, SubsetDef;
+    end;
+    thus thesis by Bound;
+  end;
+  thus thesis by Guarded, BelowEachDef;
+end;

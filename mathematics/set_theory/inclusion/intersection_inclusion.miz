@@ -1,0 +1,108 @@
+:: Inclusion laws for intersections. Mizar 8.1.15, MML 5.106.1517.
+import base.subset;
+import base.relations;
+import base.intersection_bounds;
+import base.subset_antisymmetry;
+import .subset_trans;
+import .intersection_order;
+
+:: XBOOLE_1:T18 (202-207). Use the intersection as the middle set.
+theorem SubsetOfIntersectionLeft:
+  for A, B, C being set st A c= set_intersection(B,C) holds A c= B
+proof
+  let A, B, C be set;
+  assume Included: A c= set_intersection(B,C);
+  Chain: (ex U being set st U = set_intersection(B,C) & A c= U & U c= B)
+  proof
+    take set_intersection(B,C);
+    Bounds: (set_intersection(B,C) c= B & set_intersection(B,C) c= C)
+    proof
+      thus thesis by IntersectionLowerBound;
+    end;
+    thus thesis by Included, Bounds;
+  end;
+  Compose: ((A c= set_intersection(B,C) & set_intersection(B,C) c= B)
+    implies A c= B)
+  proof
+    thus thesis by SubsetTrans;
+  end;
+  thus thesis by Chain, Compose;
+end;
+
+:: Name the complete lower bound condition for use inside the proof.
+definition
+  let A, B, C be set;
+  pred SubsetGlbDef: is_subset_glb(A,B,C) means
+    A c= B & A c= C & (for V being set st V c= B & V c= C holds V c= A);
+end;
+
+:: XBOOLE_1:T20 (220-229). Every greatest lower bound is the intersection.
+theorem GreatestLowerBoundIsIntersection:
+  for A, B, C being set st A c= B & A c= C &
+    (for V being set st V c= B & V c= C holds V c= A)
+  holds A = set_intersection(B,C)
+proof
+  Guarded: (for A, B, C being set st is_subset_glb(A,B,C)
+    holds A = set_intersection(B,C))
+  proof
+    let A, B, C be set;
+    assume Candidate: is_subset_glb(A,B,C);
+    Greatest: (for V being set st V c= B & V c= C holds V c= A)
+    proof
+      thus thesis by Candidate, SubsetGlbDef;
+    end;
+    Mutual: (ex U being set st U = set_intersection(B,C) & A c= U & U c= A)
+    proof
+      take set_intersection(B,C);
+      Forward: (A c= set_intersection(B,C))
+      proof
+        Into: (A c= set_intersection(B,C) iff (A c= B & A c= C))
+        proof
+          thus thesis by IntersectionGreatestLowerBound;
+        end;
+        thus thesis by Candidate, SubsetGlbDef, Into;
+      end;
+      Reverse: (set_intersection(B,C) c= A)
+      proof
+        Bounds: (set_intersection(B,C) c= B & set_intersection(B,C) c= C)
+        proof
+          thus thesis by IntersectionLowerBound;
+        end;
+        Back: ((set_intersection(B,C) c= B & set_intersection(B,C) c= C)
+          implies set_intersection(B,C) c= A)
+        proof
+          thus thesis by Greatest;
+        end;
+        thus thesis by Bounds, Back;
+      end;
+      thus thesis by Forward, Reverse;
+    end;
+    Identify: ((A c= set_intersection(B,C) & set_intersection(B,C) c= A)
+      implies A = set_intersection(B,C))
+    proof
+      thus thesis by SubsetAntisymmetry;
+    end;
+    thus thesis by Mutual, Identify;
+  end;
+  thus thesis by Guarded, SubsetGlbDef;
+end;
+
+:: XBOOLE_1:T26 (321-334). Keep the second factor fixed in T27.
+theorem IntersectionMonotoneLeft:
+  for A, B, C being set st A c= B holds
+    set_intersection(A,C) c= set_intersection(B,C)
+proof
+  let A, B, C be set;
+  assume Included: A c= B;
+  Fixed: (ex U being set st U = C & C c= U)
+  proof
+    take C;
+    thus thesis by SubsetDef;
+  end;
+  Lift: ((A c= B & C c= C) implies
+    set_intersection(A,C) c= set_intersection(B,C))
+  proof
+    thus thesis by IntersectionMonotonicity;
+  end;
+  thus thesis by Included, Fixed, Lift;
+end;

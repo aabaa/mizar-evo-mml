@@ -1,0 +1,122 @@
+
+:: MML 5.106.1517, RELAT_1 D8 uniqueness. The edge test alone cannot
+:: exclude a nonpair in a proposed answer. Only the outputs must be Relations.
+definition
+  let P, R, C be set;
+  private pred CompositionLawDef: composition_law(P,R,C) means
+    for x, z being object holds (ordered_pair(x,z) in C iff via(x,z,P,R));
+end;
+
+theorem CompositionUniqueness:
+  for P, R, C, D being set st
+    (for p being object st p in C holds ex a, b being object st p = ordered_pair(a,b)) &
+    (for x, z being object holds (ordered_pair(x,z) in C iff
+      (ex y being object st ordered_pair(x,y) in P & ordered_pair(y,z) in R))) &
+    (for p being object st p in D holds ex a, b being object st p = ordered_pair(a,b)) &
+    (for x, z being object holds (ordered_pair(x,z) in D iff
+      (ex y being object st ordered_pair(x,y) in P & ordered_pair(y,z) in R)))
+  holds C = D
+proof
+  :: For each inclusion only the graph on the left needs a shape test.
+  Transfer: (for P, R, C, D being set st pair_graph(C) &
+    composition_law(P,R,C) & composition_law(P,R,D) holds C c= D)
+  proof
+    let P, R, C, D be set;
+    assume Data: pair_graph(C) & composition_law(P,R,C) & composition_law(P,R,D);
+    Graph: pair_graph(C)
+    proof
+      thus thesis by Data;
+    end;
+    Left: (for x, z being object holds (ordered_pair(x,z) in C iff via(x,z,P,R)))
+    proof
+      thus thesis by Data, CompositionLawDef;
+    end;
+    Right: (for x, z being object holds (ordered_pair(x,z) in D iff via(x,z,P,R)))
+    proof
+      thus thesis by Data, CompositionLawDef;
+    end;
+    Move: (for a being object st a in firsts(C) holds
+      for b being object st b in graph_range(C) holds
+        (ordered_pair(a,b) in C implies ordered_pair(a,b) in D))
+    proof
+      let a be object;
+      assume Key: a in firsts(C);
+      let b be object;
+      assume Value: b in graph_range(C);
+      Path: (ordered_pair(a,b) in C iff via(a,b,P,R))
+      proof
+        thus thesis by Left;
+      end;
+      Edge: (ordered_pair(a,b) in D iff via(a,b,P,R))
+      proof
+        thus thesis by Right;
+      end;
+      thus thesis by Path, Edge;
+    end;
+    Inclusion: (for p being object st p in C holds p in D)
+    proof
+      let p be object;
+      assume Member: p in C;
+      Shape: (ex a, b being object st p = ordered_pair(a,b))
+      proof
+        thus thesis by Member, Graph, PairGraphDef;
+      end;
+      Located: (p in C & (ex a, b being object st
+        a in firsts(C) & b in graph_range(C) & p = ordered_pair(a,b)))
+      proof
+        thus thesis by Member, Shape, FirstsDef, GraphRangeDef, OrderedPairDef, UnorderedPairDef;
+      end;
+      thus thesis by Located, Move;
+    end;
+    thus thesis by Inclusion, SubsetDef;
+  end;
+  Guarded: (for P, R, C, D being set st pair_graph(C) & composition_law(P,R,C) &
+    pair_graph(D) & composition_law(P,R,D) holds C = D)
+  proof
+    let P, R, C, D be set;
+    assume Laws: pair_graph(C) & composition_law(P,R,C) &
+      pair_graph(D) & composition_law(P,R,D);
+    Forward: ((pair_graph(C) & composition_law(P,R,C) & composition_law(P,R,D)) implies C c= D)
+    proof
+      thus thesis by Transfer;
+    end;
+    Backward: ((pair_graph(D) & composition_law(P,R,D) & composition_law(P,R,C)) implies D c= C)
+    proof
+      thus thesis by Transfer;
+    end;
+    CD: (C c= D)
+    proof
+      thus thesis by Laws, Forward;
+    end;
+    DC: (D c= C)
+    proof
+      thus thesis by Laws, Backward;
+    end;
+    Pointwise: (for p being object holds (p in C iff p in D))
+    proof
+      let p be object;
+      Into: (p in C implies p in D)
+      proof
+        assume Member: p in C;
+        thus thesis by Member, CD, SubsetDef;
+      end;
+      From: (p in D implies p in C)
+      proof
+        assume Member: p in D;
+        thus thesis by Member, DC, SubsetDef;
+      end;
+      thus thesis by Into, From;
+    end;
+    Agreement: (ex U being set st U = D & same_members(C,U))
+    proof
+      take D;
+      thus thesis by Pointwise, MemberAgreementDef;
+    end;
+    Ext: (for A, B being set st same_members(A,B) holds A = B)
+    proof
+      thus thesis by SetExtensionality, MemberAgreementDef;
+    end;
+    thus thesis by Agreement, Ext;
+  end;
+  thus thesis by Guarded, PairGraphDef, CompositionLawDef, ViaDef;
+end;

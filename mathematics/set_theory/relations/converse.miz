@@ -1,0 +1,200 @@
+
+:: MML 5.106.1517, RELAT_1 D1, D7 and T20. Native comparison fragment
+:: following the exact bounded_inverse.miz of Base #22 in the same entry.
+
+:: The partial map used for first projection has no output on nonpairs.
+:: Two representations of one input cannot give different first coordinates.
+theorem FirstCoordinateFunctional:
+  for p, x, z being object st
+    (ex y being object st p = ordered_pair(x,y)) &
+    (ex t being object st p = ordered_pair(z,t)) holds x = z
+  by OrderedPairDef, UnorderedPairDef;
+
+:: Local projection description, dual to GraphRangeDef (XTUPLE_0 D12).
+definition
+  let R be set;
+  private func FirstsDef: firsts(R) -> set means
+    for x being object holds x in it iff ex y being object st ordered_pair(x,y) in R;
+end;
+
+definition
+  let R be set;
+  private pred PairGraphDef: pair_graph(R) means
+    for p being object st p in R holds ex x, y being object st p = ordered_pair(x,y);
+end;
+
+:: Keep all four conclusions of BoundedInverse together.
+definition
+  let R, A be set;
+  private pred HasConverseDef: has_converse(R,A) means
+    ex I being set st I c= cartesian_product(graph_range(R),A) &
+      exact_reverse(R,I) &
+      (for x, y being object holds (ordered_pair(y,x) in I iff ordered_pair(x,y) in R)) &
+      (for D being set st exact_reverse(R,D) holds D = I);
+end;
+
+:: No bound is supplied. Even on arbitrary sets the exact domain suffices.
+theorem ConverseExistence:
+  for R being set holds ex A being set st
+    (for x being object holds (x in A iff (ex y being object st ordered_pair(x,y) in R))) &
+    (ex I being set st I c= cartesian_product(graph_range(R),A) &
+      (for p being object holds (p in I iff
+        (ex x, y being object st ordered_pair(x,y) in R & p = ordered_pair(y,x)))) &
+      (for x, y being object holds (ordered_pair(y,x) in I iff ordered_pair(x,y) in R)) &
+      (for D being set st (for p being object holds (p in D iff
+        (ex x, y being object st ordered_pair(x,y) in R & p = ordered_pair(y,x)))) holds D = I))
+proof
+  let R be set;
+  take firsts(R);
+  Domain: (for x being object holds
+    (x in firsts(R) iff (ex y being object st ordered_pair(x,y) in R)))
+  proof
+    thus thesis by FirstsDef;
+  end;
+  Covered: (for x, y being object st ordered_pair(x,y) in R holds x in firsts(R))
+  proof
+    let x, y be object;
+    assume Edge: ordered_pair(x,y) in R;
+    Row: (ex t being object st ordered_pair(x,t) in R)
+    proof
+      take y;
+      thus thesis by Edge;
+    end;
+    thus thesis by Row, FirstsDef;
+  end;
+  Bound: keys_bound(R,firsts(R))
+  proof
+    thus thesis by Covered, KeysBoundDef;
+  end;
+  Construct: (for S, A being set st keys_bound(S,A) holds has_converse(S,A))
+  proof
+    thus thesis by BoundedInverse, KeysBoundDef, HasConverseDef, ExactReverseDef, ReversedEdgeDef;
+  end;
+  Instance: (keys_bound(R,firsts(R)) implies has_converse(R,firsts(R)))
+  proof
+    thus thesis by Construct;
+  end;
+  Result: has_converse(R,firsts(R))
+  proof
+    thus thesis by Bound, Instance;
+  end;
+  thus thesis by Domain, Result, HasConverseDef, ExactReverseDef, ReversedEdgeDef;
+end;
+
+:: D7 involutiveness and T20 for one constructed converse. Both domains
+:: are exhibited by their full membership laws and identified as sets.
+theorem ConverseIdentities:
+  for R being set st (for p being object st p in R holds
+    ex x, y being object st p = ordered_pair(x,y))
+  holds ex I being set st
+    (for p being object holds (p in I iff
+      (ex x, y being object st ordered_pair(x,y) in R & p = ordered_pair(y,x)))) &
+    (for p being object holds (p in R iff
+      (ex x, y being object st ordered_pair(x,y) in I & p = ordered_pair(y,x)))) &
+    (for J being set st (for p being object holds (p in J iff
+      (ex x, y being object st ordered_pair(x,y) in I & p = ordered_pair(y,x)))) holds J = R) &
+    (ex E being set st E = graph_range(R) &
+      (for x being object holds (x in E iff (ex y being object st ordered_pair(x,y) in I)))) &
+    (ex D being set st D = graph_range(I) &
+      (for x being object holds (x in D iff (ex y being object st ordered_pair(x,y) in R))))
+proof
+  Guarded: (for R being set st pair_graph(R) holds ex I being set st
+    exact_reverse(R,I) & exact_reverse(I,R) &
+    (for J being set st exact_reverse(I,J) holds J = R) &
+    (ex E being set st E = graph_range(R) &
+      (for x being object holds (x in E iff (ex y being object st ordered_pair(x,y) in I)))) &
+    (ex D being set st D = graph_range(I) &
+      (for x being object holds (x in D iff (ex y being object st ordered_pair(x,y) in R)))))
+  proof
+    let R be set;
+    assume Graph: pair_graph(R);
+    take reverse_cut(cartesian_product(graph_range(R),firsts(R)),R);
+    :: Each source edge witnesses both coordinates of its reversed grid point.
+    Forward: exact_reverse(R,reverse_cut(cartesian_product(graph_range(R),firsts(R)),R))
+    proof
+      thus thesis by ExactReverseDef, ReverseCutDef, ReversedEdgeDef, CartesianProductDef,
+        FirstsDef, GraphRangeDef, OrderedPairDef, UnorderedPairDef;
+    end;
+    :: Only this direction needs the shape of every original member.
+    Back: (for p being object holds (p in R iff
+      reversed_edge(p,reverse_cut(cartesian_product(graph_range(R),firsts(R)),R))))
+    proof
+      let p be object;
+      Recover: (p in R implies
+        reversed_edge(p,reverse_cut(cartesian_product(graph_range(R),firsts(R)),R)))
+      proof
+        assume Member: p in R;
+        Shape: (ex a, b being object st p = ordered_pair(a,b))
+        proof
+          thus thesis by Graph, Member, PairGraphDef;
+        end;
+        thus thesis by Member, Shape, ReversedEdgeDef, ReverseCutDef, CartesianProductDef,
+          FirstsDef, GraphRangeDef, OrderedPairDef, UnorderedPairDef;
+      end;
+      Reflect: (reversed_edge(p,reverse_cut(cartesian_product(graph_range(R),firsts(R)),R))
+        implies p in R)
+      proof
+        thus thesis by ReversedEdgeDef, ReverseCutDef, OrderedPairDef, UnorderedPairDef;
+      end;
+      thus thesis by Recover, Reflect;
+    end;
+    Backward: exact_reverse(reverse_cut(cartesian_product(graph_range(R),firsts(R)),R),R)
+    proof
+      thus thesis by Back, ExactReverseDef;
+    end;
+    Unique: (for J being set st
+      exact_reverse(reverse_cut(cartesian_product(graph_range(R),firsts(R)),R),J) holds J = R)
+    proof
+      let J be set;
+      assume Law: exact_reverse(reverse_cut(cartesian_product(graph_range(R),firsts(R)),R),J);
+      Match: (for p being object holds (p in J iff p in R))
+      proof
+        let p be object;
+        Left: (p in J iff reversed_edge(p,reverse_cut(cartesian_product(graph_range(R),firsts(R)),R)))
+        proof
+          thus thesis by Law, ExactReverseDef;
+        end;
+        Right: (p in R iff reversed_edge(p,reverse_cut(cartesian_product(graph_range(R),firsts(R)),R)))
+        proof
+          thus thesis by Back;
+        end;
+        thus thesis by Left, Right;
+      end;
+      Agreement: (ex U being set st U = J & same_members(U,R))
+      proof
+        take J;
+        thus thesis by Match, MemberAgreementDef;
+      end;
+      Ext: (for X, Y being set st same_members(X,Y) holds X = Y)
+      proof
+        thus thesis by SetExtensionality, MemberAgreementDef;
+      end;
+      thus thesis by Agreement, Ext;
+    end;
+    Columns: (ex E being set st E = graph_range(R) &
+      (for x being object holds (x in E iff (ex y being object st
+        ordered_pair(x,y) in reverse_cut(cartesian_product(graph_range(R),firsts(R)),R)))))
+    proof
+      take firsts(reverse_cut(cartesian_product(graph_range(R),firsts(R)),R));
+      Same: (firsts(reverse_cut(cartesian_product(graph_range(R),firsts(R)),R)) = graph_range(R))
+      proof
+        thus thesis by FirstsDef, GraphRangeDef, ReverseCutDef, ReversedEdgeDef,
+          CartesianProductDef, OrderedPairDef, UnorderedPairDef;
+      end;
+      thus thesis by Same, FirstsDef;
+    end;
+    Rows: (ex D being set st D = graph_range(reverse_cut(cartesian_product(graph_range(R),firsts(R)),R)) &
+      (for x being object holds (x in D iff (ex y being object st ordered_pair(x,y) in R))))
+    proof
+      take firsts(R);
+      RowEquality: (firsts(R) = graph_range(reverse_cut(cartesian_product(graph_range(R),firsts(R)),R)))
+      proof
+        thus thesis by FirstsDef, GraphRangeDef, ReverseCutDef, ReversedEdgeDef,
+          CartesianProductDef, OrderedPairDef, UnorderedPairDef;
+      end;
+      thus thesis by RowEquality, FirstsDef;
+    end;
+    thus thesis by Forward, Backward, Unique, Columns, Rows;
+  end;
+  thus thesis by Guarded, PairGraphDef, ExactReverseDef, ReversedEdgeDef;
+end;

@@ -1,0 +1,8 @@
+
+:: NAT_1 T51. The very same set, dom S, realizes NAT in A319
+:: and omega in the definition of the index type Nat.
+:: At such an index FUNCT_1 D2 specifies the unique set y with [n,y] in S.
+theorem NatSequenceValueInRange:
+  for S, X, n being set st nat_sequence(S,X) & n in firsts(S) holds
+    ex y being set st ordered_pair(n,y) in S & y in graph_range(S)
+  by FirstsDef, GraphRangeDef;

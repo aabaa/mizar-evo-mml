@@ -1,0 +1,15 @@
+:: ORDINAL1 D6 with TARSKI D4 expanded at A itself.
+:: No set constructor for general union is needed.
+definition
+  let A be set;
+  pred LimitTestDef: limit_test(A) means
+    for x being object holds (x in A iff (ex Y being set st x in Y & Y in A));
+end;
+
+:: ORDINAL1 D11. The minimum is over Ordinals containing the empty set.
+definition
+  let W be set;
+  pred OmegaTestDef: omega_test(W) means
+    {} in W & limit_test(W) & ordinal_set(W) &
+    (for A being set st ordinal_set(A) & {} in A & limit_test(A) holds W c= A);
+end;

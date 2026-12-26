@@ -1,0 +1,43 @@
+:: MML 5.106.1517, XBOOLE_0:D8 (158-163). Original comparison of the two tests.
+import base.subset;
+import base.subset_antisymmetry;
+import .proper;
+
+theorem ProperSubsetIff:
+  for A, B being set holds
+    (A is_proper_subset_of B iff (A c= B & A <> B))
+proof
+  let A, B be set;
+  :: Equality transports every member of B back to A.
+  Return: (A = B implies B c= A)
+  proof
+    assume Equal: A = B;
+    Members: (for x being object st x in B holds x in A)
+    proof
+      let x be object;
+      assume InB: x in B;
+      thus thesis by Equal, InB;
+    end;
+    thus thesis by Members, SubsetDef;
+  end;
+  Forward: (A is_proper_subset_of B implies (A c= B & A <> B))
+  proof
+    thus thesis by Return, ProperSubsetDef;
+  end;
+  Reverse: ((A c= B & A <> B) implies A is_proper_subset_of B)
+  proof
+    assume Strict: A c= B & A <> B;
+    :: Reverse inclusion would identify A with the very set it differs from.
+    Obstruction: (ex U being set st (B c= A implies A = U) & A <> U)
+    proof
+      take B;
+      Collapse: ((A c= B & B c= A) implies A = B)
+      proof
+        thus thesis by SubsetAntisymmetry;
+      end;
+      thus thesis by Strict, Collapse;
+    end;
+    thus thesis by Strict, Obstruction, ProperSubsetDef;
+  end;
+  thus thesis by Forward, Reverse;
+end;

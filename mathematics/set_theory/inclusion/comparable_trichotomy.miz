@@ -1,0 +1,40 @@
+:: XBOOLE_1:104 (MML 5.106.1517), with native strict inclusion.
+import base.subset;
+import base.subset_antisymmetry;
+import .proper;
+import .inclusion_comparable;
+
+theorem ComparableTrichotomy:
+  for A, B being set holds
+    ((A is_proper_subset_of B or A = B or B is_proper_subset_of A) iff
+      A is_inclusion_comparable_with B)
+proof
+  let A, B be set;
+  Forward: ((A is_proper_subset_of B or A = B or B is_proper_subset_of A)
+    implies A is_inclusion_comparable_with B)
+  proof
+    :: In the middle case A itself is the required upper bound.
+    EqualCase: (A = B implies A c= B)
+    proof
+      assume Same: A = B;
+      Bound: (ex U being set st U = B & A c= U)
+      proof
+        take A;
+        thus thesis by Same, SubsetDef;
+      end;
+      thus thesis by Bound;
+    end;
+    thus thesis by EqualCase, ProperSubsetDef, InclusionComparableDef;
+  end;
+  Reverse: (A is_inclusion_comparable_with B implies
+    (A is_proper_subset_of B or A = B or B is_proper_subset_of A))
+  proof
+    :: Exactly one direction gives strict inclusion. Two give equality.
+    Identify: ((A c= B & B c= A) implies A = B)
+    proof
+      thus thesis by SubsetAntisymmetry;
+    end;
+    thus thesis by Identify, InclusionComparableDef, ProperSubsetDef;
+  end;
+  thus thesis by Forward, Reverse;
+end;

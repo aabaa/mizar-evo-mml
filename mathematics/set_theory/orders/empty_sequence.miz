@@ -1,0 +1,6 @@
+
+:: MML 5.106.1517, ORDINAL1 T30. The empty graph works even for Z empty.
+theorem EmptySequence:
+  for Z being set holds sequence_over({},Z)
+  by SequenceOverDef, PairGraphDef, SingleValuedDef, OrdinalSetDef,
+    FirstsDef, GraphRangeDef, SubsetDef;

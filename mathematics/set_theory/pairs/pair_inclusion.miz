@@ -1,0 +1,138 @@
+:: MML 5.106.1517, ZFMISC_1. Original proofs for arbitrary objects.
+:: TARSKI D1: membership in unordered_pair(a,a) means t = a or t = a,
+:: hence exactly t = a. No separate singleton constructor is needed.
+import base.relations;
+import base.subset;
+import base.pair_equality;
+
+:: ZFMISC_1:T32 (641-651)
+theorem PairSubsetIff:
+  for a, b being object holds
+    for Z being set holds (unordered_pair(a,b) c= Z iff (a in Z & b in Z))
+proof
+  let a, b be object;
+  let Z be set;
+  Forward: (unordered_pair(a,b) c= Z implies (a in Z & b in Z))
+  proof
+    assume Included: unordered_pair(a,b) c= Z;
+    Endpoints: (ex U being set st U = unordered_pair(a,b) & a in U & b in U)
+    proof
+      take unordered_pair(a,b);
+      thus thesis by UnorderedPairDef;
+    end;
+    thus thesis by Endpoints, Included, SubsetDef;
+  end;
+  Reverse: ((a in Z & b in Z) implies unordered_pair(a,b) c= Z)
+  proof
+    assume Both: a in Z & b in Z;
+    thus thesis by Both, SubsetDef, UnorderedPairDef;
+  end;
+  thus thesis by Forward, Reverse;
+end;
+
+:: ZFMISC_1:T31 (638-639). Specialize both endpoints at x.
+theorem SingletonSubsetIff:
+  for x being object holds
+    for X being set holds (unordered_pair(x,x) c= X iff x in X)
+proof
+  let x be object;
+  let X be set;
+  Diagonal: (ex U being set st U = unordered_pair(x,x) & (U c= X iff x in X))
+  proof
+    take unordered_pair(x,x);
+    Test: (unordered_pair(x,x) c= X iff (x in X & x in X))
+    proof
+      thus thesis by PairSubsetIff;
+    end;
+    thus thesis by Test;
+  end;
+  thus thesis by Diagonal;
+end;
+
+:: ZFMISC_1:T3 (187-193)
+theorem SingletonSubsetSingleton:
+  for x, y being object st unordered_pair(x,x) c= unordered_pair(y,y)
+  holds x = y
+proof
+  let x, y be object;
+  assume Included: unordered_pair(x,x) c= unordered_pair(y,y);
+  Member: (ex t being object st t = x & t in unordered_pair(y,y))
+  proof
+    take x;
+    Test: (unordered_pair(x,x) c= unordered_pair(y,y) iff x in unordered_pair(y,y))
+    proof
+      thus thesis by SingletonSubsetIff;
+    end;
+    thus thesis by Included, Test;
+  end;
+  thus thesis by Member, UnorderedPairDef;
+end;
+
+:: ZFMISC_1:T7 (219-226)
+theorem SingletonSubsetPair:
+  for x, y being object holds unordered_pair(x,x) c= unordered_pair(x,y)
+  by SubsetDef, UnorderedPairDef;
+
+:: ZFMISC_1:T19 (372-379)
+theorem SingletonSubsetPairCases:
+  for z, x, y being object st unordered_pair(z,z) c= unordered_pair(x,y)
+  holds z = x or z = y
+proof
+  let z, x, y be object;
+  assume Included: unordered_pair(z,z) c= unordered_pair(x,y);
+  Member: (ex t being object st t = z & t in unordered_pair(x,y))
+  proof
+    take z;
+    Test: (unordered_pair(z,z) c= unordered_pair(x,y) iff z in unordered_pair(x,y))
+    proof
+      thus thesis by SingletonSubsetIff;
+    end;
+    thus thesis by Included, Test;
+  end;
+  thus thesis by Member, UnorderedPairDef;
+end;
+
+:: ZFMISC_1:T20 (381-388)
+theorem PairSubsetSingletonFirst:
+  for x, y, z being object st unordered_pair(x,y) c= unordered_pair(z,z)
+  holds x = z
+proof
+  let x, y, z be object;
+  assume Included: unordered_pair(x,y) c= unordered_pair(z,z);
+  Member: (ex t being object st t = x & t in unordered_pair(z,z))
+  proof
+    take x;
+    Test: (unordered_pair(x,y) c= unordered_pair(z,z) iff
+      (x in unordered_pair(z,z) & y in unordered_pair(z,z)))
+    proof
+      thus thesis by PairSubsetIff;
+    end;
+    thus thesis by Included, Test;
+  end;
+  thus thesis by Member, UnorderedPairDef;
+end;
+
+:: ZFMISC_1:T21 (390-396). Either matching of the endpoints gives the same test.
+theorem PairSubsetSingletonEquality:
+  for x, y, z being object st unordered_pair(x,y) c= unordered_pair(z,z)
+  holds unordered_pair(x,y) = unordered_pair(z,z)
+proof
+  let x, y, z be object;
+  assume Included: unordered_pair(x,y) c= unordered_pair(z,z);
+  Both: (ex U being set st U = unordered_pair(z,z) & x in U & y in U)
+  proof
+    take unordered_pair(z,z);
+    Test: (unordered_pair(x,y) c= unordered_pair(z,z) iff
+      (x in unordered_pair(z,z) & y in unordered_pair(z,z)))
+    proof
+      thus thesis by PairSubsetIff;
+    end;
+    thus thesis by Included, Test;
+  end;
+  Match: (unordered_pair(x,y) = unordered_pair(z,z) iff
+    ((x = z & y = z) or (x = z & y = z)))
+  proof
+    thus thesis by UnorderedPairEquality;
+  end;
+  thus thesis by Both, UnorderedPairDef, Match;
+end;

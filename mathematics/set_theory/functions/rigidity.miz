@@ -1,0 +1,134 @@
+
+:: MML 5.106.1517, GRFUNC_1 T3. A proper function extension needs a new key.
+:: firsts is the XTUPLE_0 D12 projection in the comparison entry.
+theorem EqualDomainExtension:
+  for F, G being set st
+    (for p being object st p in F holds ex a, b being object st p = ordered_pair(a,b)) &
+    (for x, y, z being object st ordered_pair(x,y) in F & ordered_pair(x,z) in F holds y = z) &
+    (for p being object st p in G holds ex a, b being object st p = ordered_pair(a,b)) &
+    (for x, y, z being object st ordered_pair(x,y) in G & ordered_pair(x,z) in G holds y = z) &
+    firsts(F) = firsts(G) & F c= G holds F = G
+proof
+  Guarded: (for F, G being set st pair_graph(F) & single_valued(F) &
+    pair_graph(G) & single_valued(G) & firsts(F) = firsts(G) & F c= G holds F = G)
+  proof
+    let F, G be set;
+    assume Data: pair_graph(F) & single_valued(F) & pair_graph(G) &
+      single_valued(G) & firsts(F) = firsts(G) & F c= G;
+    Graph: pair_graph(G)
+    proof
+      thus thesis by Data;
+    end;
+    Single: single_valued(G)
+    proof
+      thus thesis by Data;
+    end;
+    Domains: (firsts(F) = firsts(G))
+    proof
+      thus thesis by Data;
+    end;
+    Forward: (F c= G)
+    proof
+      thus thesis by Data;
+    end;
+    Inclusion: (for p being object st p in F holds p in G)
+    proof
+      thus thesis by Forward, SubsetDef;
+    end;
+    Law: (for x, y, z being object st
+      ordered_pair(x,y) in G & ordered_pair(x,z) in G holds y = z)
+    proof
+      thus thesis by Single, SingleValuedDef;
+    end;
+    :: Use domain equality to find an old edge at each key of the extension.
+    Move: (for x being object st x in firsts(G) holds
+      for y being object st y in graph_range(G) holds
+        (ordered_pair(x,y) in G implies ordered_pair(x,y) in F))
+    proof
+      let x be object;
+      assume Key: x in firsts(G);
+      let y be object;
+      assume Target: y in graph_range(G);
+      assume Edge: ordered_pair(x,y) in G;
+      Old: (x in firsts(F))
+      proof
+        thus thesis by Key, Domains;
+      end;
+      Found: (ex z being object st z in unordered_pair(z,z) & ordered_pair(x,z) in F)
+      proof
+        thus thesis by Old, FirstsDef, UnorderedPairDef;
+      end;
+      Match: (for z being object st z in unordered_pair(z,z) holds
+        (ordered_pair(x,z) in F implies ordered_pair(x,y) in F))
+      proof
+        let z be object;
+        assume Guard: z in unordered_pair(z,z);
+        assume Previous: ordered_pair(x,z) in F;
+        Transfer: (ordered_pair(x,z) in F implies ordered_pair(x,z) in G)
+        proof
+          thus thesis by Inclusion;
+        end;
+        Both: (ordered_pair(x,y) in G & ordered_pair(x,z) in G)
+        proof
+          thus thesis by Edge, Previous, Transfer;
+        end;
+        AtRow: ((ordered_pair(x,y) in G & ordered_pair(x,z) in G) implies y = z)
+        proof
+          thus thesis by Law;
+        end;
+        Equal: (y = z)
+        proof
+          thus thesis by Both, AtRow;
+        end;
+        thus thesis by Equal, Previous;
+      end;
+      thus thesis by Found, Match;
+    end;
+    :: Edge agreement suffices for arbitrary members because G is a Relation.
+    Reverse: (for p being object st p in G holds p in F)
+    proof
+      let p be object;
+      assume Member: p in G;
+      Shape: (ex a, b being object st p = ordered_pair(a,b))
+      proof
+        thus thesis by Member, Graph, PairGraphDef;
+      end;
+      Coordinates: (p in G & (ex a, b being object st
+        a in firsts(G) & b in graph_range(G) & p = ordered_pair(a,b)))
+      proof
+        thus thesis by Member, Shape, FirstsDef, GraphRangeDef, OrderedPairDef, UnorderedPairDef;
+      end;
+      thus thesis by Coordinates, Move;
+    end;
+    Backward: (G c= F)
+    proof
+      thus thesis by Reverse, SubsetDef;
+    end;
+    Pointwise: (for p being object holds (p in F iff p in G))
+    proof
+      let p be object;
+      Left: (p in F implies p in G)
+      proof
+        assume Member: p in F;
+        thus thesis by Member, Forward, SubsetDef;
+      end;
+      Right: (p in G implies p in F)
+      proof
+        assume Member: p in G;
+        thus thesis by Member, Backward, SubsetDef;
+      end;
+      thus thesis by Left, Right;
+    end;
+    Agreement: (ex U being set st U = G & same_members(F,U))
+    proof
+      take G;
+      thus thesis by Pointwise, MemberAgreementDef;
+    end;
+    Ext: (for A, B being set st same_members(A,B) holds A = B)
+    proof
+      thus thesis by SetExtensionality, MemberAgreementDef;
+    end;
+    thus thesis by Agreement, Ext;
+  end;
+  thus thesis by Guarded, PairGraphDef, SingleValuedDef;
+end;

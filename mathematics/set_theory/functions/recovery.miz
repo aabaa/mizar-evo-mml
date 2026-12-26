@@ -1,0 +1,100 @@
+
+:: MML 5.106.1517, GRFUNC_1 T23 (also T34 with equality reversed).
+:: Exhibit dom G and prove that G itself realizes the RELAT_1 D11 test
+:: for F restricted to that domain. The Relation guard on G is essential.
+theorem SubgraphRestriction:
+  for F, G being set st
+    (for p being object st p in F holds ex a, b being object st p = ordered_pair(a,b)) &
+    (for x, y, z being object st ordered_pair(x,y) in F & ordered_pair(x,z) in F holds y = z) &
+    (for p being object st p in G holds ex a, b being object st p = ordered_pair(a,b)) &
+    (for x, y, z being object st ordered_pair(x,y) in G & ordered_pair(x,z) in G holds y = z) &
+    G c= F holds ex D being set st
+      (for x being object holds (x in D iff (ex y being object st ordered_pair(x,y) in G))) &
+      (for x, y being object holds (ordered_pair(x,y) in G iff
+        (x in D & ordered_pair(x,y) in F)))
+proof
+  Guarded: (for F, G being set st pair_graph(F) & single_valued(F) &
+    pair_graph(G) & single_valued(G) & G c= F holds ex D being set st
+      (for x being object holds (x in D iff (ex y being object st ordered_pair(x,y) in G))) &
+      (for x, y being object holds (ordered_pair(x,y) in G iff
+        (x in D & ordered_pair(x,y) in F))))
+  proof
+    let F, G be set;
+    assume Data: pair_graph(F) & single_valued(F) & pair_graph(G) & single_valued(G) & G c= F;
+    take firsts(G);
+    Domain: (for x being object holds (x in firsts(G) iff
+      (ex y being object st ordered_pair(x,y) in G)))
+    proof
+      thus thesis by FirstsDef;
+    end;
+    Inclusion: (for p being object st p in G holds p in F)
+    proof
+      thus thesis by Data, SubsetDef;
+    end;
+    Single: single_valued(F)
+    proof
+      thus thesis by Data;
+    end;
+    Law: (for x, y, z being object st
+      ordered_pair(x,y) in F & ordered_pair(x,z) in F holds y = z)
+    proof
+      thus thesis by Single, SingleValuedDef;
+    end;
+    Edges: (for x, y being object holds (ordered_pair(x,y) in G iff
+      (x in firsts(G) & ordered_pair(x,y) in F)))
+    proof
+      let x, y be object;
+      Lift: (ordered_pair(x,y) in G implies ordered_pair(x,y) in F)
+      proof
+        thus thesis by Inclusion;
+      end;
+      Key: (ordered_pair(x,y) in G implies x in firsts(G))
+      proof
+        assume Member: ordered_pair(x,y) in G;
+        Row: (ex z being object st ordered_pair(x,z) in G)
+        proof
+          take y;
+          thus thesis by Member;
+        end;
+        thus thesis by Row, FirstsDef;
+      end;
+      Recover: ((x in firsts(G) & ordered_pair(x,y) in F) implies ordered_pair(x,y) in G)
+      proof
+        assume Selected: x in firsts(G) & ordered_pair(x,y) in F;
+        :: Use an edge already in G at this key. It need not be chosen globally.
+        Found: (ex z being object st z in unordered_pair(z,z) & ordered_pair(x,z) in G)
+        proof
+          thus thesis by Selected, FirstsDef, UnorderedPairDef;
+        end;
+        Match: (for z being object st z in unordered_pair(z,z) holds
+          (ordered_pair(x,z) in G implies ordered_pair(x,y) in G))
+        proof
+          let z be object;
+          assume Guard: z in unordered_pair(z,z);
+          assume Edge: ordered_pair(x,z) in G;
+          Transfer: (ordered_pair(x,z) in G implies ordered_pair(x,z) in F)
+          proof
+            thus thesis by Inclusion;
+          end;
+          Both: (ordered_pair(x,y) in F & ordered_pair(x,z) in F)
+          proof
+            thus thesis by Selected, Edge, Transfer;
+          end;
+          AtRow: ((ordered_pair(x,y) in F & ordered_pair(x,z) in F) implies y = z)
+          proof
+            thus thesis by Law;
+          end;
+          Equal: (y = z)
+          proof
+            thus thesis by Both, AtRow;
+          end;
+          thus thesis by Equal, Edge;
+        end;
+        thus thesis by Found, Match;
+      end;
+      thus thesis by Lift, Key, Recover;
+    end;
+    thus thesis by Domain, Edges;
+  end;
+  thus thesis by Guarded, PairGraphDef, SingleValuedDef;
+end;

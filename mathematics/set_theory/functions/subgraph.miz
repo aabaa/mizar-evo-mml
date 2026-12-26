@@ -1,0 +1,87 @@
+
+:: MML 5.106.1517, GRFUNC_1 T1 and FUNCT_1 A549.
+:: G is an arbitrary subset. Neither its shape nor its domain is given.
+theorem FunctionSubgraph:
+  for F, G being set st
+    (for p being object st p in F holds ex a, b being object st p = ordered_pair(a,b)) &
+    (for x, y, z being object st ordered_pair(x,y) in F & ordered_pair(x,z) in F holds y = z) &
+    G c= F holds
+    (for p being object st p in G holds ex a, b being object st p = ordered_pair(a,b)) &
+    (for x, y, z being object st ordered_pair(x,y) in G & ordered_pair(x,z) in G holds y = z)
+proof
+  Guarded: (for F, G being set st pair_graph(F) & single_valued(F) & G c= F
+    holds pair_graph(G) & single_valued(G))
+  proof
+    let F, G be set;
+    assume Data: pair_graph(F) & single_valued(F) & G c= F;
+    Graph: pair_graph(F)
+    proof
+      thus thesis by Data;
+    end;
+    Subgraph: (ex U being set st U = G & U c= F)
+    proof
+      take G;
+      thus thesis by Data;
+    end;
+    Inclusion: (for p being object st p in G holds p in F)
+    proof
+      thus thesis by Subgraph, SubsetDef;
+    end;
+    Shape: (for p being object st p in G holds ex a, b being object st p = ordered_pair(a,b))
+    proof
+      let p be object;
+      assume Member: p in G;
+      Transfer: (p in G implies p in F)
+      proof
+        thus thesis by Inclusion;
+      end;
+      Original: (p in F)
+      proof
+        thus thesis by Member, Transfer;
+      end;
+      thus thesis by Original, Graph, PairGraphDef;
+    end;
+    Relation: pair_graph(G)
+    proof
+      thus thesis by Shape, PairGraphDef;
+    end;
+    Single: single_valued(F)
+    proof
+      thus thesis by Data;
+    end;
+    Law: (for x, y, z being object st
+      ordered_pair(x,y) in F & ordered_pair(x,z) in F holds y = z)
+    proof
+      thus thesis by Single, SingleValuedDef;
+    end;
+    Values: (for x, y, z being object st
+      ordered_pair(x,y) in G & ordered_pair(x,z) in G holds y = z)
+    proof
+      let x, y, z be object;
+      assume Both: ordered_pair(x,y) in G & ordered_pair(x,z) in G;
+      Left: (ordered_pair(x,y) in G implies ordered_pair(x,y) in F)
+      proof
+        thus thesis by Inclusion;
+      end;
+      Right: (ordered_pair(x,z) in G implies ordered_pair(x,z) in F)
+      proof
+        thus thesis by Inclusion;
+      end;
+      Edges: (ordered_pair(x,y) in F & ordered_pair(x,z) in F)
+      proof
+        thus thesis by Both, Left, Right;
+      end;
+      AtRow: ((ordered_pair(x,y) in F & ordered_pair(x,z) in F) implies y = z)
+      proof
+        thus thesis by Law;
+      end;
+      thus thesis by Edges, AtRow;
+    end;
+    Functional: single_valued(G)
+    proof
+      thus thesis by Values, SingleValuedDef;
+    end;
+    thus thesis by Relation, Functional;
+  end;
+  thus thesis by Guarded, PairGraphDef, SingleValuedDef;
+end;

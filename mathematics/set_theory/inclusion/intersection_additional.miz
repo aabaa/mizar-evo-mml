@@ -1,0 +1,51 @@
+:: XBOOLE_1, MML 5.106.1517. See reports/intersection-additional.md.
+import base.subset;
+import base.relations;
+import base.intersection_bounds;
+import base.membership_agreement;
+import base.extensionality;
+import .subset_trans;
+
+:: T108. An upper bound of X also bounds its common part with any Y.
+theorem IntersectionInUpperBound:
+  for X, Y, A being set st X c= A holds set_intersection(X,Y) c= A
+proof
+  let X, Y, A be set;
+  assume Upper: X c= A;
+  Common: (ex U being set st U = set_intersection(X,Y) & U c= X)
+  proof
+    take set_intersection(X,Y);
+    Bounds: (set_intersection(X,Y) c= X & set_intersection(X,Y) c= Y)
+    proof
+      thus thesis by IntersectionLowerBound;
+    end;
+    thus thesis by Bounds;
+  end;
+  Chain: ((set_intersection(X,Y) c= X & X c= A) implies
+    set_intersection(X,Y) c= A)
+  proof
+    thus thesis by SubsetTrans;
+  end;
+  thus thesis by Common, Upper, Chain;
+end;
+
+:: T116 (115th live theorem). Both sides require membership in X, Y and Z.
+theorem IntersectionSelfDistributivity:
+  for X, Y, Z being set holds
+    set_intersection(X,set_intersection(Y,Z)) =
+    set_intersection(set_intersection(X,Y),set_intersection(X,Z))
+proof
+  let X, Y, Z be set;
+  Agreement: (ex U being set st
+    U = set_intersection(set_intersection(X,Y),set_intersection(X,Z)) &
+    same_members(set_intersection(X,set_intersection(Y,Z)),U))
+  proof
+    take set_intersection(set_intersection(X,Y),set_intersection(X,Z));
+    thus thesis by SetIntersectionDef, MemberAgreementDef;
+  end;
+  Ext: (for A, B being set st same_members(A,B) holds A = B)
+  proof
+    thus thesis by SetExtensionality, MemberAgreementDef;
+  end;
+  thus thesis by Agreement, Ext;
+end;

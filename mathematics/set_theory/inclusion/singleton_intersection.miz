@@ -1,0 +1,45 @@
+:: MML 5.106.1517, ZFMISC_1:T124 (2170-2184).
+import base.relations;
+import base.subset;
+import base.membership_agreement;
+import base.extensionality;
+
+theorem SingletonIntersectionRestriction:
+  for A, B, C being set holds
+    for p being object st A c= B & set_intersection(B,C) = unordered_pair(p,p) &
+      p in A holds set_intersection(A,C) = unordered_pair(p,p)
+proof
+  let A, B, C be set;
+  let p be object;
+  assume Given: A c= B & set_intersection(B,C) = unordered_pair(p,p) & p in A;
+  Pointwise: (for z being object holds
+    (z in set_intersection(A,C) iff z in unordered_pair(p,p)))
+  proof
+    let z be object;
+    Lift: (z in A implies z in B)
+    proof
+      thus thesis by Given, SubsetDef;
+    end;
+    Transport: (z in set_intersection(B,C) iff z in unordered_pair(p,p))
+    proof
+      thus thesis by Given;
+    end;
+    :: The only possible common member survives the restriction to A.
+    Retained: (z in unordered_pair(p,p) implies z in A)
+    proof
+      thus thesis by Given, UnorderedPairDef;
+    end;
+    thus thesis by Lift, Transport, Retained, SetIntersectionDef;
+  end;
+  Agreement: (ex U being set st U = unordered_pair(p,p) &
+    same_members(set_intersection(A,C),U))
+  proof
+    take unordered_pair(p,p);
+    thus thesis by Pointwise, MemberAgreementDef;
+  end;
+  Ext: (for X, Y being set st same_members(X,Y) holds X = Y)
+  proof
+    thus thesis by SetExtensionality, MemberAgreementDef;
+  end;
+  thus thesis by Agreement, Ext;
+end;

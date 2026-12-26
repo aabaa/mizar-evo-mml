@@ -1,0 +1,9 @@
+
+:: NAT_1 A319 and A424, NUMBERS A31. The codomain is nonempty, so
+:: FUNCT_2 D1 requires the domain itself to be NAT.
+definition
+  let S, X be set;
+  pred NatSequenceDef: nat_sequence(S,X) means
+    X <> {} & pair_graph(S) & single_valued(S) &
+    S c= cartesian_product(firsts(S),X) & omega_test(firsts(S));
+end;

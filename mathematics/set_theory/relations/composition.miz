@@ -1,0 +1,75 @@
+:: MML 5.106.1517, RELAT_1 D8 (local Def6). Both inputs are sets.
+:: Use the Base #21 cut and the first projection of the D7 comparison.
+theorem CompositionRepresentation:
+  for P, R being set holds ex C being set st
+    C = path_cut(cartesian_product(firsts(P),graph_range(R)),P,R) &
+    (for p being object st p in C holds ex a, b being object st p = ordered_pair(a,b)) &
+    (for x, z being object holds (ordered_pair(x,z) in C iff
+      (ex y being object st ordered_pair(x,y) in P & ordered_pair(y,z) in R)))
+proof
+  let P, R be set;
+  take path_cut(cartesian_product(firsts(P),graph_range(R)),P,R);
+  Shape: (for p being object st
+    p in path_cut(cartesian_product(firsts(P),graph_range(R)),P,R)
+    holds ex a, b being object st p = ordered_pair(a,b))
+  proof
+    let p be object;
+    assume Member: p in path_cut(cartesian_product(firsts(P),graph_range(R)),P,R);
+    Grid: (p in cartesian_product(firsts(P),graph_range(R)))
+    proof
+      thus thesis by Member, PathCutDef;
+    end;
+    thus thesis by Grid, CartesianProductDef, OrderedPairDef, UnorderedPairDef;
+  end;
+  Edges: (for x, z being object holds
+    (ordered_pair(x,z) in path_cut(cartesian_product(firsts(P),graph_range(R)),P,R)
+      iff via(x,z,P,R)))
+  proof
+    let x, z be object;
+    :: The same middle object witnesses both projections. Its singleton
+    :: supplies a guard valid for every object, even if x = y = z.
+    Covered: (via(x,z,P,R) implies ordered_pair(x,z) in cartesian_product(firsts(P),graph_range(R)))
+    proof
+      assume Path: via(x,z,P,R);
+      Middle: (ex y being object st y in unordered_pair(y,y) &
+        ordered_pair(x,y) in P & ordered_pair(y,z) in R)
+      proof
+        thus thesis by Path, ViaDef, UnorderedPairDef;
+      end;
+      Locate: (for y being object st y in unordered_pair(y,y) holds
+        ((ordered_pair(x,y) in P & ordered_pair(y,z) in R) implies
+          ordered_pair(x,z) in cartesian_product(firsts(P),graph_range(R))))
+      proof
+        let y be object;
+        assume Guard: y in unordered_pair(y,y);
+        assume Both: ordered_pair(x,y) in P & ordered_pair(y,z) in R;
+        Row: (ex t being object st ordered_pair(x,t) in P)
+        proof
+          take y;
+          thus thesis by Both;
+        end;
+        Column: (ex t being object st ordered_pair(t,z) in R)
+        proof
+          take y;
+          thus thesis by Both;
+        end;
+        Source: (x in firsts(P))
+        proof
+          thus thesis by Row, FirstsDef;
+        end;
+        Target: (z in graph_range(R))
+        proof
+          thus thesis by Column, GraphRangeDef;
+        end;
+        thus thesis by Source, Target, CartesianProductDef, OrderedPairDef, UnorderedPairDef;
+      end;
+      thus thesis by Middle, Locate;
+    end;
+    Read: (path_entry(ordered_pair(x,z),P,R) iff via(x,z,P,R))
+    proof
+      thus thesis by PathEntryDef, OrderedPairDef, UnorderedPairDef;
+    end;
+    thus thesis by Covered, Read, PathCutDef;
+  end;
+  thus thesis by Shape, Edges, ViaDef;
+end;

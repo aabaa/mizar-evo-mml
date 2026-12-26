@@ -1,0 +1,24 @@
+:: MML 5.106.1517, XBOOLE_1:T3 (39-44).
+import base.subset;
+import base.empty_set_identity;
+
+theorem SubsetOfEmpty:
+  for X being set st X c= {} holds X = {}
+proof
+  let X be set;
+  assume Bound: X c= {};
+  Identified: (ex U being set st U = X & U = {})
+  proof
+    take X;
+    Absent: (for x being object holds not x in X)
+    proof
+      thus thesis by Bound, SubsetDef;
+    end;
+    Identify: ((for x being object holds not x in X) iff X = {})
+    proof
+      thus thesis by EmptySetIdentification;
+    end;
+    thus thesis by Absent, Identify;
+  end;
+  thus thesis by Identified;
+end;

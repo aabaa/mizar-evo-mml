@@ -1,0 +1,40 @@
+:: MML 5.106.1517, XBOOLE_1:T61-T62. Expand strict inclusion as
+:: inclusion and inequality, exactly as in XBOOLE_0:D8 (158-160).
+import base.subset;
+import .empty_inclusion;
+import .empty_bound;
+
+:: T61 (843-850).
+theorem EmptyProperInclusion:
+  for X being set st not X = {} holds {} c= X & not {} = X
+proof
+  let X be set;
+  assume Different: not X = {};
+  Strict: (ex E being set st E = {} & E c= X & not E = X)
+  proof
+    take {};
+    Least: ({} c= X)
+    proof
+      thus thesis by EmptyInclusion;
+    end;
+    thus thesis by Least, Different;
+  end;
+  thus thesis by Strict;
+end;
+
+:: T62 (852-853).
+theorem NoProperSubsetOfEmpty:
+  for X being set holds not (X c= {} & not X = {})
+proof
+  let X be set;
+  Equality: (ex E being set st E = {} & (X c= E implies X = E))
+  proof
+    take {};
+    Collapse: (X c= {} implies X = {})
+    proof
+      thus thesis by SubsetOfEmpty;
+    end;
+    thus thesis by Collapse;
+  end;
+  thus thesis by Equality;
+end;

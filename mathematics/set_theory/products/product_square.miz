@@ -1,0 +1,42 @@
+:: MML 5.106.1517, ZFMISC_1:T92 (1291-1302).
+import base.relations;
+import base.product_membership;
+import base.membership_agreement;
+import base.extensionality;
+
+theorem ProductSquareCancellation:
+  for A, B being set st cartesian_product(A,A) = cartesian_product(B,B)
+  holds A = B
+proof
+  let A, B be set;
+  assume Equal: cartesian_product(A,A) = cartesian_product(B,B);
+  :: The test point supplies both coordinates, even without a fixed member.
+  Diagonal: (for x being object holds (x in A iff x in B))
+  proof
+    let x be object;
+    Left: (ordered_pair(x,x) in cartesian_product(A,A) iff (x in A & x in A))
+    proof
+      thus thesis by CartesianProductMembership;
+    end;
+    Right: (ordered_pair(x,x) in cartesian_product(B,B) iff (x in B & x in B))
+    proof
+      thus thesis by CartesianProductMembership;
+    end;
+    Transport: (ordered_pair(x,x) in cartesian_product(A,A) iff
+      ordered_pair(x,x) in cartesian_product(B,B))
+    proof
+      thus thesis by Equal;
+    end;
+    thus thesis by Left, Transport, Right;
+  end;
+  Agreement: (ex U being set st U = B & same_members(A,U))
+  proof
+    take B;
+    thus thesis by Diagonal, MemberAgreementDef;
+  end;
+  Ext: (for X, Y being set st same_members(X,Y) holds X = Y)
+  proof
+    thus thesis by SetExtensionality, MemberAgreementDef;
+  end;
+  thus thesis by Agreement, Ext;
+end;

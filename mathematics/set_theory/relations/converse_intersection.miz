@@ -1,0 +1,69 @@
+
+:: MML 5.106.1517, RELAT_1 T22. Use the same concrete converse as D7.
+theorem ConverseIntersection:
+  for P, R being set st
+    (for p being object st p in P holds ex a, b being object st p = ordered_pair(a,b)) &
+    (for p being object st p in R holds ex a, b being object st p = ordered_pair(a,b))
+  holds reverse_cut(cartesian_product(graph_range(set_intersection(P,R)),
+    firsts(set_intersection(P,R))),set_intersection(P,R)) =
+    set_intersection(reverse_cut(cartesian_product(graph_range(P),firsts(P)),P),
+      reverse_cut(cartesian_product(graph_range(R),firsts(R)),R))
+proof
+  Guarded: (for P, R being set st pair_graph(P) & pair_graph(R) holds
+    reverse_cut(cartesian_product(graph_range(set_intersection(P,R)),
+      firsts(set_intersection(P,R))),set_intersection(P,R)) =
+      set_intersection(reverse_cut(cartesian_product(graph_range(P),firsts(P)),P),
+        reverse_cut(cartesian_product(graph_range(R),firsts(R)),R)))
+  proof
+    let P, R be set;
+    assume Graphs: pair_graph(P) & pair_graph(R);
+    Pointwise: (for p being object holds
+      (p in reverse_cut(cartesian_product(graph_range(set_intersection(P,R)),
+        firsts(set_intersection(P,R))),set_intersection(P,R)) iff
+       p in set_intersection(reverse_cut(cartesian_product(graph_range(P),firsts(P)),P),
+         reverse_cut(cartesian_product(graph_range(R),firsts(R)),R))))
+    proof
+      let p be object;
+      :: Injectivity forces the two presentations of a reversed pair to agree.
+      Common: (reversed_edge(p,set_intersection(P,R)) iff
+        (reversed_edge(p,P) & reversed_edge(p,R)))
+      proof
+        thus thesis by ReversedEdgeDef, SetIntersectionDef, OrderedPairDef, UnorderedPairDef;
+      end;
+      Left: (p in reverse_cut(cartesian_product(graph_range(set_intersection(P,R)),
+        firsts(set_intersection(P,R))),set_intersection(P,R)) iff
+        reversed_edge(p,set_intersection(P,R)))
+      proof
+        thus thesis by ReverseCutDef, ReversedEdgeDef, CartesianProductDef,
+          FirstsDef, GraphRangeDef, OrderedPairDef, UnorderedPairDef;
+      end;
+      First: (p in reverse_cut(cartesian_product(graph_range(P),firsts(P)),P) iff reversed_edge(p,P))
+      proof
+        thus thesis by ReverseCutDef, ReversedEdgeDef, CartesianProductDef,
+          FirstsDef, GraphRangeDef, OrderedPairDef, UnorderedPairDef;
+      end;
+      Second: (p in reverse_cut(cartesian_product(graph_range(R),firsts(R)),R) iff reversed_edge(p,R))
+      proof
+        thus thesis by ReverseCutDef, ReversedEdgeDef, CartesianProductDef,
+          FirstsDef, GraphRangeDef, OrderedPairDef, UnorderedPairDef;
+      end;
+      thus thesis by Left, First, Second, Common, SetIntersectionDef;
+    end;
+    Agreement: (ex U being set st
+      U = set_intersection(reverse_cut(cartesian_product(graph_range(P),firsts(P)),P),
+        reverse_cut(cartesian_product(graph_range(R),firsts(R)),R)) &
+      same_members(reverse_cut(cartesian_product(graph_range(set_intersection(P,R)),
+        firsts(set_intersection(P,R))),set_intersection(P,R)),U))
+    proof
+      take set_intersection(reverse_cut(cartesian_product(graph_range(P),firsts(P)),P),
+        reverse_cut(cartesian_product(graph_range(R),firsts(R)),R));
+      thus thesis by Pointwise, MemberAgreementDef;
+    end;
+    Ext: (for A, B being set st same_members(A,B) holds A = B)
+    proof
+      thus thesis by SetExtensionality, MemberAgreementDef;
+    end;
+    thus thesis by Agreement, Ext;
+  end;
+  thus thesis by Guarded, PairGraphDef;
+end;

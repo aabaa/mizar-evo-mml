@@ -1,0 +1,167 @@
+
+:: RELAT_2 D11 and D3, with RELAT_1 D6 expanded at both endpoints.
+definition
+  let R be set;
+  private pred FieldSymmetryDef: field_symmetry(R) means
+    for x, y being object st
+      (x in firsts(R) or x in graph_range(R)) &
+      (y in firsts(R) or y in graph_range(R)) &
+      ordered_pair(x,y) in R holds ordered_pair(y,x) in R;
+end;
+
+:: RELAT_2 T13. The right side uses the D7 converse on its full grid.
+theorem ConverseSymmetry:
+  for R being set st (for p being object st p in R holds
+    ex a, b being object st p = ordered_pair(a,b))
+  holds (field_symmetry(R) iff R = reverse_cut(cartesian_product(graph_range(R),firsts(R)),R))
+proof
+  Guarded: (for R being set st pair_graph(R) holds
+    (field_symmetry(R) iff R = reverse_cut(cartesian_product(graph_range(R),firsts(R)),R)))
+  proof
+    let R be set;
+    assume Graph: pair_graph(R);
+    ReverseLaw: (for x, y being object holds
+      (ordered_pair(x,y) in reverse_cut(cartesian_product(graph_range(R),firsts(R)),R)
+       iff ordered_pair(y,x) in R))
+    proof
+      thus thesis by ReverseCutDef, ReversedEdgeDef, CartesianProductDef, FirstsDef,
+        GraphRangeDef, OrderedPairDef, UnorderedPairDef;
+    end;
+    Forward: (field_symmetry(R) implies
+      R = reverse_cut(cartesian_product(graph_range(R),firsts(R)),R))
+    proof
+      assume Sym: field_symmetry(R);
+      Law: (for x, y being object st
+        (x in firsts(R) or x in graph_range(R)) &
+        (y in firsts(R) or y in graph_range(R)) &
+        ordered_pair(x,y) in R holds ordered_pair(y,x) in R)
+      proof
+        thus thesis by Sym, FieldSymmetryDef;
+      end;
+      Flip: (for x, y being object st ordered_pair(x,y) in R holds ordered_pair(y,x) in R)
+      proof
+        let x, y be object;
+        assume Edge: ordered_pair(x,y) in R;
+        Endpoints: (x in firsts(R) & y in graph_range(R))
+        proof
+          thus thesis by Edge, FirstsDef, GraphRangeDef;
+        end;
+        Apply: (((x in firsts(R) or x in graph_range(R)) &
+          (y in firsts(R) or y in graph_range(R)) & ordered_pair(x,y) in R)
+          implies ordered_pair(y,x) in R)
+        proof
+          thus thesis by Law;
+        end;
+        thus thesis by Edge, Endpoints, Apply;
+      end;
+      :: Both directions are needed on all objects, including nonpairs.
+      Into: (for x being object st x in firsts(R) holds
+        for y being object st y in graph_range(R) holds
+          (ordered_pair(x,y) in R implies
+            ordered_pair(x,y) in reverse_cut(cartesian_product(graph_range(R),firsts(R)),R)))
+      proof
+        let x be object;
+        assume Key: x in firsts(R);
+        let y be object;
+        assume Value: y in graph_range(R);
+        Step: (ordered_pair(x,y) in R implies ordered_pair(y,x) in R)
+        proof
+          thus thesis by Flip;
+        end;
+        Test: (ordered_pair(x,y) in reverse_cut(cartesian_product(graph_range(R),firsts(R)),R)
+          iff ordered_pair(y,x) in R)
+        proof
+          thus thesis by ReverseLaw;
+        end;
+        thus thesis by Step, Test;
+      end;
+      Back: (for x being object st x in graph_range(R) holds
+        for y being object st y in firsts(R) holds
+          (ordered_pair(x,y) in reverse_cut(cartesian_product(graph_range(R),firsts(R)),R)
+            implies ordered_pair(x,y) in R))
+      proof
+        let x be object;
+        assume Value: x in graph_range(R);
+        let y be object;
+        assume Key: y in firsts(R);
+        Step: (ordered_pair(y,x) in R implies ordered_pair(x,y) in R)
+        proof
+          thus thesis by Flip;
+        end;
+        Test: (ordered_pair(x,y) in reverse_cut(cartesian_product(graph_range(R),firsts(R)),R)
+          iff ordered_pair(y,x) in R)
+        proof
+          thus thesis by ReverseLaw;
+        end;
+        thus thesis by Step, Test;
+      end;
+      Match: (for p being object holds (p in R iff
+        p in reverse_cut(cartesian_product(graph_range(R),firsts(R)),R)))
+      proof
+        let p be object;
+        Left: (p in R implies p in reverse_cut(cartesian_product(graph_range(R),firsts(R)),R))
+        proof
+          assume Member: p in R;
+          Shape: (ex a, b being object st p = ordered_pair(a,b))
+          proof
+            thus thesis by Member, Graph, PairGraphDef;
+          end;
+          Coordinates: (p in R & (ex a, b being object st
+            a in firsts(R) & b in graph_range(R) & p = ordered_pair(a,b)))
+          proof
+            thus thesis by Member, Shape, FirstsDef, GraphRangeDef, OrderedPairDef, UnorderedPairDef;
+          end;
+          thus thesis by Coordinates, Into;
+        end;
+        Right: (p in reverse_cut(cartesian_product(graph_range(R),firsts(R)),R) implies p in R)
+        proof
+          assume Member: p in reverse_cut(cartesian_product(graph_range(R),firsts(R)),R);
+          Coordinates: (ex a, b being object st
+            a in graph_range(R) & b in firsts(R) & p = ordered_pair(a,b))
+          proof
+            thus thesis by Member, ReverseCutDef, CartesianProductDef;
+          end;
+          thus thesis by Member, Coordinates, Back;
+        end;
+        thus thesis by Left, Right;
+      end;
+      Agreement: (ex U being set st U = reverse_cut(cartesian_product(graph_range(R),firsts(R)),R) &
+        same_members(R,U))
+      proof
+        take reverse_cut(cartesian_product(graph_range(R),firsts(R)),R);
+        thus thesis by Match, MemberAgreementDef;
+      end;
+      Ext: (for A, B being set st same_members(A,B) holds A = B)
+      proof
+        thus thesis by SetExtensionality, MemberAgreementDef;
+      end;
+      thus thesis by Agreement, Ext;
+    end;
+    Backward: (R = reverse_cut(cartesian_product(graph_range(R),firsts(R)),R) implies field_symmetry(R))
+    proof
+      assume Equal: R = reverse_cut(cartesian_product(graph_range(R),firsts(R)),R);
+      Sym: (for x, y being object st
+        (x in firsts(R) or x in graph_range(R)) &
+        (y in firsts(R) or y in graph_range(R)) &
+        ordered_pair(x,y) in R holds ordered_pair(y,x) in R)
+      proof
+        let x, y be object;
+        assume Input: (x in firsts(R) or x in graph_range(R)) &
+          (y in firsts(R) or y in graph_range(R)) & ordered_pair(x,y) in R;
+        Hit: (ordered_pair(x,y) in reverse_cut(cartesian_product(graph_range(R),firsts(R)),R))
+        proof
+          thus thesis by Equal, Input;
+        end;
+        Test: (ordered_pair(x,y) in reverse_cut(cartesian_product(graph_range(R),firsts(R)),R)
+          iff ordered_pair(y,x) in R)
+        proof
+          thus thesis by ReverseLaw;
+        end;
+        thus thesis by Hit, Test;
+      end;
+      thus thesis by Sym, FieldSymmetryDef;
+    end;
+    thus thesis by Forward, Backward;
+  end;
+  thus thesis by Guarded, PairGraphDef;
+end;

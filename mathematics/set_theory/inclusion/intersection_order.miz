@@ -1,0 +1,113 @@
+:: Original laws for the inclusion order on arbitrary sets.
+import base.subset;
+import base.relations;
+import base.intersection_bounds;
+import base.subset_antisymmetry;
+import base.membership_agreement;
+import base.extensionality;
+import .subset_trans;
+
+theorem IntersectionMonotonicity:
+  for A, B, C, D being set st A c= C & B c= D holds
+    set_intersection(A,B) c= set_intersection(C,D)
+proof
+  let A, B, C, D be set;
+  assume Larger: A c= C & B c= D;
+  :: The original intersection is still a common lower bound.
+  Common: (ex U being set st U = set_intersection(A,B) & U c= C & U c= D)
+  proof
+    take set_intersection(A,B);
+    Bounds: (set_intersection(A,B) c= A & set_intersection(A,B) c= B)
+    proof
+      thus thesis by IntersectionLowerBound;
+    end;
+    Left: ((set_intersection(A,B) c= A & A c= C) implies
+      set_intersection(A,B) c= C)
+    proof
+      thus thesis by SubsetTrans;
+    end;
+    Right: ((set_intersection(A,B) c= B & B c= D) implies
+      set_intersection(A,B) c= D)
+    proof
+      thus thesis by SubsetTrans;
+    end;
+    thus thesis by Bounds, Larger, Left, Right;
+  end;
+  Greatest: (set_intersection(A,B) c= set_intersection(C,D) iff
+    (set_intersection(A,B) c= C & set_intersection(A,B) c= D))
+  proof
+    thus thesis by IntersectionGreatestLowerBound;
+  end;
+  thus thesis by Common, Greatest;
+end;
+
+theorem SubsetIffIntersection:
+  for A, B being set holds (A c= B iff set_intersection(A,B) = A)
+proof
+  let A, B be set;
+  Forward: (A c= B implies set_intersection(A,B) = A)
+  proof
+    assume Included: A c= B;
+    Agreement: (ex U being set st U = A & same_members(set_intersection(A,B),U))
+    proof
+      take A;
+      thus thesis by Included, SubsetDef, SetIntersectionDef, MemberAgreementDef;
+    end;
+    Ext: (for X, Y being set st same_members(X,Y) holds X = Y)
+    proof
+      thus thesis by SetExtensionality, MemberAgreementDef;
+    end;
+    thus thesis by Agreement, Ext;
+  end;
+  Reverse: (set_intersection(A,B) = A implies A c= B)
+  proof
+    assume Equal: set_intersection(A,B) = A;
+    Members: (for x being object st x in A holds x in B)
+    proof
+      let x be object;
+      assume InA: x in A;
+      Shared: (x in set_intersection(A,B))
+      proof
+        thus thesis by Equal, InA;
+      end;
+      thus thesis by Shared, SetIntersectionDef;
+    end;
+    thus thesis by Members, SubsetDef;
+  end;
+  thus thesis by Forward, Reverse;
+end;
+
+:: Shrinking both factors preserves their intersection if each retains
+:: the entire common part. Neither factor has to stay fixed.
+theorem IntersectionSandwich:
+  for A, B, C, D being set st A c= C & B c= D &
+    set_intersection(C,D) c= A & set_intersection(C,D) c= B
+  holds set_intersection(A,B) = set_intersection(C,D)
+proof
+  let A, B, C, D be set;
+  assume Between: A c= C & B c= D &
+    set_intersection(C,D) c= A & set_intersection(C,D) c= B;
+  Lift: ((A c= C & B c= D) implies
+    set_intersection(A,B) c= set_intersection(C,D))
+  proof
+    thus thesis by IntersectionMonotonicity;
+  end;
+  Both: (ex U being set st U = set_intersection(C,D) &
+    set_intersection(A,B) c= U & U c= set_intersection(A,B))
+  proof
+    take set_intersection(C,D);
+    Retained: (set_intersection(C,D) c= set_intersection(A,B) iff
+      (set_intersection(C,D) c= A & set_intersection(C,D) c= B))
+    proof
+      thus thesis by IntersectionGreatestLowerBound;
+    end;
+    thus thesis by Between, Lift, Retained;
+  end;
+  Identify: ((set_intersection(A,B) c= set_intersection(C,D) &
+    set_intersection(C,D) c= set_intersection(A,B)) implies
+    set_intersection(A,B) = set_intersection(C,D))
+  proof
+    thus thesis by SubsetAntisymmetry;
+  end;
+  thus thesis by Both, Identify;
+end;

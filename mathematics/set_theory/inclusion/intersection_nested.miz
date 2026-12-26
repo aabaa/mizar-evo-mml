@@ -1,0 +1,123 @@
+:: Original laws for regrouping and restricting intersections.
+import base.relations;
+import base.subset;
+import base.intersection_bounds;
+import base.membership_agreement;
+import base.extensionality;
+import .intersection_order;
+
+theorem IntersectionAssociativity:
+  for A, B, C being set holds
+    set_intersection(set_intersection(A,B),C) =
+    set_intersection(A,set_intersection(B,C))
+proof
+  let A, B, C be set;
+  Agreement: (ex U being set st U = set_intersection(A,set_intersection(B,C)) &
+    same_members(set_intersection(set_intersection(A,B),C),U))
+  proof
+    take set_intersection(A,set_intersection(B,C));
+    thus thesis by SetIntersectionDef, MemberAgreementDef;
+  end;
+  Ext: (for X, Y being set st same_members(X,Y) holds X = Y)
+  proof
+    thus thesis by SetExtensionality, MemberAgreementDef;
+  end;
+  thus thesis by Agreement, Ext;
+end;
+
+theorem IntersectionExchange:
+  for A, B, C being set holds
+    set_intersection(set_intersection(A,B),C) =
+    set_intersection(set_intersection(A,C),B)
+proof
+  let A, B, C be set;
+  Agreement: (ex U being set st U = set_intersection(set_intersection(A,C),B) &
+    same_members(set_intersection(set_intersection(A,B),C),U))
+  proof
+    take set_intersection(set_intersection(A,C),B);
+    thus thesis by SetIntersectionDef, MemberAgreementDef;
+  end;
+  Ext: (for X, Y being set st same_members(X,Y) holds X = Y)
+  proof
+    thus thesis by SetExtensionality, MemberAgreementDef;
+  end;
+  thus thesis by Agreement, Ext;
+end;
+
+:: Intersecting rows and then columns gives the same common part.
+theorem IntersectionInterchange:
+  for A, B, C, D being set holds
+    set_intersection(set_intersection(A,B),set_intersection(C,D)) =
+    set_intersection(set_intersection(A,C),set_intersection(B,D))
+proof
+  let A, B, C, D be set;
+  Agreement: (ex U being set st
+    U = set_intersection(set_intersection(A,C),set_intersection(B,D)) &
+    same_members(set_intersection(set_intersection(A,B),set_intersection(C,D)),U))
+  proof
+    take set_intersection(set_intersection(A,C),set_intersection(B,D));
+    thus thesis by SetIntersectionDef, MemberAgreementDef;
+  end;
+  Ext: (for X, Y being set st same_members(X,Y) holds X = Y)
+  proof
+    thus thesis by SetExtensionality, MemberAgreementDef;
+  end;
+  thus thesis by Agreement, Ext;
+end;
+
+:: Restricting B to C need only preserve the part it shares with A.
+theorem IntersectionRestriction:
+  for A, B, C being set holds
+    (set_intersection(A,B) c= C iff
+      set_intersection(A,set_intersection(B,C)) = set_intersection(A,B))
+proof
+  let A, B, C be set;
+  Forward: (set_intersection(A,B) c= C implies
+    set_intersection(A,set_intersection(B,C)) = set_intersection(A,B))
+  proof
+    assume Covered: set_intersection(A,B) c= C;
+    Retained: (ex U being set st U = set_intersection(B,C) &
+      A c= A & U c= B & set_intersection(A,B) c= A & set_intersection(A,B) c= U)
+    proof
+      take set_intersection(B,C);
+      Shrink: (A c= A & set_intersection(B,C) c= B)
+      proof
+        thus thesis by SubsetDef, SetIntersectionDef;
+      end;
+      Bounds: (set_intersection(A,B) c= A & set_intersection(A,B) c= B)
+      proof
+        thus thesis by IntersectionLowerBound;
+      end;
+      Keep: (set_intersection(A,B) c= set_intersection(B,C) iff
+        (set_intersection(A,B) c= B & set_intersection(A,B) c= C))
+      proof
+        thus thesis by IntersectionGreatestLowerBound;
+      end;
+      thus thesis by Shrink, Bounds, Covered, Keep;
+    end;
+    Preserve: ((A c= A & set_intersection(B,C) c= B &
+      set_intersection(A,B) c= A & set_intersection(A,B) c= set_intersection(B,C))
+      implies set_intersection(A,set_intersection(B,C)) = set_intersection(A,B))
+    proof
+      thus thesis by IntersectionSandwich;
+    end;
+    thus thesis by Retained, Preserve;
+  end;
+  Reverse: (set_intersection(A,set_intersection(B,C)) = set_intersection(A,B)
+    implies set_intersection(A,B) c= C)
+  proof
+    assume Equal: set_intersection(A,set_intersection(B,C)) = set_intersection(A,B);
+    Members: (for x being object st x in set_intersection(A,B) holds x in C)
+    proof
+      let x be object;
+      assume Shared: x in set_intersection(A,B);
+      Restricted: (x in set_intersection(A,set_intersection(B,C)))
+      proof
+        thus thesis by Equal, Shared;
+      end;
+      thus thesis by Restricted, SetIntersectionDef;
+    end;
+    thus thesis by Members, SubsetDef;
+  end;
+  thus thesis by Forward, Reverse;
+end;

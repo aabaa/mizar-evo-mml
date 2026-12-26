@@ -1,0 +1,15 @@
+:: MML 5.106.1517, XBOOLE_1:T2 (36-37).
+import base.subset;
+
+theorem EmptyInclusion:
+  for X being set holds {} c= X
+proof
+  let X be set;
+  :: No object can violate inclusion at the literal lower bound.
+  Bound: (ex U being set st U = {} & U c= X)
+  proof
+    take {};
+    thus thesis by SubsetDef;
+  end;
+  thus thesis by Bound;
+end;

@@ -1,0 +1,107 @@
+
+:: MML 5.106.1517, RELAT_1 T27. R is traversed before P.
+theorem CompositionDomain:
+  for R, P being set st
+    (for p being object st p in R holds ex a, b being object st p = ordered_pair(a,b)) &
+    (for p being object st p in P holds ex a, b being object st p = ordered_pair(a,b)) &
+    graph_range(R) c= firsts(P)
+  holds firsts(path_cut(cartesian_product(firsts(R),graph_range(P)),R,P)) = firsts(R)
+proof
+  Guarded: (for R, P being set st pair_graph(R) & pair_graph(P) &
+    graph_range(R) c= firsts(P) holds
+    firsts(path_cut(cartesian_product(firsts(R),graph_range(P)),R,P)) = firsts(R))
+  proof
+    let R, P be set;
+    assume Data: pair_graph(R) & pair_graph(P) & graph_range(R) c= firsts(P);
+    Cover: (for y being object st y in graph_range(R) holds y in firsts(P))
+    proof
+      thus thesis by Data, SubsetDef;
+    end;
+    Pointwise: (for x being object holds
+      (x in firsts(path_cut(cartesian_product(firsts(R),graph_range(P)),R,P))
+        iff x in firsts(R)))
+    proof
+      let x be object;
+      :: The first factor gives the T25 bound without coverage.
+      Bound: (x in firsts(path_cut(cartesian_product(firsts(R),graph_range(P)),R,P))
+        implies x in firsts(R))
+      proof
+        thus thesis by FirstsDef, PathCutDef, CartesianProductDef, OrderedPairDef, UnorderedPairDef;
+      end;
+      Extend: (x in firsts(R) implies
+        x in firsts(path_cut(cartesian_product(firsts(R),graph_range(P)),R,P)))
+      proof
+        assume Key: x in firsts(R);
+        First: (ex y being object st y in graph_range(R) & ordered_pair(x,y) in R)
+        proof
+          thus thesis by Key, FirstsDef, GraphRangeDef, OrderedPairDef, UnorderedPairDef;
+        end;
+        Continue: (for y being object st y in graph_range(R) holds (ordered_pair(x,y) in R implies
+          x in firsts(path_cut(cartesian_product(firsts(R),graph_range(P)),R,P))))
+        proof
+          let y be object;
+          assume Hit: y in graph_range(R);
+          assume Edge: ordered_pair(x,y) in R;
+          Covered: (y in graph_range(R) implies y in firsts(P))
+          proof
+            thus thesis by Cover;
+          end;
+          Row: (y in firsts(P))
+          proof
+            thus thesis by Hit, Covered;
+          end;
+          Second: (ex z being object st z in graph_range(P) & ordered_pair(y,z) in P)
+          proof
+            thus thesis by Row, FirstsDef, GraphRangeDef, OrderedPairDef, UnorderedPairDef;
+          end;
+          Join: (for z being object st z in graph_range(P) holds (ordered_pair(y,z) in P implies
+            x in firsts(path_cut(cartesian_product(firsts(R),graph_range(P)),R,P))))
+          proof
+            let z be object;
+            assume Target: z in graph_range(P);
+            assume Last: ordered_pair(y,z) in P;
+            Middle: (ex t being object st ordered_pair(x,t) in R & ordered_pair(t,z) in P)
+            proof
+              take y;
+              thus thesis by Edge, Last;
+            end;
+            Path: via(x,z,R,P)
+            proof
+              thus thesis by Middle, ViaDef;
+            end;
+            Grid: (ordered_pair(x,z) in cartesian_product(firsts(R),graph_range(P)))
+            proof
+              thus thesis by Key, Target, CartesianProductDef, OrderedPairDef, UnorderedPairDef;
+            end;
+            Entry: (path_entry(ordered_pair(x,z),R,P) iff via(x,z,R,P))
+            proof
+              thus thesis by PathEntryDef, OrderedPairDef, UnorderedPairDef;
+            end;
+            Witness: (ex b being object st
+              ordered_pair(x,b) in path_cut(cartesian_product(firsts(R),graph_range(P)),R,P))
+            proof
+              take z;
+              thus thesis by Path, Grid, Entry, PathCutDef;
+            end;
+            thus thesis by Witness, FirstsDef;
+          end;
+          thus thesis by Second, Join;
+        end;
+        thus thesis by First, Continue;
+      end;
+      thus thesis by Bound, Extend;
+    end;
+    Agreement: (ex U being set st U = firsts(R) &
+      same_members(firsts(path_cut(cartesian_product(firsts(R),graph_range(P)),R,P)),U))
+    proof
+      take firsts(R);
+      thus thesis by Pointwise, MemberAgreementDef;
+    end;
+    Ext: (for A, B being set st same_members(A,B) holds A = B)
+    proof
+      thus thesis by SetExtensionality, MemberAgreementDef;
+    end;
+    thus thesis by Agreement, Ext;
+  end;
+  thus thesis by Guarded, PairGraphDef;
+end;

@@ -1,0 +1,134 @@
+
+:: MML 5.106.1517, RELAT_1 T33. A common middle object suffices.
+theorem CompositionIntersection:
+  for P, R, Q being set st
+    (for p being object st p in P holds ex a, b being object st p = ordered_pair(a,b)) &
+    (for p being object st p in R holds ex a, b being object st p = ordered_pair(a,b)) &
+    (for p being object st p in Q holds ex a, b being object st p = ordered_pair(a,b))
+  holds path_cut(cartesian_product(firsts(P),graph_range(set_intersection(R,Q))),
+    P,set_intersection(R,Q)) c=
+      set_intersection(path_cut(cartesian_product(firsts(P),graph_range(R)),P,R),
+        path_cut(cartesian_product(firsts(P),graph_range(Q)),P,Q))
+proof
+  Guarded: (for P, R, Q being set st pair_graph(P) & pair_graph(R) & pair_graph(Q)
+    holds path_cut(cartesian_product(firsts(P),graph_range(set_intersection(R,Q))),
+      P,set_intersection(R,Q)) c=
+        set_intersection(path_cut(cartesian_product(firsts(P),graph_range(R)),P,R),
+          path_cut(cartesian_product(firsts(P),graph_range(Q)),P,Q)))
+  proof
+    let P, R, Q be set;
+    assume Graphs: pair_graph(P) & pair_graph(R) & pair_graph(Q);
+    Move: (for x being object st x in unordered_pair(x,x) holds
+      for z being object st z in unordered_pair(x,z) holds
+        (via(x,z,P,set_intersection(R,Q)) implies
+          ordered_pair(x,z) in set_intersection(path_cut(cartesian_product(firsts(P),graph_range(R)),P,R),
+            path_cut(cartesian_product(firsts(P),graph_range(Q)),P,Q))))
+    proof
+      let x be object;
+      assume Source: x in unordered_pair(x,x);
+      let z be object;
+      assume Target: z in unordered_pair(x,z);
+      assume Path: via(x,z,P,set_intersection(R,Q));
+      Middle: (ex y being object st y in unordered_pair(y,y) &
+        ordered_pair(x,y) in P & ordered_pair(y,z) in set_intersection(R,Q))
+      proof
+        thus thesis by Path, ViaDef, UnorderedPairDef;
+      end;
+      Split: (for y being object st y in unordered_pair(y,y) holds
+        ((ordered_pair(x,y) in P & ordered_pair(y,z) in set_intersection(R,Q)) implies
+          ordered_pair(x,z) in set_intersection(path_cut(cartesian_product(firsts(P),graph_range(R)),P,R),
+            path_cut(cartesian_product(firsts(P),graph_range(Q)),P,Q))))
+      proof
+        let y be object;
+        assume Guard: y in unordered_pair(y,y);
+        assume Both: ordered_pair(x,y) in P & ordered_pair(y,z) in set_intersection(R,Q);
+        Common: (ordered_pair(y,z) in R & ordered_pair(y,z) in Q)
+        proof
+          thus thesis by Both, SetIntersectionDef;
+        end;
+        Row: (ex t being object st ordered_pair(x,t) in P)
+        proof
+          take y;
+          thus thesis by Both;
+        end;
+        Left: (ordered_pair(x,z) in path_cut(cartesian_product(firsts(P),graph_range(R)),P,R))
+        proof
+          Column: (ex t being object st ordered_pair(t,z) in R)
+          proof
+            take y;
+            thus thesis by Common;
+          end;
+          Grid: (ordered_pair(x,z) in cartesian_product(firsts(P),graph_range(R)))
+          proof
+            thus thesis by Row, Column, FirstsDef, GraphRangeDef, CartesianProductDef,
+              OrderedPairDef, UnorderedPairDef;
+          end;
+          Witness: (ex t being object st ordered_pair(x,t) in P & ordered_pair(t,z) in R)
+          proof
+            take y;
+            thus thesis by Both, Common;
+          end;
+          Reach: via(x,z,P,R)
+          proof
+            thus thesis by Witness, ViaDef;
+          end;
+          Entry: (path_entry(ordered_pair(x,z),P,R) iff via(x,z,P,R))
+          proof
+            thus thesis by PathEntryDef, OrderedPairDef, UnorderedPairDef;
+          end;
+          thus thesis by Grid, Reach, Entry, PathCutDef;
+        end;
+        Right: (ordered_pair(x,z) in path_cut(cartesian_product(firsts(P),graph_range(Q)),P,Q))
+        proof
+          Column: (ex t being object st ordered_pair(t,z) in Q)
+          proof
+            take y;
+            thus thesis by Common;
+          end;
+          Grid: (ordered_pair(x,z) in cartesian_product(firsts(P),graph_range(Q)))
+          proof
+            thus thesis by Row, Column, FirstsDef, GraphRangeDef, CartesianProductDef,
+              OrderedPairDef, UnorderedPairDef;
+          end;
+          Witness: (ex t being object st ordered_pair(x,t) in P & ordered_pair(t,z) in Q)
+          proof
+            take y;
+            thus thesis by Both, Common;
+          end;
+          Reach: via(x,z,P,Q)
+          proof
+            thus thesis by Witness, ViaDef;
+          end;
+          Entry: (path_entry(ordered_pair(x,z),P,Q) iff via(x,z,P,Q))
+          proof
+            thus thesis by PathEntryDef, OrderedPairDef, UnorderedPairDef;
+          end;
+          thus thesis by Grid, Reach, Entry, PathCutDef;
+        end;
+        thus thesis by Left, Right, SetIntersectionDef;
+      end;
+      thus thesis by Middle, Split;
+    end;
+    Members: (for p being object st p in
+      path_cut(cartesian_product(firsts(P),graph_range(set_intersection(R,Q))),P,set_intersection(R,Q))
+      holds p in set_intersection(path_cut(cartesian_product(firsts(P),graph_range(R)),P,R),
+        path_cut(cartesian_product(firsts(P),graph_range(Q)),P,Q)))
+    proof
+      let p be object;
+      assume Member: p in
+        path_cut(cartesian_product(firsts(P),graph_range(set_intersection(R,Q))),P,set_intersection(R,Q));
+      Hit: path_entry(p,P,set_intersection(R,Q))
+      proof
+        thus thesis by Member, PathCutDef;
+      end;
+      Endpoints: (ex x, z being object st x in unordered_pair(x,x) &
+        z in unordered_pair(x,z) & via(x,z,P,set_intersection(R,Q)) & p = ordered_pair(x,z))
+      proof
+        thus thesis by Hit, PathEntryDef, UnorderedPairDef;
+      end;
+      thus thesis by Endpoints, Move;
+    end;
+    thus thesis by Members, SubsetDef;
+  end;
+  thus thesis by Guarded, PairGraphDef;
+end;

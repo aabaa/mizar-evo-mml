@@ -1,0 +1,355 @@
+
+:: MML 5.106.1517, RELAT_1 T36 (Th30). Both sides traverse P, R, Q.
+:: The intermediate cuts have their own projections in the outer grids.
+theorem CompositionAssociativity:
+  for P, R, Q being set st
+    (for p being object st p in P holds ex a, b being object st p = ordered_pair(a,b)) &
+    (for p being object st p in R holds ex a, b being object st p = ordered_pair(a,b)) &
+    (for p being object st p in Q holds ex a, b being object st p = ordered_pair(a,b))
+  holds path_cut(cartesian_product(firsts(path_cut(cartesian_product(firsts(P),graph_range(R)),P,R)),
+    graph_range(Q)),path_cut(cartesian_product(firsts(P),graph_range(R)),P,R),Q) =
+    path_cut(cartesian_product(firsts(P),graph_range(path_cut(cartesian_product(firsts(R),graph_range(Q)),
+      R,Q))),P,path_cut(cartesian_product(firsts(R),graph_range(Q)),R,Q))
+proof
+  Guarded: (for P, R, Q being set st pair_graph(P) & pair_graph(R) & pair_graph(Q)
+    holds path_cut(cartesian_product(firsts(path_cut(cartesian_product(firsts(P),graph_range(R)),P,R)),
+      graph_range(Q)),path_cut(cartesian_product(firsts(P),graph_range(R)),P,R),Q) =
+      path_cut(cartesian_product(firsts(P),graph_range(path_cut(cartesian_product(firsts(R),graph_range(Q)),
+        R,Q))),P,path_cut(cartesian_product(firsts(R),graph_range(Q)),R,Q)))
+  proof
+    let P, R, Q be set;
+    assume Graphs: pair_graph(P) & pair_graph(R) & pair_graph(Q);
+    :: Open the prefix at x and assemble the suffix through y.
+    Forward: (for a being object st a in unordered_pair(a,a) holds
+      for b being object st b in unordered_pair(a,b) holds
+        (via(a,b,path_cut(cartesian_product(firsts(P),graph_range(R)),P,R),Q) implies
+          ordered_pair(a,b) in
+            path_cut(cartesian_product(firsts(P),graph_range(path_cut(cartesian_product(firsts(R),
+            graph_range(Q)),R,Q))),P,path_cut(cartesian_product(firsts(R),graph_range(Q)),R,Q))))
+    proof
+      let a be object;
+      assume Source: a in unordered_pair(a,a);
+      let b be object;
+      assume Target: b in unordered_pair(a,b);
+      assume Path: via(a,b,path_cut(cartesian_product(firsts(P),graph_range(R)),P,R),Q);
+      First: (ex y being object st y in unordered_pair(y,y) &
+        ordered_pair(a,y) in path_cut(cartesian_product(firsts(P),graph_range(R)),P,R) &
+          ordered_pair(y,b) in Q)
+      proof
+        thus thesis by Path, ViaDef, UnorderedPairDef;
+      end;
+      Open: (for y being object st y in unordered_pair(y,y) holds
+        ((ordered_pair(a,y) in path_cut(cartesian_product(firsts(P),graph_range(R)),P,R) &
+          ordered_pair(y,b) in Q) implies
+          ordered_pair(a,b) in
+            path_cut(cartesian_product(firsts(P),graph_range(path_cut(cartesian_product(firsts(R),
+            graph_range(Q)),R,Q))),P,path_cut(cartesian_product(firsts(R),graph_range(Q)),R,Q))))
+      proof
+        let y be object;
+        assume OuterGuard: y in unordered_pair(y,y);
+        assume Outside: ordered_pair(a,y) in path_cut(cartesian_product(firsts(P),graph_range(R)),P,R) &
+          ordered_pair(y,b) in Q;
+        Composite: (ordered_pair(a,y) in path_cut(cartesian_product(firsts(P),graph_range(R)),P,R))
+        proof
+          thus thesis by Outside;
+        end;
+        Hit: path_entry(ordered_pair(a,y),P,R)
+        proof
+          thus thesis by Composite, PathCutDef;
+        end;
+        Subpath: via(a,y,P,R)
+        proof
+          thus thesis by Hit, PathEntryDef, OrderedPairDef, UnorderedPairDef;
+        end;
+        Second: (ex x being object st x in unordered_pair(x,x) &
+          ordered_pair(a,x) in P & ordered_pair(x,y) in R)
+        proof
+          thus thesis by Subpath, ViaDef, UnorderedPairDef;
+        end;
+        Close: (for x being object st x in unordered_pair(x,x) holds
+          ((ordered_pair(a,x) in P & ordered_pair(x,y) in R) implies
+            ordered_pair(a,b) in
+              path_cut(cartesian_product(firsts(P),graph_range(path_cut(cartesian_product(firsts(R),
+              graph_range(Q)),R,Q))),P,path_cut(cartesian_product(firsts(R),graph_range(Q)),R,Q))))
+        proof
+          let x be object;
+          assume InnerGuard: x in unordered_pair(x,x);
+          assume Inside: ordered_pair(a,x) in P & ordered_pair(x,y) in R;
+          Suffix: (ordered_pair(x,b) in path_cut(cartesian_product(firsts(R),graph_range(Q)),R,Q))
+          proof
+            Row: (ex t being object st ordered_pair(x,t) in R)
+            proof
+              take y;
+              thus thesis by Inside;
+            end;
+            Column: (ex t being object st ordered_pair(t,b) in Q)
+            proof
+              take y;
+              thus thesis by Outside;
+            end;
+            Grid: (ordered_pair(x,b) in cartesian_product(firsts(R),graph_range(Q)))
+            proof
+              thus thesis by Row, Column, FirstsDef, GraphRangeDef, CartesianProductDef,
+                OrderedPairDef, UnorderedPairDef;
+            end;
+            Witness: (ex t being object st ordered_pair(x,t) in R & ordered_pair(t,b) in Q)
+            proof
+              take y;
+              thus thesis by Inside, Outside;
+            end;
+            Reach: via(x,b,R,Q)
+            proof
+              thus thesis by Witness, ViaDef;
+            end;
+            Entry: (path_entry(ordered_pair(x,b),R,Q) iff via(x,b,R,Q))
+            proof
+              thus thesis by PathEntryDef, OrderedPairDef, UnorderedPairDef;
+            end;
+            thus thesis by Grid, Reach, Entry, PathCutDef;
+          end;
+          Joined: (ordered_pair(a,b) in
+            path_cut(cartesian_product(firsts(P),graph_range(path_cut(cartesian_product(firsts(R),
+            graph_range(Q)),R,Q))),P,path_cut(cartesian_product(firsts(R),graph_range(Q)),R,Q)))
+          proof
+            Row: (ex t being object st ordered_pair(a,t) in P)
+            proof
+              take x;
+              thus thesis by Inside;
+            end;
+            Column: (ex t being object st ordered_pair(t,b) in
+              path_cut(cartesian_product(firsts(R),graph_range(Q)),R,Q))
+            proof
+              take x;
+              thus thesis by Suffix;
+            end;
+            Grid: (ordered_pair(a,b) in
+              cartesian_product(firsts(P),graph_range(path_cut(cartesian_product(firsts(R),graph_range(Q)),
+              R,Q))))
+            proof
+              thus thesis by Row, Column, FirstsDef, GraphRangeDef, CartesianProductDef,
+                OrderedPairDef, UnorderedPairDef;
+            end;
+            Witness: (ex t being object st ordered_pair(a,t) in P &
+              ordered_pair(t,b) in path_cut(cartesian_product(firsts(R),graph_range(Q)),R,Q))
+            proof
+              take x;
+              thus thesis by Inside, Suffix;
+            end;
+            Reach: via(a,b,P,path_cut(cartesian_product(firsts(R),graph_range(Q)),R,Q))
+            proof
+              thus thesis by Witness, ViaDef;
+            end;
+            Entry: (path_entry(ordered_pair(a,b),P,path_cut(cartesian_product(firsts(R),graph_range(Q)),
+              R,Q)) iff via(a,b,P,path_cut(cartesian_product(firsts(R),graph_range(Q)),R,Q)))
+            proof
+              thus thesis by PathEntryDef, OrderedPairDef, UnorderedPairDef;
+            end;
+            thus thesis by Grid, Reach, Entry, PathCutDef;
+          end;
+          thus thesis by Joined;
+        end;
+        thus thesis by Second, Close;
+      end;
+      thus thesis by First, Open;
+    end;
+    :: Open the suffix at y and assemble the prefix through x.
+    Backward: (for a being object st a in unordered_pair(a,a) holds
+      for b being object st b in unordered_pair(a,b) holds
+        (via(a,b,P,path_cut(cartesian_product(firsts(R),graph_range(Q)),R,Q)) implies
+          ordered_pair(a,b) in
+            path_cut(cartesian_product(firsts(path_cut(cartesian_product(firsts(P),graph_range(R)),P,R)),
+            graph_range(Q)),path_cut(cartesian_product(firsts(P),graph_range(R)),P,R),Q)))
+    proof
+      let a be object;
+      assume Source: a in unordered_pair(a,a);
+      let b be object;
+      assume Target: b in unordered_pair(a,b);
+      assume Path: via(a,b,P,path_cut(cartesian_product(firsts(R),graph_range(Q)),R,Q));
+      First: (ex x being object st x in unordered_pair(x,x) &
+        ordered_pair(a,x) in P &
+          ordered_pair(x,b) in path_cut(cartesian_product(firsts(R),graph_range(Q)),R,Q))
+      proof
+        thus thesis by Path, ViaDef, UnorderedPairDef;
+      end;
+      Open: (for x being object st x in unordered_pair(x,x) holds
+        ((ordered_pair(a,x) in P &
+          ordered_pair(x,b) in path_cut(cartesian_product(firsts(R),graph_range(Q)),R,Q)) implies
+          ordered_pair(a,b) in
+            path_cut(cartesian_product(firsts(path_cut(cartesian_product(firsts(P),graph_range(R)),P,R)),
+            graph_range(Q)),path_cut(cartesian_product(firsts(P),graph_range(R)),P,R),Q)))
+      proof
+        let x be object;
+        assume OuterGuard: x in unordered_pair(x,x);
+        assume Outside: ordered_pair(a,x) in P &
+          ordered_pair(x,b) in path_cut(cartesian_product(firsts(R),graph_range(Q)),R,Q);
+        Composite: (ordered_pair(x,b) in path_cut(cartesian_product(firsts(R),graph_range(Q)),R,Q))
+        proof
+          thus thesis by Outside;
+        end;
+        Hit: path_entry(ordered_pair(x,b),R,Q)
+        proof
+          thus thesis by Composite, PathCutDef;
+        end;
+        Subpath: via(x,b,R,Q)
+        proof
+          thus thesis by Hit, PathEntryDef, OrderedPairDef, UnorderedPairDef;
+        end;
+        Second: (ex y being object st y in unordered_pair(y,y) &
+          ordered_pair(x,y) in R & ordered_pair(y,b) in Q)
+        proof
+          thus thesis by Subpath, ViaDef, UnorderedPairDef;
+        end;
+        Close: (for y being object st y in unordered_pair(y,y) holds
+          ((ordered_pair(x,y) in R & ordered_pair(y,b) in Q) implies
+            ordered_pair(a,b) in
+              path_cut(cartesian_product(firsts(path_cut(cartesian_product(firsts(P),graph_range(R)),P,R)),
+              graph_range(Q)),path_cut(cartesian_product(firsts(P),graph_range(R)),P,R),Q)))
+        proof
+          let y be object;
+          assume InnerGuard: y in unordered_pair(y,y);
+          assume Inside: ordered_pair(x,y) in R & ordered_pair(y,b) in Q;
+          Prefix: (ordered_pair(a,y) in path_cut(cartesian_product(firsts(P),graph_range(R)),P,R))
+          proof
+            Row: (ex t being object st ordered_pair(a,t) in P)
+            proof
+              take x;
+              thus thesis by Outside;
+            end;
+            Column: (ex t being object st ordered_pair(t,y) in R)
+            proof
+              take x;
+              thus thesis by Inside;
+            end;
+            Grid: (ordered_pair(a,y) in cartesian_product(firsts(P),graph_range(R)))
+            proof
+              thus thesis by Row, Column, FirstsDef, GraphRangeDef, CartesianProductDef,
+                OrderedPairDef, UnorderedPairDef;
+            end;
+            Witness: (ex t being object st ordered_pair(a,t) in P & ordered_pair(t,y) in R)
+            proof
+              take x;
+              thus thesis by Outside, Inside;
+            end;
+            Reach: via(a,y,P,R)
+            proof
+              thus thesis by Witness, ViaDef;
+            end;
+            Entry: (path_entry(ordered_pair(a,y),P,R) iff via(a,y,P,R))
+            proof
+              thus thesis by PathEntryDef, OrderedPairDef, UnorderedPairDef;
+            end;
+            thus thesis by Grid, Reach, Entry, PathCutDef;
+          end;
+          Joined: (ordered_pair(a,b) in
+            path_cut(cartesian_product(firsts(path_cut(cartesian_product(firsts(P),graph_range(R)),P,R)),
+            graph_range(Q)),path_cut(cartesian_product(firsts(P),graph_range(R)),P,R),Q))
+          proof
+            Row: (ex t being object st ordered_pair(a,t) in
+              path_cut(cartesian_product(firsts(P),graph_range(R)),P,R))
+            proof
+              take y;
+              thus thesis by Prefix;
+            end;
+            Column: (ex t being object st ordered_pair(t,b) in Q)
+            proof
+              take y;
+              thus thesis by Inside;
+            end;
+            Grid: (ordered_pair(a,b) in
+              cartesian_product(firsts(path_cut(cartesian_product(firsts(P),graph_range(R)),P,R)),
+              graph_range(Q)))
+            proof
+              thus thesis by Row, Column, FirstsDef, GraphRangeDef, CartesianProductDef,
+                OrderedPairDef, UnorderedPairDef;
+            end;
+            Witness: (ex t being object st ordered_pair(a,t) in
+              path_cut(cartesian_product(firsts(P),graph_range(R)),P,R) & ordered_pair(t,b) in Q)
+            proof
+              take y;
+              thus thesis by Prefix, Inside;
+            end;
+            Reach: via(a,b,path_cut(cartesian_product(firsts(P),graph_range(R)),P,R),Q)
+            proof
+              thus thesis by Witness, ViaDef;
+            end;
+            Entry: (path_entry(ordered_pair(a,b),path_cut(cartesian_product(firsts(P),graph_range(R)),
+              P,R),Q) iff via(a,b,path_cut(cartesian_product(firsts(P),graph_range(R)),P,R),Q))
+            proof
+              thus thesis by PathEntryDef, OrderedPairDef, UnorderedPairDef;
+            end;
+            thus thesis by Grid, Reach, Entry, PathCutDef;
+          end;
+          thus thesis by Joined;
+        end;
+        thus thesis by Second, Close;
+      end;
+      thus thesis by First, Open;
+    end;
+    :: Every member of either cut supplies the endpoints of a path.
+    Pointwise: (for p being object holds
+      (p in path_cut(cartesian_product(firsts(path_cut(cartesian_product(firsts(P),graph_range(R)),P,R)),
+        graph_range(Q)),path_cut(cartesian_product(firsts(P),graph_range(R)),P,R),Q) iff
+       p in path_cut(cartesian_product(firsts(P),graph_range(path_cut(cartesian_product(firsts(R),
+         graph_range(Q)),R,Q))),P,path_cut(cartesian_product(firsts(R),graph_range(Q)),R,Q))))
+    proof
+      let p be object;
+      Left: (p in path_cut(cartesian_product(firsts(path_cut(cartesian_product(firsts(P),graph_range(R)),
+        P,R)),graph_range(Q)),path_cut(cartesian_product(firsts(P),graph_range(R)),P,R),Q) implies
+        p in path_cut(cartesian_product(firsts(P),graph_range(path_cut(cartesian_product(firsts(R),
+          graph_range(Q)),R,Q))),P,path_cut(cartesian_product(firsts(R),graph_range(Q)),R,Q)))
+      proof
+        assume Member: p in
+          path_cut(cartesian_product(firsts(path_cut(cartesian_product(firsts(P),graph_range(R)),P,R)),
+          graph_range(Q)),path_cut(cartesian_product(firsts(P),graph_range(R)),P,R),Q);
+        Hit: path_entry(p,path_cut(cartesian_product(firsts(P),graph_range(R)),P,R),Q)
+        proof
+          thus thesis by Member, PathCutDef;
+        end;
+        Endpoints: (ex a, b being object st a in unordered_pair(a,a) &
+          b in unordered_pair(a,b) & via(a,b,path_cut(cartesian_product(firsts(P),graph_range(R)),P,R),Q) &
+            p = ordered_pair(a,b))
+        proof
+          thus thesis by Hit, PathEntryDef, UnorderedPairDef;
+        end;
+        thus thesis by Endpoints, Forward;
+      end;
+      Right: (p in path_cut(cartesian_product(firsts(P),graph_range(path_cut(cartesian_product(firsts(R),
+        graph_range(Q)),R,Q))),P,path_cut(cartesian_product(firsts(R),graph_range(Q)),R,Q)) implies
+        p in path_cut(cartesian_product(firsts(path_cut(cartesian_product(firsts(P),graph_range(R)),P,R)),
+          graph_range(Q)),path_cut(cartesian_product(firsts(P),graph_range(R)),P,R),Q))
+      proof
+        assume Member: p in
+          path_cut(cartesian_product(firsts(P),graph_range(path_cut(cartesian_product(firsts(R),
+          graph_range(Q)),R,Q))),P,path_cut(cartesian_product(firsts(R),graph_range(Q)),R,Q));
+        Hit: path_entry(p,P,path_cut(cartesian_product(firsts(R),graph_range(Q)),R,Q))
+        proof
+          thus thesis by Member, PathCutDef;
+        end;
+        Endpoints: (ex a, b being object st a in unordered_pair(a,a) &
+          b in unordered_pair(a,b) & via(a,b,P,path_cut(cartesian_product(firsts(R),graph_range(Q)),R,Q)) &
+            p = ordered_pair(a,b))
+        proof
+          thus thesis by Hit, PathEntryDef, UnorderedPairDef;
+        end;
+        thus thesis by Endpoints, Backward;
+      end;
+      thus thesis by Left, Right;
+    end;
+    Agreement: (ex U being set st
+      U = path_cut(cartesian_product(firsts(P),graph_range(path_cut(cartesian_product(firsts(R),
+        graph_range(Q)),R,Q))),P,path_cut(cartesian_product(firsts(R),graph_range(Q)),R,Q)) &
+      same_members(path_cut(cartesian_product(firsts(path_cut(cartesian_product(firsts(P),graph_range(R)),
+        P,R)),graph_range(Q)),path_cut(cartesian_product(firsts(P),graph_range(R)),P,R),Q),U))
+    proof
+      take path_cut(cartesian_product(firsts(P),graph_range(path_cut(cartesian_product(firsts(R),
+        graph_range(Q)),R,Q))),P,path_cut(cartesian_product(firsts(R),graph_range(Q)),R,Q));
+      thus thesis by Pointwise, MemberAgreementDef;
+    end;
+    Ext: (for A, B being set st same_members(A,B) holds A = B)
+    proof
+      thus thesis by SetExtensionality, MemberAgreementDef;
+    end;
+    thus thesis by Agreement, Ext;
+  end;
+  thus thesis by Guarded, PairGraphDef;
+end;

@@ -1,0 +1,22 @@
+:: MML 5.106.1517, XBOOLE_1:T30 (373-399), in membership form.
+:: Filtering the union leaves the branch already inside Z intact.
+import base.relations;
+import base.subset;
+
+theorem ModularFilter:
+  for X, Y, Z being set st X c= Z holds for p being object holds
+    ((p in X or p in set_intersection(Y,Z)) iff
+     ((p in X or p in Y) & p in Z))
+proof
+  let X, Y, Z be set;
+  assume Included: X c= Z;
+  let p be object;
+  Filters: (ex A, B being set st
+    A = set_intersection(X,Z) & B = set_intersection(Y,Z) &
+    (p in A iff p in X) & (p in B iff (p in Y & p in Z)))
+  proof
+    take set_intersection(X,Z), set_intersection(Y,Z);
+    thus thesis by Included, SubsetDef, SetIntersectionDef;
+  end;
+  thus thesis by Filters, SetIntersectionDef;
+end;

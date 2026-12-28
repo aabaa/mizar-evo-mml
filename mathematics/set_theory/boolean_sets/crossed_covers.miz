@@ -1,0 +1,44 @@
+:: MML 5.106.1517, XBOOLE_1:T72 (955-967), in membership form.
+:: A and B stand for X9 and Y9. The exclusions run across the covers.
+import base.relations;
+
+definition
+  let X, Y, A, B be set;
+  private pred CoverGuardDef: cover_guard(X,Y,A,B) means
+    (for u being object holds ((u in A or u in B) iff (u in X or u in Y))) &
+    (for v being object holds not v in set_intersection(X,A)) &
+    (for w being object holds not w in set_intersection(Y,B));
+end;
+
+theorem CrossedCovers:
+  for X, Y, A, B being set st
+    (for u being object holds ((u in A or u in B) iff (u in X or u in Y))) &
+    (for v being object holds not v in set_intersection(X,A)) &
+    (for w being object holds not w in set_intersection(Y,B))
+  holds for p being object holds (p in X iff p in B)
+proof
+  Law: (for X, Y, A, B being set st cover_guard(X,Y,A,B)
+    holds for p being object holds (p in X iff p in B))
+  proof
+    let X, Y, A, B be set;
+    assume Data: cover_guard(X,Y,A,B);
+    let p be object;
+    Coverage: ((p in A or p in B) iff (p in X or p in Y))
+    proof
+      thus thesis by Data, CoverGuardDef;
+    end;
+    Conflicts: (ex I, J being set st
+      I = set_intersection(X,A) & J = set_intersection(Y,B) &
+      (p in I iff (p in X & p in A)) & (p in J iff (p in Y & p in B)))
+    proof
+      take set_intersection(X,A), set_intersection(Y,B);
+      thus thesis by SetIntersectionDef;
+    end;
+    Apart: (not p in set_intersection(X,A) & not p in set_intersection(Y,B))
+    proof
+      thus thesis by Data, CoverGuardDef;
+    end;
+    thus thesis by Coverage, Conflicts, Apart;
+  end;
+  thus thesis by Law, CoverGuardDef;
+end;

@@ -1,0 +1,19 @@
+:: MML 5.106.1517, XBOOLE_1:T52 (735-755), in membership form.
+:: An exception restores only points of the original set.
+import base.relations;
+
+theorem NestedDifference:
+  for X, Y, Z being set holds for p being object holds
+    ((p in X & not (p in Y & not p in Z)) iff
+     ((p in X & not p in Y) or p in set_intersection(X,Z)))
+proof
+  let X, Y, Z be set;
+  let p be object;
+  Restored: (ex I being set st I = set_intersection(X,Z) &
+    (p in I iff (p in X & p in Z)))
+  proof
+    take set_intersection(X,Z);
+    thus thesis by SetIntersectionDef;
+  end;
+  thus thesis by Restored;
+end;

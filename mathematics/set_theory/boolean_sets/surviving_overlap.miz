@@ -1,0 +1,59 @@
+:: MML 5.106.1517, XBOOLE_1:T84 (1104-1113), in membership form.
+:: Any original common point survives the deletion.
+import base.relations;
+
+definition
+  let X, Y, Z be set;
+  private pred OverlapGuardDef: overlap_guard(X,Y,Z) means
+    (ex p being object st p in X & p in Y) &
+    (for q being object holds not q in set_intersection(X,Z));
+end;
+
+definition
+  let X, Y, Z be set;
+  private pred SurvivorDef: has_survivor(X,Y,Z) means
+    ex p being object st p in X & (p in Y & not p in Z);
+end;
+
+theorem SurvivingOverlap:
+  for X, Y, Z being set st
+    (ex p being object st p in X & p in Y) &
+    (for q being object holds not q in set_intersection(X,Z))
+  holds ex p being object st p in X & (p in Y & not p in Z)
+proof
+  Law: (for X, Y, Z being set st overlap_guard(X,Y,Z) holds has_survivor(X,Y,Z))
+  proof
+    let X, Y, Z be set;
+    assume Data: overlap_guard(X,Y,Z);
+    Common: (ex p being object st p in X & p in Y)
+    proof
+      thus thesis by Data, OverlapGuardDef;
+    end;
+    Apart: (for q being object holds not q in set_intersection(X,Z))
+    proof
+      thus thesis by Data, OverlapGuardDef;
+    end;
+    Retain: (for u being object st u in X holds (u in Y implies has_survivor(X,Y,Z)))
+    proof
+      let u be object;
+      assume Member: u in X;
+      assume Hit: u in Y;
+      Outside: (not u in set_intersection(X,Z))
+      proof
+        thus thesis by Apart;
+      end;
+      Safe: (not u in Z)
+      proof
+        thus thesis by Member, Outside, SetIntersectionDef;
+      end;
+      Survivor: (ex p being object st p in X & (p in Y & not p in Z))
+      proof
+        take u;
+        thus thesis by Member, Hit, Safe;
+      end;
+      thus thesis by Survivor, SurvivorDef;
+    end;
+    thus thesis by Common, Retain;
+  end;
+  thus thesis by Law, OverlapGuardDef, SurvivorDef;
+end;

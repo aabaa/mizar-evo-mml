@@ -1,0 +1,194 @@
+:: MML 5.106.1517, FUNCT_2:T120 (2461-2522).
+import base.relations;
+
+definition
+  let x be object;
+  let F be set;
+  private pred DefinedDef: defined_at(x,F) means
+    ex y being object st ordered_pair(x,y) in F;
+end;
+
+:: Testing every b in Y leaves coverage vacuous when Y is empty.
+definition
+  let F, X, Y be set;
+  private pred TypedDef: typed_map(F,X,Y) means
+    (for p being object st p in F holds ex u, v being object st p = ordered_pair(u,v)) &
+    (for u, v being object st ordered_pair(u,v) in F holds u in X & v in Y) &
+    (for u, v, w being object st ordered_pair(u,v) in F & ordered_pair(u,w) in F
+      holds v = w) &
+    (for b, u being object st b in Y & u in X holds defined_at(u,F));
+end;
+
+definition
+  let x be object;
+  let F, G be set;
+  private pred CommonDef: common_value(x,F,G) means
+    ex y being object st ordered_pair(x,y) in F & ordered_pair(x,y) in G;
+end;
+
+definition
+  let F, G be set;
+  private pred CompatibleDef: compatible(F,G) means
+    for x being object st defined_at(x,F) & defined_at(x,G) holds common_value(x,F,G);
+end;
+
+theorem CompatibleIntersection:
+  for A, B, C, D, F, G being set st
+    ((for p being object st p in F holds
+      ex u, v being object st p = ordered_pair(u,v)) &
+    (for u, v being object st ordered_pair(u,v) in F
+      holds u in A & v in B) &
+    (for u, v, w being object st ordered_pair(u,v) in F &
+      ordered_pair(u,w) in F holds v = w) &
+    (for b, u being object st b in B & u in A
+      holds ex v being object st ordered_pair(u,v) in F)) &
+    ((for p being object st p in G holds
+      ex u, v being object st p = ordered_pair(u,v)) &
+    (for u, v being object st ordered_pair(u,v) in G
+      holds u in C & v in D) &
+    (for u, v, w being object st ordered_pair(u,v) in G &
+      ordered_pair(u,w) in G holds v = w) &
+    (for b, u being object st b in D & u in C
+      holds ex v being object st ordered_pair(u,v) in G)) &
+    (for x being object st (ex y being object st ordered_pair(x,y) in F) &
+      (ex z being object st ordered_pair(x,z) in G)
+      holds ex v being object st ordered_pair(x,v) in F & ordered_pair(x,v) in G)
+  holds
+    (for p being object st p in set_intersection(F,G) holds
+      ex u, v being object st p = ordered_pair(u,v)) &
+    (for u, v being object st ordered_pair(u,v) in set_intersection(F,G)
+      holds u in set_intersection(A,C) & v in set_intersection(B,D)) &
+    (for u, v, w being object st ordered_pair(u,v) in set_intersection(F,G) &
+      ordered_pair(u,w) in set_intersection(F,G) holds v = w) &
+    (for b, u being object st b in set_intersection(B,D) & u in set_intersection(A,C)
+      holds ex v being object st ordered_pair(u,v) in set_intersection(F,G))
+proof
+  Law: (for A, B, C, D, F, G being set st typed_map(F,A,B) & typed_map(G,C,D) &
+    compatible(F,G) holds
+    typed_map(set_intersection(F,G),set_intersection(A,C),set_intersection(B,D)))
+  proof
+    let A, B, C, D, F, G be set;
+    assume Data: typed_map(F,A,B) & typed_map(G,C,D) & compatible(F,G);
+    Relation: (for p being object st p in F holds ex u, v being object st p = ordered_pair(u,v))
+    proof
+      thus thesis by Data, TypedDef;
+    end;
+    Unique: (for u, v, w being object st ordered_pair(u,v) in F & ordered_pair(u,w) in F
+      holds v = w)
+    proof
+      thus thesis by Data, TypedDef;
+    end;
+    BoundsF: (for u, v being object st ordered_pair(u,v) in F holds u in A & v in B)
+    proof
+      thus thesis by Data, TypedDef;
+    end;
+    CoverF: (for b, u being object st b in B & u in A holds defined_at(u,F))
+    proof
+      thus thesis by Data, TypedDef;
+    end;
+    BoundsG: (for u, v being object st ordered_pair(u,v) in G holds u in C & v in D)
+    proof
+      thus thesis by Data, TypedDef;
+    end;
+    CoverG: (for b, u being object st b in D & u in C holds defined_at(u,G))
+    proof
+      thus thesis by Data, TypedDef;
+    end;
+    Agreement: (for x being object st defined_at(x,F) & defined_at(x,G)
+      holds common_value(x,F,G))
+    proof
+      thus thesis by Data, CompatibleDef;
+    end;
+    Pairs: (for p being object st p in set_intersection(F,G)
+      holds ex u, v being object st p = ordered_pair(u,v))
+    proof
+      let p be object;
+      assume Member: p in set_intersection(F,G);
+      Left: (p in F)
+      proof
+        thus thesis by Member, SetIntersectionDef;
+      end;
+      thus thesis by Left, Relation;
+    end;
+    Bounds: (for u, v being object st ordered_pair(u,v) in set_intersection(F,G)
+      holds u in set_intersection(A,C) & v in set_intersection(B,D))
+    proof
+      let u, v be object;
+      assume Edge: ordered_pair(u,v) in set_intersection(F,G);
+      First: (ordered_pair(u,v) in F implies u in A & v in B)
+      proof
+        thus thesis by BoundsF;
+      end;
+      Second: (ordered_pair(u,v) in G implies u in C & v in D)
+      proof
+        thus thesis by BoundsG;
+      end;
+      thus thesis by Edge, First, Second, SetIntersectionDef;
+    end;
+    Single: (for u, v, w being object st ordered_pair(u,v) in set_intersection(F,G) &
+      ordered_pair(u,w) in set_intersection(F,G) holds v = w)
+    proof
+      let u, v, w be object;
+      assume Edges: ordered_pair(u,v) in set_intersection(F,G) &
+        ordered_pair(u,w) in set_intersection(F,G);
+      Compare: (ordered_pair(u,v) in F & ordered_pair(u,w) in F implies v = w)
+      proof
+        thus thesis by Unique;
+      end;
+      thus thesis by Edges, Compare, SetIntersectionDef;
+    end;
+    :: A common target makes both rows total. Agreement supplies a shared edge.
+    Cover: (for b, u being object st b in set_intersection(B,D) & u in set_intersection(A,C)
+      holds defined_at(u,set_intersection(F,G)))
+    proof
+      let b, u be object;
+      assume Points: b in set_intersection(B,D) & u in set_intersection(A,C);
+      AtF: (b in B & u in A implies defined_at(u,F))
+      proof
+        thus thesis by CoverF;
+      end;
+      InputF: (defined_at(u,F))
+      proof
+        thus thesis by Points, AtF, SetIntersectionDef;
+      end;
+      AtG: (b in D & u in C implies defined_at(u,G))
+      proof
+        thus thesis by CoverG;
+      end;
+      InputG: (defined_at(u,G))
+      proof
+        thus thesis by Points, AtG, SetIntersectionDef;
+      end;
+      AtU: (defined_at(u,F) & defined_at(u,G) implies common_value(u,F,G))
+      proof
+        thus thesis by Agreement;
+      end;
+      Shared: (common_value(u,F,G))
+      proof
+        thus thesis by InputF, InputG, AtU;
+      end;
+      Value: (ex y being object st y in unordered_pair(y,y) &
+        (ordered_pair(u,y) in F & ordered_pair(u,y) in G))
+      proof
+        thus thesis by Shared, CommonDef, UnorderedPairDef;
+      end;
+      Retain: (for y being object st y in unordered_pair(y,y) holds
+        (ordered_pair(u,y) in F & ordered_pair(u,y) in G implies
+          defined_at(u,set_intersection(F,G))))
+      proof
+        let y be object;
+        assume Guard: y in unordered_pair(y,y);
+        assume Both: ordered_pair(u,y) in F & ordered_pair(u,y) in G;
+        Witness: (ex v being object st ordered_pair(u,v) in set_intersection(F,G))
+        proof
+          take y;
+          thus thesis by Both, SetIntersectionDef;
+        end;
+        thus thesis by Witness, DefinedDef;
+      end;
+      thus thesis by Value, Retain;
+    end;
+    thus thesis by Pairs, Bounds, Single, Cover, TypedDef;
+  end;
+  thus thesis by Law, TypedDef, DefinedDef, CompatibleDef, CommonDef;
+end;

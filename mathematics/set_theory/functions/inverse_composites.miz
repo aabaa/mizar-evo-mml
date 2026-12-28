@@ -1,0 +1,199 @@
+:: MML 5.106.1517, FUNCT_1:T39 (1178-1199).
+import base.relations;
+
+definition
+  let F be set;
+  private pred FunctionGraphDef: function_graph(F) means
+    (for p being object st p in F holds ex u, v being object st p = ordered_pair(u,v)) &
+    (for u, v, w being object st ordered_pair(u,v) in F & ordered_pair(u,w) in F
+      holds v = w);
+end;
+
+definition
+  let F be set;
+  private pred InjectiveDef: injective(F) means
+    for u, v, w being object st ordered_pair(u,w) in F & ordered_pair(v,w) in F
+      holds u = v;
+end;
+
+definition
+  let x be object;
+  let F be set;
+  private pred DefinedDef: defined_at(x,F) means
+    ex t being object st ordered_pair(x,t) in F;
+end;
+
+definition
+  let x, z be object;
+  let F be set;
+  private pred OutputDef: common_output(x,z,F) means
+    ex y being object st ordered_pair(x,y) in F & ordered_pair(z,y) in F;
+end;
+
+definition
+  let y, z be object;
+  let F be set;
+  private pred InputDef: common_input(y,z,F) means
+    ex x being object st ordered_pair(x,y) in F & ordered_pair(x,z) in F;
+end;
+
+theorem InverseComposites:
+  for F being set st
+    ((for p being object st p in F holds ex u, v being object st p = ordered_pair(u,v)) &
+     (for u, v, w being object st ordered_pair(u,v) in F & ordered_pair(u,w) in F
+       holds v = w)) &
+    (for u, v, w being object st ordered_pair(u,w) in F & ordered_pair(v,w) in F holds u = v)
+  holds
+    (for x, z being object holds
+      ((ex y being object st ordered_pair(x,y) in F & ordered_pair(z,y) in F)
+        iff ((ex t being object st ordered_pair(x,t) in F) & x = z))) &
+    (for y, z being object holds
+      ((ex x being object st ordered_pair(x,y) in F & ordered_pair(x,z) in F)
+        iff (y in graph_range(F) & y = z)))
+proof
+  Law: (for F being set st function_graph(F) & injective(F) holds
+    (for x, z being object holds (common_output(x,z,F) iff (defined_at(x,F) & x = z))) &
+    (for y, z being object holds (common_input(y,z,F) iff (y in graph_range(F) & y = z))))
+  proof
+    let F be set;
+    assume Data: function_graph(F) & injective(F);
+    :: Two sources with a common output agree by injectivity.
+    Domain: (for x, z being object holds (common_output(x,z,F) iff (defined_at(x,F) & x = z)))
+    proof
+      let x, z be object;
+      Forward: (common_output(x,z,F) implies (defined_at(x,F) & x = z))
+      proof
+        assume Path: common_output(x,z,F);
+        Unique: (for u, v, w being object st ordered_pair(u,w) in F & ordered_pair(v,w) in F
+        holds u = v)
+        proof
+          thus thesis by Data, InjectiveDef;
+        end;
+        Via: (ex y being object st y in unordered_pair(y,y) &
+          (ordered_pair(x,y) in F & ordered_pair(z,y) in F))
+        proof
+          thus thesis by Path, OutputDef, UnorderedPairDef;
+        end;
+        Return: (for y being object st y in unordered_pair(y,y) holds
+          (ordered_pair(x,y) in F & ordered_pair(z,y) in F implies (defined_at(x,F) & x = z)))
+        proof
+          let y be object;
+          assume Point: y in unordered_pair(y,y);
+          assume Edges: ordered_pair(x,y) in F & ordered_pair(z,y) in F;
+          AtEdges: (ordered_pair(x,y) in F & ordered_pair(z,y) in F implies x = z)
+          proof
+            thus thesis by Unique;
+          end;
+          Incident: (ex t being object st ordered_pair(x,t) in F)
+          proof
+            take y;
+            thus thesis by Edges;
+          end;
+          Member: (defined_at(x,F))
+          proof
+            thus thesis by Incident, DefinedDef;
+          end;
+          thus thesis by Member, Edges, AtEdges;
+        end;
+        thus thesis by Via, Return;
+      end;
+      Backward: (defined_at(x,F) & x = z implies common_output(x,z,F))
+      proof
+        assume Diagonal: defined_at(x,F) & x = z;
+        Pick: (ex y being object st y in unordered_pair(y,y) & ordered_pair(x,y) in F)
+        proof
+          thus thesis by Diagonal, DefinedDef, UnorderedPairDef;
+        end;
+        Loop: (for y being object st y in unordered_pair(y,y) holds
+          (ordered_pair(x,y) in F implies common_output(x,z,F)))
+        proof
+          let y be object;
+          assume Point: y in unordered_pair(y,y);
+          assume Edge: ordered_pair(x,y) in F;
+          Same: (ordered_pair(x,y) = ordered_pair(z,y))
+          proof
+            thus thesis by Diagonal;
+          end;
+          Via: (ex t being object st ordered_pair(x,t) in F & ordered_pair(z,t) in F)
+          proof
+            take y;
+            thus thesis by Edge, Same;
+          end;
+          thus thesis by Via, OutputDef;
+        end;
+        thus thesis by Pick, Loop;
+      end;
+      thus thesis by Forward, Backward;
+    end;
+    :: Two outputs of a common source agree by functionality.
+    Range: (for y, z being object holds (common_input(y,z,F) iff (y in graph_range(F) & y = z)))
+    proof
+      let y, z be object;
+      Forward: (common_input(y,z,F) implies (y in graph_range(F) & y = z))
+      proof
+        assume Path: common_input(y,z,F);
+        Unique: (for u, v, w being object st ordered_pair(u,v) in F & ordered_pair(u,w) in F
+        holds v = w)
+        proof
+          thus thesis by Data, FunctionGraphDef;
+        end;
+        Via: (ex x being object st x in unordered_pair(x,x) &
+          (ordered_pair(x,y) in F & ordered_pair(x,z) in F))
+        proof
+          thus thesis by Path, InputDef, UnorderedPairDef;
+        end;
+        Return: (for x being object st x in unordered_pair(x,x) holds
+          (ordered_pair(x,y) in F & ordered_pair(x,z) in F implies (y in graph_range(F) & y = z)))
+        proof
+          let x be object;
+          assume Point: x in unordered_pair(x,x);
+          assume Edges: ordered_pair(x,y) in F & ordered_pair(x,z) in F;
+          AtEdges: (ordered_pair(x,y) in F & ordered_pair(x,z) in F implies y = z)
+          proof
+            thus thesis by Unique;
+          end;
+          Incident: (ex t being object st ordered_pair(t,y) in F)
+          proof
+            take x;
+            thus thesis by Edges;
+          end;
+          Member: (y in graph_range(F))
+          proof
+            thus thesis by Incident, GraphRangeDef;
+          end;
+          thus thesis by Member, Edges, AtEdges;
+        end;
+        thus thesis by Via, Return;
+      end;
+      Backward: (y in graph_range(F) & y = z implies common_input(y,z,F))
+      proof
+        assume Diagonal: y in graph_range(F) & y = z;
+        Pick: (ex x being object st x in unordered_pair(x,x) & ordered_pair(x,y) in F)
+        proof
+          thus thesis by Diagonal, GraphRangeDef, UnorderedPairDef;
+        end;
+        Loop: (for x being object st x in unordered_pair(x,x) holds
+          (ordered_pair(x,y) in F implies common_input(y,z,F)))
+        proof
+          let x be object;
+          assume Point: x in unordered_pair(x,x);
+          assume Edge: ordered_pair(x,y) in F;
+          Same: (ordered_pair(x,y) = ordered_pair(x,z))
+          proof
+            thus thesis by Diagonal;
+          end;
+          Via: (ex t being object st ordered_pair(t,y) in F & ordered_pair(t,z) in F)
+          proof
+            take x;
+            thus thesis by Edge, Same;
+          end;
+          thus thesis by Via, InputDef;
+        end;
+        thus thesis by Pick, Loop;
+      end;
+      thus thesis by Forward, Backward;
+    end;
+    thus thesis by Domain, Range;
+  end;
+  thus thesis by Law, FunctionGraphDef, InjectiveDef, OutputDef, InputDef, DefinedDef;
+end;

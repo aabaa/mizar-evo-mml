@@ -1,0 +1,224 @@
+:: MML 5.106.1517, FUNCT_1:T28 (922-939).
+import base.relations;
+
+definition
+  let F be set;
+  private pred FunctionGraphDef: function_graph(F) means
+    (for p being object st p in F holds ex u, v being object st p = ordered_pair(u,v)) &
+    (for u, v, w being object st ordered_pair(u,v) in F & ordered_pair(u,w) in F
+      holds v = w);
+end;
+
+definition
+  let F be set;
+  private pred InjectiveDef: injective(F) means
+    for u, v, w being object st ordered_pair(u,w) in F & ordered_pair(v,w) in F
+      holds u = v;
+end;
+
+definition
+  let x be object;
+  let F be set;
+  private pred DefinedDef: defined_at(x,F) means
+    ex v being object st ordered_pair(x,v) in F;
+end;
+
+definition
+  let F, X be set;
+  private pred DomainDef: has_domain(F,X) means
+    for x being object holds (defined_at(x,F) iff x in X);
+end;
+
+definition
+  let G, X be set;
+  private pred RangeDef: maps_into(G,X) means
+    for u, v being object st ordered_pair(u,v) in G holds v in X;
+end;
+
+definition
+  let x, z be object;
+  let G, F be set;
+  private pred PathDef: path(x,z,G,F) means
+    ex t being object st ordered_pair(x,t) in G & ordered_pair(t,z) in F;
+end;
+
+definition
+  let F, G be set;
+  private pred FixedDef: unchanged(F,G) means
+    for x, z being object holds (path(x,z,G,F) iff ordered_pair(x,z) in F);
+end;
+
+theorem InjectiveStabilizer:
+  for F, G, X being set st
+    ((for p being object st p in F holds ex u, v being object st p = ordered_pair(u,v)) &
+     (for u, v, w being object st ordered_pair(u,v) in F & ordered_pair(u,w) in F
+       holds v = w)) &
+    ((for p being object st p in G holds ex u, v being object st p = ordered_pair(u,v)) &
+     (for u, v, w being object st ordered_pair(u,v) in G & ordered_pair(u,w) in G
+       holds v = w)) &
+    (for x being object holds ((ex v being object st ordered_pair(x,v) in F) iff x in X)) &
+    (for x being object holds ((ex v being object st ordered_pair(x,v) in G) iff x in X)) &
+    (for u, v being object st ordered_pair(u,v) in G holds v in X) &
+    (for u, v, w being object st ordered_pair(u,w) in F & ordered_pair(v,w) in F holds u = v) &
+    (for x, z being object holds
+      ((ex t being object st ordered_pair(x,t) in G & ordered_pair(t,z) in F)
+        iff ordered_pair(x,z) in F))
+  holds for x, y being object holds (ordered_pair(x,y) in G iff (x in X & x = y))
+proof
+  Law: (for F, G, X being set st function_graph(F) & function_graph(G) &
+    has_domain(F,X) & has_domain(G,X) & maps_into(G,X) & injective(F) & unchanged(F,G)
+    holds for x, y being object holds (ordered_pair(x,y) in G iff (x in X & x = y)))
+  proof
+    let F, G, X be set;
+    assume Data: function_graph(F) & function_graph(G) & has_domain(F,X) &
+      has_domain(G,X) & maps_into(G,X) & injective(F) & unchanged(F,G);
+    let x, y be object;
+    DomainF: (for u being object holds (defined_at(u,F) iff u in X))
+    proof
+      thus thesis by Data, DomainDef;
+    end;
+    DomainG: (for u being object holds (defined_at(u,G) iff u in X))
+    proof
+      thus thesis by Data, DomainDef;
+    end;
+    RangeG: (for u, v being object st ordered_pair(u,v) in G holds v in X)
+    proof
+      thus thesis by Data, RangeDef;
+    end;
+    Unique: (for u, v, w being object st ordered_pair(u,w) in F & ordered_pair(v,w) in F
+      holds u = v)
+    proof
+      thus thesis by Data, InjectiveDef;
+    end;
+    Fixed: (for u, w being object holds (path(u,w,G,F) iff ordered_pair(u,w) in F))
+    proof
+      thus thesis by Data, FixedDef;
+    end;
+    :: An arbitrary G-edge can be followed through F.
+    Loop: (for t being object st ordered_pair(x,t) in G holds x = t)
+    proof
+      let t be object;
+      assume First: ordered_pair(x,t) in G;
+      AtEdge: (ordered_pair(x,t) in G implies t in X)
+      proof
+        thus thesis by RangeG;
+      end;
+      AtTarget: (defined_at(t,F) iff t in X)
+      proof
+        thus thesis by DomainF;
+      end;
+      Member: (t in X)
+      proof
+        thus thesis by First, AtEdge;
+      end;
+      Defined: (defined_at(t,F))
+      proof
+        thus thesis by Member, AtTarget;
+      end;
+      Value: (ex z being object st z in unordered_pair(z,z) & ordered_pair(t,z) in F)
+      proof
+        thus thesis by Defined, DefinedDef, UnorderedPairDef;
+      end;
+      Identify: (for z being object st z in unordered_pair(z,z) holds
+        (ordered_pair(t,z) in F implies x = t))
+      proof
+        let z be object;
+        assume Point: z in unordered_pair(z,z);
+        assume Second: ordered_pair(t,z) in F;
+        Via: (ex u being object st ordered_pair(x,u) in G & ordered_pair(u,z) in F)
+        proof
+          take t;
+          thus thesis by First, Second;
+        end;
+        AtPath: (path(x,z,G,F) iff ordered_pair(x,z) in F)
+        proof
+          thus thesis by Fixed;
+        end;
+        Linked: (path(x,z,G,F))
+        proof
+          thus thesis by Via, PathDef;
+        end;
+        Direct: (ordered_pair(x,z) in F)
+        proof
+          thus thesis by Linked, AtPath;
+        end;
+        AtValue: (ordered_pair(x,z) in F & ordered_pair(t,z) in F implies x = t)
+        proof
+          thus thesis by Unique;
+        end;
+        thus thesis by Direct, Second, AtValue;
+      end;
+      thus thesis by Value, Identify;
+    end;
+    AtSource: (defined_at(x,G) iff x in X)
+    proof
+      thus thesis by DomainG;
+    end;
+    Forward: (ordered_pair(x,y) in G implies (x in X & x = y))
+    proof
+      assume Edge: ordered_pair(x,y) in G;
+      Exists: (ex t being object st ordered_pair(x,t) in G)
+      proof
+        take y;
+        thus thesis by Edge;
+      end;
+      AtY: (ordered_pair(x,y) in G implies x = y)
+      proof
+        thus thesis by Loop;
+      end;
+      Input: (defined_at(x,G))
+      proof
+        thus thesis by Exists, DefinedDef;
+      end;
+      Member: (x in X)
+      proof
+        thus thesis by AtSource, Input;
+      end;
+      Same: (x = y)
+      proof
+        thus thesis by Edge, AtY;
+      end;
+      thus thesis by Member, Same;
+    end;
+    Backward: ((x in X & x = y) implies ordered_pair(x,y) in G)
+    proof
+      assume Diagonal: x in X & x = y;
+      Input: (defined_at(x,G))
+      proof
+        thus thesis by Diagonal, AtSource;
+      end;
+      Value: (ex t being object st t in unordered_pair(t,t) & ordered_pair(x,t) in G)
+      proof
+        thus thesis by Input, DefinedDef, UnorderedPairDef;
+      end;
+      Recover: (for t being object st t in unordered_pair(t,t) holds
+        (ordered_pair(x,t) in G implies ordered_pair(x,y) in G))
+      proof
+        let t be object;
+        assume Point: t in unordered_pair(t,t);
+        assume Edge: ordered_pair(x,t) in G;
+        AtT: (ordered_pair(x,t) in G implies x = t)
+        proof
+          thus thesis by Loop;
+        end;
+        LoopAtT: (x = t)
+        proof
+          thus thesis by Edge, AtT;
+        end;
+        Same: (t = y)
+        proof
+          thus thesis by LoopAtT, Diagonal;
+        end;
+        Pair: (ordered_pair(x,t) = ordered_pair(x,y))
+        proof
+          thus thesis by Same;
+        end;
+        thus thesis by Pair, Edge;
+      end;
+      thus thesis by Value, Recover;
+    end;
+    thus thesis by Forward, Backward;
+  end;
+  thus thesis by Law, FunctionGraphDef, DomainDef, DefinedDef, RangeDef,
+    InjectiveDef, FixedDef, PathDef;
+end;

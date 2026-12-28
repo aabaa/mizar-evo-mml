@@ -1,0 +1,115 @@
+:: MML 5.106.1517, RELAT_2:T3 (185-221).
+import base.relations;
+
+definition
+  let R be set;
+  private pred RelationDef: relation_graph(R) means
+    for p being object st p in R holds ex a, b being object st p = ordered_pair(a,b);
+end;
+
+definition
+  let R, X be set;
+  private pred AntisymmetryDef: antisymmetric_on(R,X) means
+    for x, y being object st x in X & y in X &
+      ordered_pair(x,y) in R & ordered_pair(y,x) in R holds x = y;
+end;
+
+definition
+  let R, X be set;
+  private pred DeletionDef: asymmetric_after_deletion(R,X) means
+    for x, y being object st x in X & y in X &
+      (ordered_pair(x,y) in R & not (x in X & x = y))
+    holds not (ordered_pair(y,x) in R & not (y in X & y = x));
+end;
+
+theorem DiagonalDeletion:
+  for R, X being set st
+    (for p being object st p in R holds ex a, b being object st p = ordered_pair(a,b))
+  holds ((for x, y being object st x in X & y in X &
+      ordered_pair(x,y) in R & ordered_pair(y,x) in R holds x = y)
+    iff (for x, y being object st x in X & y in X &
+      (ordered_pair(x,y) in R & not (x in X & x = y))
+    holds not (ordered_pair(y,x) in R & not (y in X & y = x))))
+proof
+  Law: (for R, X being set st relation_graph(R) holds
+    (antisymmetric_on(R,X) iff asymmetric_after_deletion(R,X)))
+  proof
+    let R, X be set;
+    assume Graph: relation_graph(R);
+    Forward: (antisymmetric_on(R,X) implies asymmetric_after_deletion(R,X))
+    proof
+      assume Original: antisymmetric_on(R,X);
+      Test: (for x, y being object st x in X & y in X &
+        ordered_pair(x,y) in R & ordered_pair(y,x) in R holds x = y)
+      proof
+        thus thesis by Original, AntisymmetryDef;
+      end;
+      Cut: (for x, y being object st x in X & y in X &
+        (ordered_pair(x,y) in R & not (x in X & x = y))
+        holds not (ordered_pair(y,x) in R & not (y in X & y = x)))
+      proof
+        let x, y be object;
+        assume Edge: x in X & y in X &
+          (ordered_pair(x,y) in R & not (x in X & x = y));
+        Opposite: (x in X & y in X & ordered_pair(x,y) in R &
+          ordered_pair(y,x) in R implies x = y)
+        proof
+          thus thesis by Test;
+        end;
+        Loop: (ordered_pair(y,x) in R implies
+          (ex t being object st t in X & x = t & y = t))
+        proof
+          assume Back: ordered_pair(y,x) in R;
+          Same: (x = y)
+          proof
+            thus thesis by Opposite, Edge, Back;
+          end;
+          take x;
+          thus thesis by Edge, Same;
+        end;
+        Diagonal: (for t being object st t in X & x = t & y = t holds x = y)
+        proof
+          let t be object;
+          assume AtPoint: t in X & x = t & y = t;
+          thus thesis by AtPoint;
+        end;
+        NoReturn: (not ordered_pair(y,x) in R)
+        proof
+          thus thesis by Loop, Diagonal, Edge;
+        end;
+        thus thesis by NoReturn;
+      end;
+      thus thesis by Cut, DeletionDef;
+    end;
+    Reverse: (asymmetric_after_deletion(R,X) implies antisymmetric_on(R,X))
+    proof
+      assume Strict: asymmetric_after_deletion(R,X);
+      Cut: (for x, y being object st x in X & y in X &
+        (ordered_pair(x,y) in R & not (x in X & x = y))
+        holds not (ordered_pair(y,x) in R & not (y in X & y = x)))
+      proof
+        thus thesis by Strict, DeletionDef;
+      end;
+      Test: (for x, y being object st x in X & y in X &
+        ordered_pair(x,y) in R & ordered_pair(y,x) in R holds x = y)
+      proof
+        let x, y be object;
+        assume Both: x in X & y in X &
+          ordered_pair(x,y) in R & ordered_pair(y,x) in R;
+        Local: (x in X & y in X & (ordered_pair(x,y) in R & not (x in X & x = y)) implies
+          not (ordered_pair(y,x) in R & not (y in X & y = x)))
+        proof
+          thus thesis by Cut;
+        end;
+        Either: (x = y or y = x)
+        proof
+          thus thesis by Both, Local;
+        end;
+        thus thesis by Either;
+      end;
+      thus thesis by Test, AntisymmetryDef;
+    end;
+    thus thesis by Forward, Reverse;
+  end;
+  thus thesis by Law, RelationDef, AntisymmetryDef, DeletionDef;
+end;

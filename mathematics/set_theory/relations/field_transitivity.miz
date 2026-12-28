@@ -1,0 +1,140 @@
+:: MML 5.106.1517, RELAT_2:T31 (968-986).
+import base.relations;
+
+definition
+  let R be set;
+  private pred RelationDef: relation_graph(R) means
+    for p being object st p in R holds ex a, b being object st p = ordered_pair(a,b);
+end;
+
+definition
+  let x be object;
+  let R be set;
+  private pred FieldDef: incident(x,R) means
+    (ex a being object st ordered_pair(x,a) in R) or
+    (ex b being object st ordered_pair(b,x) in R);
+end;
+
+definition
+  let R be set;
+  private pred FieldTransDef: transitive_on_field(R) means
+    for x, y, z being object st incident(x,R) & incident(y,R) & incident(z,R) &
+      ordered_pair(x,y) in R & ordered_pair(y,z) in R holds ordered_pair(x,z) in R;
+end;
+
+definition
+  let R be set;
+  private pred ShortcutDef: has_shortcuts(R) means
+    for x, y, z being object st ordered_pair(x,y) in R & ordered_pair(y,z) in R
+    holds ordered_pair(x,z) in R;
+end;
+
+theorem FieldTransitivity:
+  for R being set st
+    (for p being object st p in R holds ex a, b being object st p = ordered_pair(a,b))
+  holds ((for x, y, z being object st
+      ((ex a being object st ordered_pair(x,a) in R) or
+       (ex b being object st ordered_pair(b,x) in R)) &
+      ((ex a being object st ordered_pair(y,a) in R) or
+       (ex b being object st ordered_pair(b,y) in R)) &
+      ((ex a being object st ordered_pair(z,a) in R) or
+       (ex b being object st ordered_pair(b,z) in R)) &
+      ordered_pair(x,y) in R & ordered_pair(y,z) in R holds ordered_pair(x,z) in R)
+    iff (for x, y, z being object st ordered_pair(x,y) in R & ordered_pair(y,z) in R
+      holds ordered_pair(x,z) in R))
+proof
+  Law: (for R being set st relation_graph(R) holds (transitive_on_field(R) iff has_shortcuts(R)))
+  proof
+    let R be set;
+    assume Graph: relation_graph(R);
+    Forward: (transitive_on_field(R) implies has_shortcuts(R))
+    proof
+      assume OnField: transitive_on_field(R);
+      Rule: (for x, y, z being object st incident(x,R) & incident(y,R) & incident(z,R) &
+        ordered_pair(x,y) in R & ordered_pair(y,z) in R holds ordered_pair(x,z) in R)
+      proof
+        thus thesis by OnField, FieldTransDef;
+      end;
+      Paths: (for x, y, z being object st ordered_pair(x,y) in R & ordered_pair(y,z) in R
+        holds ordered_pair(x,z) in R)
+      proof
+        let x, y, z be object;
+        assume Edges: ordered_pair(x,y) in R & ordered_pair(y,z) in R;
+        First: (ex a being object st ordered_pair(x,a) in R)
+        proof
+          take y;
+          thus thesis by Edges;
+        end;
+        Middle: (ex a being object st ordered_pair(y,a) in R)
+        proof
+          take z;
+          thus thesis by Edges;
+        end;
+        Last: (ex b being object st ordered_pair(b,z) in R)
+        proof
+          take y;
+          thus thesis by Edges;
+        end;
+        Start: (incident(x,R))
+        proof
+          Incidence: ((ex a being object st ordered_pair(x,a) in R) or
+            (ex b being object st ordered_pair(b,x) in R))
+          proof
+            thus thesis by First;
+          end;
+          thus thesis by Incidence, FieldDef;
+        end;
+        Via: (incident(y,R))
+        proof
+          Incidence: ((ex a being object st ordered_pair(y,a) in R) or
+            (ex b being object st ordered_pair(b,y) in R))
+          proof
+            thus thesis by Middle;
+          end;
+          thus thesis by Incidence, FieldDef;
+        end;
+        Finish: (incident(z,R))
+        proof
+          Incidence: ((ex a being object st ordered_pair(z,a) in R) or
+            (ex b being object st ordered_pair(b,z) in R))
+          proof
+            thus thesis by Last;
+          end;
+          thus thesis by Incidence, FieldDef;
+        end;
+        AtPath: (incident(x,R) & incident(y,R) & incident(z,R) &
+          ordered_pair(x,y) in R & ordered_pair(y,z) in R implies ordered_pair(x,z) in R)
+        proof
+          thus thesis by Rule;
+        end;
+        thus thesis by Edges, Start, Via, Finish, AtPath;
+      end;
+      thus thesis by Paths, ShortcutDef;
+    end;
+    Reverse: (has_shortcuts(R) implies transitive_on_field(R))
+    proof
+      assume All: has_shortcuts(R);
+      Paths: (for x, y, z being object st ordered_pair(x,y) in R & ordered_pair(y,z) in R
+        holds ordered_pair(x,z) in R)
+      proof
+        thus thesis by All, ShortcutDef;
+      end;
+      Rule: (for x, y, z being object st incident(x,R) & incident(y,R) & incident(z,R) &
+        ordered_pair(x,y) in R & ordered_pair(y,z) in R holds ordered_pair(x,z) in R)
+      proof
+        let x, y, z be object;
+        assume Data: incident(x,R) & incident(y,R) & incident(z,R) &
+          ordered_pair(x,y) in R & ordered_pair(y,z) in R;
+        AtPath: (ordered_pair(x,y) in R & ordered_pair(y,z) in R implies
+          ordered_pair(x,z) in R)
+        proof
+          thus thesis by Paths;
+        end;
+        thus thesis by Data, AtPath;
+      end;
+      thus thesis by Rule, FieldTransDef;
+    end;
+    thus thesis by Forward, Reverse;
+  end;
+  thus thesis by Law, RelationDef, FieldTransDef, ShortcutDef, FieldDef;
+end;

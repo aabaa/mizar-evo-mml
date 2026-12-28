@@ -1,0 +1,47 @@
+:: MML 5.106.1517, WELLORD1:T14 (356-367).
+:: Expand the segment as the inverse image of {a}, less {a}.
+import base.relations;
+
+definition
+  let R be set;
+  private pred RelationDef: relation_graph(R) means
+    for p being object st p in R holds ex u, v being object st p = ordered_pair(u,v);
+end;
+
+definition
+  let x, a be object;
+  let R be set;
+  private pred FibreDef: over_point(x,a,R) means
+    ex y being object st ordered_pair(x,y) in R & y = a;
+end;
+
+theorem RestrictedSegment:
+  for R, X being set st
+    (for p being object st p in R holds ex u, v being object st p = ordered_pair(u,v))
+  holds for a, x being object st
+    (ex y being object st ordered_pair(x,y) in set_intersection(R,cartesian_product(X,X)) &
+      y = a) & not x = a
+  holds (ex y being object st ordered_pair(x,y) in R & y = a) & not x = a
+proof
+  Law: (for R, X being set st relation_graph(R) holds
+    for a, x being object st over_point(x,a,set_intersection(R,cartesian_product(X,X))) &
+      not x = a holds over_point(x,a,R) & not x = a)
+  proof
+    let R, X be set;
+    assume Graph: relation_graph(R);
+    let a, x be object;
+    assume Below: over_point(x,a,set_intersection(R,cartesian_product(X,X))) & not x = a;
+    :: In a singleton fibre the target itself witnesses the original edge.
+    Edge: (ordered_pair(x,a) in R)
+    proof
+      thus thesis by Below, FibreDef, SetIntersectionDef;
+    end;
+    Original: (ex y being object st ordered_pair(x,y) in R & y = a)
+    proof
+      take a;
+      thus thesis by Edge;
+    end;
+    thus thesis by Original, Below, FibreDef;
+  end;
+  thus thesis by Law, RelationDef, FibreDef;
+end;

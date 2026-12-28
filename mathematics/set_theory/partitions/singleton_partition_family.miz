@@ -1,0 +1,51 @@
+:: MML 5.106.1517, EQREL_1:T40 (1506-1513).
+import base.relations;
+import base.subset;
+
+:: Private abbreviation of the three clauses repeated in the statement.
+definition
+  let X, P be set;
+  private pred PartitionTestDef: partition_test(X,P) means
+    (for z being object st z in P holds ex C being set st
+      z = C & C c= X & (ex u being object st u in C)) &
+    (for x being object st x in X holds ex C being set st C in P & x in C) &
+    (for x being object st x in X holds for C, D being set st
+      C in P & D in P & x in C & x in D holds C = D);
+end;
+
+theorem SingletonPartitionFamily:
+  for X, P being set st
+    (for z being object st z in P holds ex C being set st
+      z = C & C c= X & (ex u being object st u in C)) &
+    (for x being object st x in X holds ex C being set st C in P & x in C) &
+    (for x being object st x in X holds for C, D being set st
+      C in P & D in P & x in C & x in D holds C = D)
+  holds for p being object st p in unordered_pair(P,P) holds ex Q being set st
+    p = Q &
+    (for z being object st z in Q holds ex C being set st
+      z = C & C c= X & (ex u being object st u in C)) &
+    (for x being object st x in X holds ex C being set st C in Q & x in C) &
+    (for x being object st x in X holds for C, D being set st
+      C in Q & D in Q & x in C & x in D holds C = D)
+proof
+  Lift: (for X, P being set st partition_test(X,P) holds
+    for p being object st p in unordered_pair(P,P) holds
+      ex Q being set st p = Q & partition_test(X,Q))
+  proof
+    let X, P be set;
+    assume Data: partition_test(X,P);
+    let p be object;
+    assume Member: p in unordered_pair(P,P);
+    Only: (p = P)
+    proof
+      thus thesis by Member, UnorderedPairDef;
+    end;
+    Witness: (ex Q being set st p = Q & partition_test(X,Q))
+    proof
+      take P;
+      thus thesis by Only, Data;
+    end;
+    thus thesis by Witness;
+  end;
+  thus thesis by Lift, PartitionTestDef;
+end;

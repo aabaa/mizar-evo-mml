@@ -1,0 +1,45 @@
+:: MML 5.106.1517, EQREL_1:T8 (177-179).
+import base.relations;
+import base.subset;
+
+:: Within the square, a full diagonal expresses totality and reflexivity.
+definition
+  let X, R be set;
+  private pred DiagonalTestDef: diagonal_test(X,R) means
+    R c= cartesian_product(X,X) &
+    (for u being object st u in X holds ordered_pair(u,u) in R);
+end;
+
+theorem InhabitedReflexiveRelation:
+  for X, R being set st R c= cartesian_product(X,X) &
+    (for u being object st u in X holds ordered_pair(u,u) in R)
+  holds ((ex x being set st x in X) implies (ex p being object st p in R))
+proof
+  Law: (for X, R being set st diagonal_test(X,R) holds
+    ((ex x being set st x in X) implies (ex p being object st p in R)))
+  proof
+    let X, R be set;
+    assume Relation: diagonal_test(X,R);
+    Diagonal: (for u being object st u in X holds ordered_pair(u,u) in R)
+    proof
+      thus thesis by Relation, DiagonalTestDef;
+    end;
+    AtPoint: (for x being set st x in X holds ex p being object st p in R)
+    proof
+      let x be set;
+      assume Point: x in X;
+      Edge: (ordered_pair(x,x) in R)
+      proof
+        thus thesis by Point, Diagonal;
+      end;
+      Witness: (ex p being object st p in R)
+      proof
+        take ordered_pair(x,x);
+        thus thesis by Edge;
+      end;
+      thus thesis by Witness;
+    end;
+    thus thesis by AtPoint;
+  end;
+  thus thesis by Law, DiagonalTestDef;
+end;

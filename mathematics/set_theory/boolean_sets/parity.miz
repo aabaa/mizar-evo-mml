@@ -1,0 +1,26 @@
+:: MML 5.106.1517, XBOOLE_1:T91 (1174-1194), in membership form.
+:: At each node of the symmetric difference, the two tests disagree.
+import base.relations;
+
+theorem ParityRegrouping:
+  for X, Y, Z being set holds for p being object holds
+    (not (not (p in X iff p in Y) iff p in Z) iff
+     not (p in X iff not (p in Y iff p in Z)))
+proof
+  let X, Y, Z be set;
+  let p be object;
+  :: Either inner vote is exclusive exactly off the corresponding overlap.
+  Inner: (ex A, B being set st A = set_intersection(X,Y) & B = set_intersection(Y,Z) &
+    (not (p in X iff p in Y) iff ((p in X or p in Y) & not p in A)) &
+    (not (p in Y iff p in Z) iff ((p in Y or p in Z) & not p in B)))
+  proof
+    take set_intersection(X,Y), set_intersection(Y,Z);
+    thus thesis by SetIntersectionDef;
+  end;
+  Regroup: (not (((p in X or p in Y) & not p in set_intersection(X,Y)) iff p in Z) iff
+    not (p in X iff ((p in Y or p in Z) & not p in set_intersection(Y,Z))))
+  proof
+    thus thesis by SetIntersectionDef;
+  end;
+  thus thesis by Inner, Regroup;
+end;

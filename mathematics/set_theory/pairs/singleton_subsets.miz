@@ -1,0 +1,91 @@
+:: MML 5.106.1517, ZFMISC_1:T33 (657-658).
+:: Repeating the endpoint gives the singleton for every object a.
+import base.relations;
+import base.subset;
+import base.membership_agreement;
+import base.extensionality;
+import base.empty_set_identity;
+
+theorem SingletonSubsets:
+  for a being object holds for U being set holds
+    (U c= unordered_pair(a,a) iff (U = {} or U = unordered_pair(a,a)))
+proof
+  let a be object;
+  let U be set;
+  Forward: (U c= unordered_pair(a,a) implies (U = {} or U = unordered_pair(a,a)))
+  proof
+    assume Included: U c= unordered_pair(a,a);
+    Limit: (for x being object holds (x in U implies x = a))
+    proof
+      thus thesis by Included, SubsetDef, UnorderedPairDef;
+    end;
+    Missing: (not a in U implies U = {})
+    proof
+      assume Absent: not a in U;
+      None: (for x being object holds not x in U)
+      proof
+        let x be object;
+        Only: (x in U implies x = a)
+        proof
+          thus thesis by Limit;
+        end;
+        Excluded: (x = a implies not x in U)
+        proof
+          thus thesis by Absent;
+        end;
+        thus thesis by Only, Excluded;
+      end;
+      Agreement: same_members(U,{})
+      proof
+        thus thesis by None, MemberAgreementDef;
+      end;
+      EmptyLaw: (for V being set holds (same_members(V,{}) iff V = {}))
+      proof
+        thus thesis by EmptySetIdentification, MemberAgreementDef;
+      end;
+      Empty: (same_members(U,{}) iff U = {})
+      proof
+        thus thesis by EmptyLaw;
+      end;
+      thus thesis by Agreement, Empty;
+    end;
+    Present: (a in U implies U = unordered_pair(a,a))
+    proof
+      assume Member: a in U;
+      Pointwise: (for x being object holds (x in U iff x in unordered_pair(a,a)))
+      proof
+        let x be object;
+        Only: (x in U implies x = a)
+        proof
+          thus thesis by Limit;
+        end;
+        IncludedPoint: (x = a implies x in U)
+        proof
+          thus thesis by Member;
+        end;
+        thus thesis by Only, IncludedPoint, UnorderedPairDef;
+      end;
+      Agreement: (ex C being set st C = unordered_pair(a,a) & same_members(U,C))
+      proof
+        take unordered_pair(a,a);
+        thus thesis by Pointwise, MemberAgreementDef;
+      end;
+      Ext: (for X, Y being set st same_members(X,Y) holds X = Y)
+      proof
+        thus thesis by SetExtensionality, MemberAgreementDef;
+      end;
+      thus thesis by Agreement, Ext;
+    end;
+    thus thesis by Missing, Present;
+  end;
+  Reverse: ((U = {} or U = unordered_pair(a,a)) implies U c= unordered_pair(a,a))
+  proof
+    assume Choice: U = {} or U = unordered_pair(a,a);
+    Bounds: ({} c= unordered_pair(a,a) & unordered_pair(a,a) c= unordered_pair(a,a))
+    proof
+      thus thesis by SubsetDef;
+    end;
+    thus thesis by Choice, Bounds;
+  end;
+  thus thesis by Forward, Reverse;
+end;

@@ -1,0 +1,138 @@
+:: MML 5.106.1517, FUNCT_1:T90 (2328-2343).
+import base.relations;
+
+definition
+  let R be set;
+  private pred RelationDef: relation_graph(R) means
+    for p being object st p in R holds ex u, v being object st p = ordered_pair(u,v);
+end;
+
+definition
+  let x, z be object;
+  let R, S be set;
+  private pred PathDef: path(x,z,R,S) means
+    ex t being object st ordered_pair(x,t) in R & ordered_pair(t,z) in S;
+end;
+
+definition
+  let z be object;
+  let S, X be set;
+  private pred ImageDef: in_image(z,S,X) means
+    ex u being object st u in X & ordered_pair(u,z) in S;
+end;
+
+definition
+  let x be object;
+  let R, S, X be set;
+  private pred ExtensionDef: extends_into_image(x,R,S,X) means
+    ex z being object st in_image(z,S,X) & path(x,z,R,S);
+end;
+
+definition
+  let y be object;
+  let R be set;
+  private pred IncomingDef: incoming(y,R) means
+    ex a being object st ordered_pair(a,y) in R;
+end;
+
+definition
+  let y be object;
+  let S be set;
+  private pred OutgoingDef: outgoing(y,S) means
+    ex b being object st ordered_pair(y,b) in S;
+end;
+
+definition
+  let R, S be set;
+  private pred CoverageDef: covers_range(R,S) means
+    for y being object st incoming(y,R) holds outgoing(y,S);
+end;
+
+definition
+  let x be object;
+  let R, X be set;
+  private pred PreimageDef: in_preimage(x,R,X) means
+    ex y being object st y in X & ordered_pair(x,y) in R;
+end;
+
+theorem PreimagePathExtension:
+  for R, S, X being set st
+    (for p being object st p in R holds ex u, v being object st p = ordered_pair(u,v)) &
+    (for p being object st p in S holds ex u, v being object st p = ordered_pair(u,v)) &
+    (for y being object st (ex a being object st ordered_pair(a,y) in R)
+      holds ex b being object st ordered_pair(y,b) in S)
+  holds for x being object st (ex y being object st y in X & ordered_pair(x,y) in R)
+    holds ex z being object st
+      (ex u being object st u in X & ordered_pair(u,z) in S) &
+      (ex t being object st ordered_pair(x,t) in R & ordered_pair(t,z) in S)
+proof
+  Law: (for R, S, X being set st relation_graph(R) & relation_graph(S) & covers_range(R,S)
+    holds for x being object st in_preimage(x,R,X) holds extends_into_image(x,R,S,X))
+  proof
+    let R, S, X be set;
+    assume Data: relation_graph(R) & relation_graph(S) & covers_range(R,S);
+    let x be object;
+    assume Hit: in_preimage(x,R,X);
+    Cover: (for y being object st incoming(y,R) holds outgoing(y,S))
+    proof
+      thus thesis by Data, CoverageDef;
+    end;
+    Extend: (for y being object st y in X holds
+      (ordered_pair(x,y) in R implies extends_into_image(x,R,S,X)))
+    proof
+      let y be object;
+      assume Member: y in X;
+      assume First: ordered_pair(x,y) in R;
+      Incoming: (ex a being object st ordered_pair(a,y) in R)
+      proof
+        take x;
+        thus thesis by First;
+      end;
+      InRange: (incoming(y,R))
+      proof
+        thus thesis by Incoming, IncomingDef;
+      end;
+      AtMiddle: (incoming(y,R) implies outgoing(y,S))
+      proof
+        thus thesis by Cover;
+      end;
+      InDomain: (outgoing(y,S))
+      proof
+        thus thesis by InRange, AtMiddle;
+      end;
+      :: The singleton test holds for every possible endpoint.
+      Outgoing: (ex z being object st z in unordered_pair(z,z) & ordered_pair(y,z) in S)
+      proof
+        thus thesis by InDomain, OutgoingDef, UnorderedPairDef;
+      end;
+      :: Use this y for both independent witnesses in the conclusion.
+      Join: (for z being object st z in unordered_pair(z,z) holds
+        (ordered_pair(y,z) in S implies extends_into_image(x,R,S,X)))
+      proof
+        let z be object;
+        assume Point: z in unordered_pair(z,z);
+        assume Second: ordered_pair(y,z) in S;
+        Image: (ex u being object st u in X & ordered_pair(u,z) in S)
+        proof
+          take y;
+          thus thesis by Member, Second;
+        end;
+        Via: (ex t being object st ordered_pair(x,t) in R & ordered_pair(t,z) in S)
+        proof
+          take y;
+          thus thesis by First, Second;
+        end;
+        Endpoint: (ex b being object st in_image(b,S,X) & path(x,b,R,S))
+        proof
+          take z;
+          thus thesis by Image, Via, ImageDef, PathDef;
+        end;
+        thus thesis by Endpoint, ExtensionDef;
+      end;
+      thus thesis by Outgoing, Join;
+    end;
+    thus thesis by Hit, Extend, PreimageDef;
+  end;
+  thus thesis by Law, RelationDef, CoverageDef, IncomingDef, OutgoingDef,
+    PreimageDef, ExtensionDef, ImageDef, PathDef;
+end;

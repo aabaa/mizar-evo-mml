@@ -1,0 +1,87 @@
+:: MML 5.106.1517, FUNCT_1:T63 (1728-1743).
+import base.relations;
+
+definition
+  let y be object;
+  let F, A be set;
+  private pred ImageDef: in_image(y,F,A) means
+    ex x being object st x in A & ordered_pair(x,y) in F;
+end;
+
+definition
+  let F be set;
+  private pred FunctionGraphDef: function_graph(F) means
+    (for p being object st p in F holds ex u, v being object st p = ordered_pair(u,v)) &
+    (for u, v, w being object st ordered_pair(u,v) in F & ordered_pair(u,w) in F
+      holds v = w);
+end;
+
+definition
+  let F be set;
+  private pred PreservationDef: preserves_meets(F) means
+    for A, B being set holds for y being object holds
+      (in_image(y,F,set_intersection(A,B)) iff (in_image(y,F,A) & in_image(y,F,B)));
+end;
+
+theorem IntersectionDetectsInjectivity:
+  for F being set st
+    (for p being object st p in F holds ex u, v being object st p = ordered_pair(u,v)) &
+    (for u, v, w being object st ordered_pair(u,v) in F & ordered_pair(u,w) in F
+      holds v = w) &
+    (for A, B being set holds for y being object holds
+      ((ex x being object st x in set_intersection(A,B) & ordered_pair(x,y) in F) iff
+       ((ex x being object st x in A & ordered_pair(x,y) in F) &
+        (ex x being object st x in B & ordered_pair(x,y) in F))))
+  holds for u, v, w being object st ordered_pair(u,w) in F & ordered_pair(v,w) in F
+    holds u = v
+proof
+  Law: (for F being set st function_graph(F) & preserves_meets(F)
+    holds for u, v, w being object st ordered_pair(u,w) in F & ordered_pair(v,w) in F
+      holds u = v)
+  proof
+    let F be set;
+    assume Data: function_graph(F) & preserves_meets(F);
+    let u, v, w be object;
+    assume Edges: ordered_pair(u,w) in F & ordered_pair(v,w) in F;
+    :: Test the preservation law on the two singleton sources.
+    AllMeets: (for A, B being set holds for y being object holds
+      (in_image(y,F,set_intersection(A,B)) iff (in_image(y,F,A) & in_image(y,F,B))))
+    proof
+      thus thesis by Data, PreservationDef;
+    end;
+    AtSources: (in_image(w,F,set_intersection(unordered_pair(u,u),unordered_pair(v,v))) iff
+      (in_image(w,F,unordered_pair(u,u)) & in_image(w,F,unordered_pair(v,v))))
+    proof
+      thus thesis by AllMeets;
+    end;
+    First: (ex x being object st x in unordered_pair(u,u) & ordered_pair(x,w) in F)
+    proof
+      take u;
+      thus thesis by Edges, UnorderedPairDef;
+    end;
+    Second: (ex x being object st x in unordered_pair(v,v) & ordered_pair(x,w) in F)
+    proof
+      take v;
+      thus thesis by Edges, UnorderedPairDef;
+    end;
+    Left: (in_image(w,F,unordered_pair(u,u)))
+    proof
+      thus thesis by First, ImageDef;
+    end;
+    Right: (in_image(w,F,unordered_pair(v,v)))
+    proof
+      thus thesis by Second, ImageDef;
+    end;
+    Both: (in_image(w,F,set_intersection(unordered_pair(u,u),unordered_pair(v,v))))
+    proof
+      thus thesis by AtSources, Left, Right;
+    end;
+    Common: (ex x being object st
+      x in set_intersection(unordered_pair(u,u),unordered_pair(v,v)) & ordered_pair(x,w) in F)
+    proof
+      thus thesis by Both, ImageDef;
+    end;
+    thus thesis by Common, SetIntersectionDef, UnorderedPairDef;
+  end;
+  thus thesis by Law, FunctionGraphDef, PreservationDef, ImageDef;
+end;

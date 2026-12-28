@@ -1,0 +1,134 @@
+:: MML 5.106.1517, FUNCT_1:T64 (1745-1769).
+import base.relations;
+
+definition
+  let y be object;
+  let F, A be set;
+  private pred ImageDef: in_image(y,F,A) means
+    ex x being object st x in A & ordered_pair(x,y) in F;
+end;
+
+definition
+  let y be object;
+  let F, A, B be set;
+  private pred DifferenceDef: from_difference(y,F,A,B) means
+    ex x being object st x in A & not x in B & ordered_pair(x,y) in F;
+end;
+
+definition
+  let F be set;
+  private pred FunctionGraphDef: function_graph(F) means
+    (for p being object st p in F holds ex u, v being object st p = ordered_pair(u,v)) &
+    (for u, v, w being object st ordered_pair(u,v) in F & ordered_pair(u,w) in F
+      holds v = w);
+end;
+
+definition
+  let F be set;
+  private pred InjectiveDef: injective(F) means
+    for u, v, w being object st ordered_pair(u,w) in F & ordered_pair(v,w) in F
+      holds u = v;
+end;
+
+theorem ImageDifference:
+  for F, A, B being set st
+    (for p being object st p in F holds ex u, v being object st p = ordered_pair(u,v)) &
+    (for u, v, w being object st ordered_pair(u,v) in F & ordered_pair(u,w) in F
+      holds v = w) &
+    (for u, v, w being object st ordered_pair(u,w) in F & ordered_pair(v,w) in F
+      holds u = v)
+  holds for y being object holds
+    ((ex x being object st x in A & not x in B & ordered_pair(x,y) in F) iff
+      ((ex x being object st x in A & ordered_pair(x,y) in F) &
+       not (ex x being object st x in B & ordered_pair(x,y) in F)))
+proof
+  Law: (for F, A, B being set st function_graph(F) & injective(F)
+    holds for y being object holds
+      (from_difference(y,F,A,B) iff (in_image(y,F,A) & not in_image(y,F,B))))
+  proof
+    let F, A, B be set;
+    assume Map: function_graph(F) & injective(F);
+    let y be object;
+    Unique: (for u, v, w being object st ordered_pair(u,w) in F & ordered_pair(v,w) in F
+      holds u = v)
+    proof
+      thus thesis by Map, InjectiveDef;
+    end;
+    Drop: (from_difference(y,F,A,B) implies (in_image(y,F,A) & not in_image(y,F,B)))
+    proof
+      assume From: from_difference(y,F,A,B);
+      Exclude: (for x being object st x in A holds
+        (not x in B & ordered_pair(x,y) in F implies not in_image(y,F,B)))
+      proof
+        let x be object;
+        assume Member: x in A;
+        assume Source: not x in B & ordered_pair(x,y) in F;
+        :: The B-source of y has to be x by injectivity.
+        Identify: (for z being object st z in B holds (ordered_pair(z,y) in F implies x in B))
+        proof
+          let z be object;
+          assume MemberB: z in B;
+          assume OtherEdge: ordered_pair(z,y) in F;
+          AtValue: (ordered_pair(x,y) in F & ordered_pair(z,y) in F implies x = z)
+          proof
+            thus thesis by Unique;
+          end;
+          Same: (x = z)
+          proof
+            thus thesis by AtValue, Source, OtherEdge;
+          end;
+          thus thesis by Same, MemberB;
+        end;
+        Back: (in_image(y,F,B) implies x in B)
+        proof
+          assume Hit: in_image(y,F,B);
+          thus thesis by Hit, ImageDef, Identify;
+        end;
+        thus thesis by Back, Source;
+      end;
+      Outside: (not in_image(y,F,B))
+      proof
+        thus thesis by From, DifferenceDef, Exclude;
+      end;
+      Inside: (in_image(y,F,A))
+      proof
+        thus thesis by From, DifferenceDef, ImageDef;
+      end;
+      thus thesis by Inside, Outside;
+    end;
+    Keep: ((in_image(y,F,A) & not in_image(y,F,B)) implies from_difference(y,F,A,B))
+    proof
+      assume Images: in_image(y,F,A) & not in_image(y,F,B);
+      Lift: (for x being object st x in A holds
+        (ordered_pair(x,y) in F implies from_difference(y,F,A,B)))
+      proof
+        let x be object;
+        assume Member: x in A;
+        assume Edge: ordered_pair(x,y) in F;
+        WouldHit: (x in B implies in_image(y,F,B))
+        proof
+          assume InB: x in B;
+          Witness: (ex u being object st u in B & ordered_pair(u,y) in F)
+          proof
+            take x;
+            thus thesis by InB, Edge;
+          end;
+          thus thesis by Witness, ImageDef;
+        end;
+        Outside: (not x in B)
+        proof
+          thus thesis by Images, WouldHit;
+        end;
+        Source: (ex u being object st u in A & not u in B & ordered_pair(u,y) in F)
+        proof
+          take x;
+          thus thesis by Member, Outside, Edge;
+        end;
+        thus thesis by Source, DifferenceDef;
+      end;
+      thus thesis by Lift, Images, ImageDef;
+    end;
+    thus thesis by Drop, Keep;
+  end;
+  thus thesis by Law, FunctionGraphDef, InjectiveDef, DifferenceDef, ImageDef;
+end;

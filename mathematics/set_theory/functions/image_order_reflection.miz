@@ -1,0 +1,131 @@
+:: MML 5.106.1517, FUNCT_1:T87 (2251-2264).
+import base.relations;
+import base.subset;
+
+definition
+  let F be set;
+  private pred FunctionGraphDef: function_graph(F) means
+    (for p being object st p in F holds ex u, v being object st p = ordered_pair(u,v)) &
+    (for u, v, w being object st ordered_pair(u,v) in F & ordered_pair(u,w) in F
+      holds v = w);
+end;
+
+definition
+  let y be object;
+  let F, A be set;
+  private pred ImageDef: in_image(y,F,A) means
+    ex x being object st x in A & ordered_pair(x,y) in F;
+end;
+
+definition
+  let F, A, B be set;
+  private pred ImageOrderDef: image_order(F,A,B) means
+    for y being object st in_image(y,F,A) holds in_image(y,F,B);
+end;
+
+definition
+  let F, A be set;
+  private pred DomainDef: defined_on(F,A) means
+    for x being object st x in A holds ex y being object st ordered_pair(x,y) in F;
+end;
+
+definition
+  let F be set;
+  private pred InjectiveDef: injective(F) means
+    for u, v, w being object st ordered_pair(u,w) in F & ordered_pair(v,w) in F
+      holds u = v;
+end;
+
+theorem ImageOrderReflection:
+  for F, A, B being set st
+    (for p being object st p in F holds ex u, v being object st p = ordered_pair(u,v)) &
+    (for u, v, w being object st ordered_pair(u,v) in F & ordered_pair(u,w) in F
+      holds v = w) &
+    (for y being object st (ex x being object st x in A & ordered_pair(x,y) in F)
+      holds ex z being object st z in B & ordered_pair(z,y) in F) &
+    (for x being object st x in A holds ex y being object st ordered_pair(x,y) in F) &
+    (for u, v, w being object st ordered_pair(u,w) in F & ordered_pair(v,w) in F
+      holds u = v)
+  holds A c= B
+proof
+  Law: (for F, A, B being set st function_graph(F) & image_order(F,A,B) &
+      defined_on(F,A) & injective(F)
+    holds A c= B)
+  proof
+    let F, A, B be set;
+    assume Data: function_graph(F) & image_order(F,A,B) &
+      defined_on(F,A) & injective(F);
+    Unique: (for u, v, w being object st ordered_pair(u,w) in F & ordered_pair(v,w) in F
+      holds u = v)
+    proof
+      thus thesis by Data, InjectiveDef;
+    end;
+    Order: (for y being object st in_image(y,F,A) holds in_image(y,F,B))
+    proof
+      thus thesis by Data, ImageOrderDef;
+    end;
+    Domain: (for u being object st u in A holds ex v being object st ordered_pair(u,v) in F)
+    proof
+      thus thesis by Data, DomainDef;
+    end;
+    Inclusion: (for x being object st x in A holds x in B)
+    proof
+      let x be object;
+      assume Member: x in A;
+      :: Only A is required to lie in the domain.
+      Defined: (ex y being object st ordered_pair(x,y) in F)
+      proof
+        thus thesis by Member, Domain;
+      end;
+      :: The singleton membership holds for every object y.
+      Value: (ex y being object st y in unordered_pair(y,y) & ordered_pair(x,y) in F)
+      proof
+        thus thesis by Defined, UnorderedPairDef;
+      end;
+      Transfer: (for y being object st y in unordered_pair(y,y) holds
+        (ordered_pair(x,y) in F implies x in B))
+      proof
+        let y be object;
+        assume Point: y in unordered_pair(y,y);
+        assume Edge: ordered_pair(x,y) in F;
+        Image: (ex u being object st u in A & ordered_pair(u,y) in F)
+        proof
+          take x;
+          thus thesis by Member, Edge;
+        end;
+        Left: (in_image(y,F,A))
+        proof
+          thus thesis by Image, ImageDef;
+        end;
+        AtValueOrder: (in_image(y,F,A) implies in_image(y,F,B))
+        proof
+          thus thesis by Order;
+        end;
+        Right: (in_image(y,F,B))
+        proof
+          thus thesis by Left, AtValueOrder;
+        end;
+        :: The B-source of y has to be x by injectivity.
+        Identify: (for z being object st z in B holds (ordered_pair(z,y) in F implies x in B))
+        proof
+          let z be object;
+          assume MemberB: z in B;
+          assume OtherEdge: ordered_pair(z,y) in F;
+          AtValue: (ordered_pair(x,y) in F & ordered_pair(z,y) in F implies x = z)
+          proof
+            thus thesis by Unique;
+          end;
+          Same: (x = z)
+          proof
+            thus thesis by AtValue, Edge, OtherEdge;
+          end;
+          thus thesis by Same, MemberB;
+        end;
+        thus thesis by Right, ImageDef, Identify;
+      end;
+      thus thesis by Value, Transfer;
+    end;
+    thus thesis by Inclusion, SubsetDef;
+  end;
+  thus thesis by Law, FunctionGraphDef, ImageOrderDef, ImageDef, DomainDef, InjectiveDef;
+end;

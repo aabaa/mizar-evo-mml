@@ -1,0 +1,332 @@
+:: MML 5.106.1517, PARTFUN1:T72 (1409-1435).
+import base.relations;
+
+definition
+  let F, X, Y be set;
+  private pred PartialDef: partial_map(F,X,Y) means
+    (for p being object st p in F holds ex u, v being object st p = ordered_pair(u,v)) &
+    (for u, v being object st ordered_pair(u,v) in F holds u in X & v in Y) &
+    (for u, v, w being object st ordered_pair(u,v) in F & ordered_pair(u,w) in F
+      holds v = w);
+end;
+
+definition
+  let x be object;
+  let F be set;
+  private pred DefinedDef: defined_at(x,F) means
+    ex y being object st ordered_pair(x,y) in F;
+end;
+
+definition
+  let F, X be set;
+  private pred TotalDef: total_on(F,X) means
+    for u being object st u in X holds defined_at(u,F);
+end;
+
+definition
+  let F, H be set;
+  private pred CompatibleDef: compatible(F,H) means
+    for x, y, z being object st ordered_pair(x,y) in F & ordered_pair(x,z) in H
+      holds y = z;
+end;
+
+definition
+  let F, H be set;
+  private pred EqualDef: equal_graphs(F,H) means
+    for x, y being object holds (ordered_pair(x,y) in F iff ordered_pair(x,y) in H);
+end;
+
+definition
+  let H, F, X be set;
+  private pred ExtensionDef: extends_totally(H,F,X) means
+    total_on(H,X) & compatible(F,H);
+end;
+
+definition
+  let F, X, Y be set;
+  private pred SingletonDef: sole_extension(F,X,Y) means
+    for H being set st partial_map(H,X,Y) holds
+      (extends_totally(H,F,X) iff equal_graphs(F,H));
+end;
+
+:: Both families consist of partial maps. Test equality on all such H.
+theorem SoleTotalExtension:
+  for X, Y, F being set st
+    (for p being object st p in F holds ex u, v being object st p = ordered_pair(u,v)) &
+    (for u, v being object st ordered_pair(u,v) in F holds u in X & v in Y) &
+    (for u, v, w being object st ordered_pair(u,v) in F & ordered_pair(u,w) in F
+      holds v = w)
+  holds ((for u being object st u in X holds ex v being object st ordered_pair(u,v) in F)
+    iff (for H being set st
+      (for p being object st p in H holds ex u, v being object st p = ordered_pair(u,v)) &
+      (for u, v being object st ordered_pair(u,v) in H holds u in X & v in Y) &
+      (for u, v, w being object st ordered_pair(u,v) in H & ordered_pair(u,w) in H
+        holds v = w)
+    holds (((for u being object st u in X holds ex v being object st ordered_pair(u,v) in H) &
+      (for x, y, z being object st ordered_pair(x,y) in F & ordered_pair(x,z) in H
+        holds y = z)) iff
+      (for x, y being object holds (ordered_pair(x,y) in F iff ordered_pair(x,y) in H)))))
+proof
+  Law: (for X, Y, F being set st partial_map(F,X,Y) holds
+    (total_on(F,X) iff sole_extension(F,X,Y)))
+  proof
+    let X, Y, F be set;
+    assume Map: partial_map(F,X,Y);
+    Forward: (total_on(F,X) implies sole_extension(F,X,Y))
+    proof
+      assume Total: total_on(F,X);
+      Test: (for H being set st partial_map(H,X,Y) holds
+        (extends_totally(H,F,X) iff equal_graphs(F,H)))
+      proof
+        let H be set;
+        assume Candidate: partial_map(H,X,Y);
+        Unique: (extends_totally(H,F,X) implies equal_graphs(F,H))
+        proof
+          assume Ext: extends_totally(H,F,X);
+          Extension: (total_on(H,X) & compatible(F,H))
+          proof
+            thus thesis by Ext, ExtensionDef;
+          end;
+          Common: (for u, v, w being object st ordered_pair(u,v) in F & ordered_pair(u,w) in H
+            holds v = w)
+          proof
+            thus thesis by Extension, CompatibleDef;
+          end;
+          :: Each covered row has the same output in the two maps.
+          Rows: (for x, y being object holds (ordered_pair(x,y) in F iff ordered_pair(x,y) in H))
+          proof
+            let x, y be object;
+            ToH: (ordered_pair(x,y) in F implies ordered_pair(x,y) in H)
+            proof
+              assume Edge: ordered_pair(x,y) in F;
+              Bounds: (for u, v being object st ordered_pair(u,v) in F
+                holds u in X & v in Y)
+              proof
+                thus thesis by Map, PartialDef;
+              end;
+              AtPair: (ordered_pair(x,y) in F implies x in X & y in Y)
+              proof
+                thus thesis by Bounds;
+              end;
+              Cover: (for u being object st u in X holds defined_at(u,H))
+              proof
+                thus thesis by Extension, TotalDef;
+              end;
+              AtInput: (x in X implies defined_at(x,H))
+              proof
+                thus thesis by Cover;
+              end;
+              Inside: (x in X)
+              proof
+                thus thesis by Edge, AtPair;
+              end;
+              Hit: (defined_at(x,H))
+              proof
+                thus thesis by Inside, AtInput;
+              end;
+              Value: (ex z being object st z in unordered_pair(z,z) & ordered_pair(x,z) in H)
+              proof
+                thus thesis by Hit, DefinedDef, UnorderedPairDef;
+              end;
+              Match: (for z being object st z in unordered_pair(z,z) holds
+                (ordered_pair(x,z) in H implies ordered_pair(x,y) in H))
+              proof
+                let z be object;
+                assume Guard: z in unordered_pair(z,z);
+                assume Other: ordered_pair(x,z) in H;
+                Agree: (ordered_pair(x,y) in F & ordered_pair(x,z) in H implies y = z)
+                proof
+                  thus thesis by Common;
+                end;
+                Equal: (y = z)
+                proof
+                  thus thesis by Edge, Other, Agree;
+                end;
+                Pair: (ordered_pair(x,y) = ordered_pair(x,z))
+                proof
+                  thus thesis by Equal;
+                end;
+                thus thesis by Other, Pair;
+              end;
+              thus thesis by Value, Match;
+            end;
+            ToF: (ordered_pair(x,y) in H implies ordered_pair(x,y) in F)
+            proof
+              assume Edge: ordered_pair(x,y) in H;
+              Bounds: (for u, v being object st ordered_pair(u,v) in H
+                holds u in X & v in Y)
+              proof
+                thus thesis by Candidate, PartialDef;
+              end;
+              AtPair: (ordered_pair(x,y) in H implies x in X & y in Y)
+              proof
+                thus thesis by Bounds;
+              end;
+              Cover: (for u being object st u in X holds defined_at(u,F))
+              proof
+                thus thesis by Total, TotalDef;
+              end;
+              AtInput: (x in X implies defined_at(x,F))
+              proof
+                thus thesis by Cover;
+              end;
+              Inside: (x in X)
+              proof
+                thus thesis by Edge, AtPair;
+              end;
+              Hit: (defined_at(x,F))
+              proof
+                thus thesis by Inside, AtInput;
+              end;
+              Value: (ex z being object st z in unordered_pair(z,z) & ordered_pair(x,z) in F)
+              proof
+                thus thesis by Hit, DefinedDef, UnorderedPairDef;
+              end;
+              Match: (for z being object st z in unordered_pair(z,z) holds
+                (ordered_pair(x,z) in F implies ordered_pair(x,y) in F))
+              proof
+                let z be object;
+                assume Guard: z in unordered_pair(z,z);
+                assume Other: ordered_pair(x,z) in F;
+                Agree: (ordered_pair(x,z) in F & ordered_pair(x,y) in H implies z = y)
+                proof
+                  thus thesis by Common;
+                end;
+                Equal: (y = z)
+                proof
+                  thus thesis by Edge, Other, Agree;
+                end;
+                Pair: (ordered_pair(x,y) = ordered_pair(x,z))
+                proof
+                  thus thesis by Equal;
+                end;
+                thus thesis by Other, Pair;
+              end;
+              thus thesis by Value, Match;
+            end;
+            thus thesis by ToH, ToF;
+          end;
+          thus thesis by Rows, EqualDef;
+        end;
+        Member: (equal_graphs(F,H) implies extends_totally(H,F,X))
+        proof
+          assume Same: equal_graphs(F,H);
+          Rows: (for u, v being object holds (ordered_pair(u,v) in F iff ordered_pair(u,v) in H))
+          proof
+            thus thesis by Same, EqualDef;
+          end;
+          Cover: (for x being object st x in X holds defined_at(x,H))
+          proof
+            let x be object;
+            assume Input: x in X;
+            Full: (for u being object st u in X holds defined_at(u,F))
+            proof
+              thus thesis by Total, TotalDef;
+            end;
+            AtInput: (x in X implies defined_at(x,F))
+            proof
+              thus thesis by Full;
+            end;
+            Hit: (defined_at(x,F))
+            proof
+              thus thesis by Input, AtInput;
+            end;
+            Value: (ex y being object st y in unordered_pair(y,y) & ordered_pair(x,y) in F)
+            proof
+              thus thesis by Hit, DefinedDef, UnorderedPairDef;
+            end;
+            Copy: (for y being object st y in unordered_pair(y,y) holds
+              (ordered_pair(x,y) in F implies defined_at(x,H)))
+            proof
+              let y be object;
+              assume Guard: y in unordered_pair(y,y);
+              assume Edge: ordered_pair(x,y) in F;
+              AtPair: (ordered_pair(x,y) in F iff ordered_pair(x,y) in H)
+              proof
+                thus thesis by Rows;
+              end;
+              Other: (ordered_pair(x,y) in H)
+              proof
+                thus thesis by Edge, AtPair;
+              end;
+              Witness: (ex v being object st ordered_pair(x,v) in H)
+              proof
+                take y;
+                thus thesis by Other;
+              end;
+              thus thesis by Witness, DefinedDef;
+            end;
+            thus thesis by Value, Copy;
+          end;
+          Common: (for x, y, z being object st ordered_pair(x,y) in F & ordered_pair(x,z) in H
+            holds y = z)
+          proof
+            let x, y, z be object;
+            assume Edges: ordered_pair(x,y) in F & ordered_pair(x,z) in H;
+            AtPair: (ordered_pair(x,z) in F iff ordered_pair(x,z) in H)
+            proof
+              thus thesis by Rows;
+            end;
+            Single: (for u, v, w being object st ordered_pair(u,v) in F & ordered_pair(u,w) in F
+              holds v = w)
+            proof
+              thus thesis by Map, PartialDef;
+            end;
+            Equal: (ordered_pair(x,y) in F & ordered_pair(x,z) in F implies y = z)
+            proof
+              thus thesis by Single;
+            end;
+            Other: (ordered_pair(x,z) in F)
+            proof
+              thus thesis by Edges, AtPair;
+            end;
+            thus thesis by Edges, Other, Equal;
+          end;
+          Full: (total_on(H,X))
+          proof
+            thus thesis by Cover, TotalDef;
+          end;
+          Agrees: (compatible(F,H))
+          proof
+            thus thesis by Common, CompatibleDef;
+          end;
+          thus thesis by Full, Agrees, ExtensionDef;
+        end;
+        thus thesis by Unique, Member;
+      end;
+      thus thesis by Test, SingletonDef;
+    end;
+    :: Test the class equation at F itself, even if no extension was supplied.
+    Reverse: (sole_extension(F,X,Y) implies total_on(F,X))
+    proof
+      assume Singleton: sole_extension(F,X,Y);
+      Test: (for H being set st partial_map(H,X,Y) holds
+        (extends_totally(H,F,X) iff equal_graphs(F,H)))
+      proof
+        thus thesis by Singleton, SingletonDef;
+      end;
+      AtF: (partial_map(F,X,Y) implies
+        (extends_totally(F,F,X) iff equal_graphs(F,F)))
+      proof
+        thus thesis by Test;
+      end;
+      Rows: (for x, y being object holds (ordered_pair(x,y) in F iff ordered_pair(x,y) in F))
+      proof
+        let x, y be object;
+        thus thesis by Map;
+      end;
+      Self: (equal_graphs(F,F))
+      proof
+        thus thesis by Rows, EqualDef;
+      end;
+      Member: (extends_totally(F,F,X))
+      proof
+        thus thesis by Map, AtF, Self;
+      end;
+      thus thesis by Member, ExtensionDef;
+    end;
+    thus thesis by Forward, Reverse;
+  end;
+  thus thesis by Law, PartialDef, SingletonDef, ExtensionDef, TotalDef, DefinedDef,
+    CompatibleDef, EqualDef;
+end;

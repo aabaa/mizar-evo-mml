@@ -1,0 +1,51 @@
+:: MML 5.106.1517, FUNCT_1:T22 (744-763).
+import base.relations;
+
+definition
+  let x, z be object;
+  let X, Y be set;
+  private pred ThroughDef: through_identities(x,z,X,Y) means
+    ex t being object st (x in Y & x = t) & (t in X & t = z);
+end;
+
+theorem IdentityComposition:
+  for X, Y being set holds for x, z being object holds
+    ((ex t being object st (x in Y & x = t) & (t in X & t = z))
+      iff ((x in X & x in Y) & x = z))
+proof
+  Law: (for X, Y being set holds for x, z being object holds
+    (through_identities(x,z,X,Y) iff ((x in X & x in Y) & x = z)))
+  proof
+    let X, Y be set;
+    let x, z be object;
+    Forward: (through_identities(x,z,X,Y) implies ((x in X & x in Y) & x = z))
+    proof
+      assume Path: through_identities(x,z,X,Y);
+      Via: (ex t being object st t in X & (x in Y & x = t & t = z))
+      proof
+        thus thesis by Path, ThroughDef;
+      end;
+      Collapse: (for t being object st t in X holds
+        ((x in Y & x = t & t = z) implies ((x in X & x in Y) & x = z)))
+      proof
+        let t be object;
+        assume Member: t in X;
+        assume Edges: x in Y & x = t & t = z;
+        thus thesis by Member, Edges;
+      end;
+      thus thesis by Via, Collapse;
+    end;
+    Backward: (((x in X & x in Y) & x = z) implies through_identities(x,z,X,Y))
+    proof
+      assume Point: (x in X & x in Y) & x = z;
+      Via: (ex t being object st (x in Y & x = t) & (t in X & t = z))
+      proof
+        take x;
+        thus thesis by Point;
+      end;
+      thus thesis by Via, ThroughDef;
+    end;
+    thus thesis by Forward, Backward;
+  end;
+  thus thesis by Law, ThroughDef;
+end;

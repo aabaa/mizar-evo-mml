@@ -1,0 +1,25 @@
+:: MML 5.106.1517, ZFMISC_1:T47 (727-728).
+import base.relations;
+import base.membership_agreement;
+import base.extensionality;
+
+theorem IntersectionFixesPair:
+  for x, y being object holds
+    for Z being set st x in Z & y in Z
+    holds set_intersection(unordered_pair(x,y),Z) = unordered_pair(x,y)
+proof
+  let x, y be object;
+  let Z be set;
+  assume Both: x in Z & y in Z;
+  Agreement: (ex C being set st C = unordered_pair(x,y) &
+    same_members(set_intersection(unordered_pair(x,y),Z),C))
+  proof
+    take unordered_pair(x,y);
+    thus thesis by Both, UnorderedPairDef, SetIntersectionDef, MemberAgreementDef;
+  end;
+  Ext: (for A, B being set st same_members(A,B) holds A = B)
+  proof
+    thus thesis by SetExtensionality, MemberAgreementDef;
+  end;
+  thus thesis by Agreement, Ext;
+end;

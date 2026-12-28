@@ -1,0 +1,25 @@
+:: MML 5.106.1517, XBOOLE_1:T25 (305-319), in membership form.
+:: A point belongs to some pairwise intersection exactly when
+:: each pair contains at least one set that includes the point.
+import base.relations;
+
+theorem MajorityMembership:
+  for X, Y, Z being set holds for p being object holds
+    ((p in set_intersection(X,Y) or p in set_intersection(Y,Z) or
+      p in set_intersection(Z,X)) iff
+     ((p in X or p in Y) & (p in Y or p in Z) & (p in Z or p in X)))
+proof
+  let X, Y, Z be set;
+  let p be object;
+  Pairs: (ex A, B, C being set st
+    A = set_intersection(X,Y) & B = set_intersection(Y,Z) &
+    C = set_intersection(Z,X) &
+    (p in A iff (p in X & p in Y)) &
+    (p in B iff (p in Y & p in Z)) &
+    (p in C iff (p in Z & p in X)))
+  proof
+    take set_intersection(X,Y), set_intersection(Y,Z), set_intersection(Z,X);
+    thus thesis by SetIntersectionDef;
+  end;
+  thus thesis by Pairs;
+end;

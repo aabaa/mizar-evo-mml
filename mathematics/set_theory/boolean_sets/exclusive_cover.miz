@@ -1,0 +1,28 @@
+:: MML 5.106.1517, XBOOLE_1:T107 (1311-1316), in membership form.
+:: The overlap is forbidden only inside X.
+import base.relations;
+
+theorem ExclusiveCover:
+  for X, A, B being set holds
+    ((for p being object st p in X holds not (p in A iff p in B)) iff
+     ((for p being object st p in X holds (p in A or p in B)) &
+      (for p being object st p in X holds not p in set_intersection(A,B))))
+proof
+  let X, A, B be set;
+  Overlap: (ex I being set st I = set_intersection(A,B) &
+    (for p being object st p in X holds
+      (not (p in A iff p in B) iff ((p in A or p in B) & not p in I))))
+  proof
+    take set_intersection(A,B);
+    thus thesis by SetIntersectionDef;
+  end;
+  Pointwise: (for p being object st p in X holds
+    (not (p in A iff p in B) iff
+      ((p in A or p in B) & not p in set_intersection(A,B))))
+  proof
+    let p be object;
+    assume Inside: p in X;
+    thus thesis by Overlap, Inside;
+  end;
+  thus thesis by Pointwise;
+end;

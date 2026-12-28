@@ -1,0 +1,116 @@
+:: MML 5.106.1517, FUNCT_1:T99 (2773-2840).
+import base.relations;
+
+definition
+  let F be set;
+  private pred FunctionGraphDef: function_graph(F) means
+    (for p being object st p in F holds ex u, v being object st p = ordered_pair(u,v)) &
+    (for u, v, w being object st ordered_pair(u,v) in F & ordered_pair(u,w) in F
+      holds v = w);
+end;
+
+definition
+  let x, z be object;
+  let F, G be set;
+  private pred PathDef: path(x,z,F,G) means
+    ex y being object st ordered_pair(x,y) in F & ordered_pair(y,z) in G;
+end;
+
+definition
+  let y be object;
+  let F, X be set;
+  private pred ImageDef: in_image(y,F,X) means
+    ex u being object st u in X & ordered_pair(u,y) in F;
+end;
+
+definition
+  let x, z be object;
+  let F, G, X be set;
+  private pred ImagePathDef: image_path(x,z,F,G,X) means
+    ex y being object st x in X & ordered_pair(x,y) in F &
+      in_image(y,F,X) & ordered_pair(y,z) in G;
+end;
+
+theorem CompositeImageRestriction:
+  for F, G, X being set st
+    ((for p being object st p in F holds ex u, v being object st p = ordered_pair(u,v)) &
+    (for u, v, w being object st ordered_pair(u,v) in F & ordered_pair(u,w) in F
+      holds v = w)) &
+    ((for p being object st p in G holds ex u, v being object st p = ordered_pair(u,v)) &
+    (for u, v, w being object st ordered_pair(u,v) in G & ordered_pair(u,w) in G
+      holds v = w))
+  holds for x, z being object holds
+    ((ex y being object st x in X & ordered_pair(x,y) in F &
+      (ex u being object st u in X & ordered_pair(u,y) in F) & ordered_pair(y,z) in G)
+    iff (x in X & (ex y being object st ordered_pair(x,y) in F & ordered_pair(y,z) in G)))
+proof
+  Law: (for F, G, X being set st function_graph(F) & function_graph(G)
+    holds for x, z being object holds
+      (image_path(x,z,F,G,X) iff (x in X & path(x,z,F,G))))
+  proof
+    let F, G, X be set;
+    assume Maps: function_graph(F) & function_graph(G);
+    let x, z be object;
+    :: The singleton test is true for every possible intermediate object.
+    Forward: (image_path(x,z,F,G,X) implies (x in X & path(x,z,F,G)))
+    proof
+      assume Cut: image_path(x,z,F,G,X);
+      Steps: (ex y being object st y in unordered_pair(y,y) &
+        x in X & ordered_pair(x,y) in F & in_image(y,F,X) & ordered_pair(y,z) in G)
+      proof
+        thus thesis by Cut, ImagePathDef, UnorderedPairDef;
+      end;
+      Forget: (for y being object st y in unordered_pair(y,y) holds
+        (x in X & ordered_pair(x,y) in F & in_image(y,F,X) & ordered_pair(y,z) in G
+          implies (x in X & path(x,z,F,G))))
+      proof
+        let y be object;
+        assume Member: y in unordered_pair(y,y);
+        assume Data: x in X & ordered_pair(x,y) in F & in_image(y,F,X) & ordered_pair(y,z) in G;
+        Route: (ex t being object st ordered_pair(x,t) in F & ordered_pair(t,z) in G)
+        proof
+          take y;
+          thus thesis by Data;
+        end;
+        thus thesis by Data, Route, PathDef;
+      end;
+      thus thesis by Steps, Forget;
+    end;
+    :: The starting point itself certifies membership in the image.
+    Reverse: ((x in X & path(x,z,F,G)) implies image_path(x,z,F,G,X))
+    proof
+      assume Both: x in X & path(x,z,F,G);
+      Steps: (ex y being object st y in unordered_pair(y,y) &
+        ordered_pair(x,y) in F & ordered_pair(y,z) in G)
+      proof
+        thus thesis by Both, PathDef, UnorderedPairDef;
+      end;
+      Retain: (for y being object st y in unordered_pair(y,y) holds
+        (ordered_pair(x,y) in F & ordered_pair(y,z) in G implies image_path(x,z,F,G,X)))
+      proof
+        let y be object;
+        assume Member: y in unordered_pair(y,y);
+        assume Edges: ordered_pair(x,y) in F & ordered_pair(y,z) in G;
+        Source: (ex u being object st u in X & ordered_pair(u,y) in F)
+        proof
+          take x;
+          thus thesis by Both, Edges;
+        end;
+        Reached: (in_image(y,F,X))
+        proof
+          thus thesis by Source, ImageDef;
+        end;
+        Witness: (ex t being object st x in X & ordered_pair(x,t) in F &
+          in_image(t,F,X) & ordered_pair(t,z) in G)
+        proof
+          take y;
+          thus thesis by Both, Edges, Reached;
+        end;
+        thus thesis by Witness, ImagePathDef;
+      end;
+      thus thesis by Steps, Retain;
+    end;
+    thus thesis by Forward, Reverse;
+  end;
+  thus thesis by Law, FunctionGraphDef, ImagePathDef, ImageDef, PathDef;
+end;

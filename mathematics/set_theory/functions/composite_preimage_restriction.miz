@@ -1,0 +1,119 @@
+:: MML 5.106.1517, FUNCT_1:T100 (2842-2923).
+import base.relations;
+
+definition
+  let F be set;
+  private pred FunctionGraphDef: function_graph(F) means
+    (for p being object st p in F holds ex u, v being object st p = ordered_pair(u,v)) &
+    (for u, v, w being object st ordered_pair(u,v) in F & ordered_pair(u,w) in F
+      holds v = w);
+end;
+
+definition
+  let x, z be object;
+  let F, G be set;
+  private pred PathDef: path(x,z,F,G) means
+    ex y being object st ordered_pair(x,y) in F & ordered_pair(y,z) in G;
+end;
+
+definition
+  let x be object;
+  let F, Y be set;
+  private pred ReachesDef: reaches(x,F,Y) means
+    ex y being object st y in Y & ordered_pair(x,y) in F;
+end;
+
+definition
+  let x, z be object;
+  let F, G, X, Y be set;
+  private pred RestrictedPathDef: restricted_path(x,z,F,G,X,Y) means
+    ex y being object st y in Y &
+      (x in X & ordered_pair(x,y) in F & ordered_pair(y,z) in G);
+end;
+
+theorem CompositePreimageRestriction:
+  for F, G, X, Y being set st
+    ((for p being object st p in F holds ex u, v being object st p = ordered_pair(u,v)) &
+    (for u, v, w being object st ordered_pair(u,v) in F & ordered_pair(u,w) in F
+      holds v = w)) &
+    ((for p being object st p in G holds ex u, v being object st p = ordered_pair(u,v)) &
+    (for u, v, w being object st ordered_pair(u,v) in G & ordered_pair(u,w) in G
+      holds v = w))
+  holds for x, z being object holds
+    ((ex y being object st y in Y &
+      (x in X & ordered_pair(x,y) in F & ordered_pair(y,z) in G)) iff
+    ((x in X & (ex y being object st y in Y & ordered_pair(x,y) in F)) &
+      (ex y being object st ordered_pair(x,y) in F & ordered_pair(y,z) in G)))
+proof
+  Law: (for F, G, X, Y being set st function_graph(F) & function_graph(G)
+    holds for x, z being object holds
+      (restricted_path(x,z,F,G,X,Y) iff ((x in X & reaches(x,F,Y)) & path(x,z,F,G))))
+  proof
+    let F, G, X, Y be set;
+    assume Maps: function_graph(F) & function_graph(G);
+    let x, z be object;
+    :: The same middle value witnesses both the preimage and the path.
+    Forward: (restricted_path(x,z,F,G,X,Y) implies
+      ((x in X & reaches(x,F,Y)) & path(x,z,F,G)))
+    proof
+      assume Cut: restricted_path(x,z,F,G,X,Y);
+      Split: (for y being object st y in Y holds
+        (x in X & ordered_pair(x,y) in F & ordered_pair(y,z) in G implies
+          ((x in X & reaches(x,F,Y)) & path(x,z,F,G))))
+      proof
+        let y be object;
+        assume Middle: y in Y;
+        assume Edges: x in X & ordered_pair(x,y) in F & ordered_pair(y,z) in G;
+        Hit: (ex t being object st t in Y & ordered_pair(x,t) in F)
+        proof
+          take y;
+          thus thesis by Middle, Edges;
+        end;
+        Via: (ex t being object st ordered_pair(x,t) in F & ordered_pair(t,z) in G)
+        proof
+          take y;
+          thus thesis by Edges;
+        end;
+        thus thesis by Edges, Hit, Via, ReachesDef, PathDef;
+      end;
+      thus thesis by Cut, RestrictedPathDef, Split;
+    end;
+    :: Functionality identifies the preimage witness with the middle of any path.
+    Reverse: (((x in X & reaches(x,F,Y)) & path(x,z,F,G)) implies
+      restricted_path(x,z,F,G,X,Y))
+    proof
+      assume Both: (x in X & reaches(x,F,Y)) & path(x,z,F,G);
+      Single: (for u, v, w being object st ordered_pair(u,v) in F & ordered_pair(u,w) in F
+        holds v = w)
+      proof
+        thus thesis by Maps, FunctionGraphDef;
+      end;
+      AtInput: (for v, w being object st ordered_pair(x,v) in F & ordered_pair(x,w) in F
+        holds v = w)
+      proof
+        thus thesis by Single;
+      end;
+      Join: (for y being object st y in Y holds
+        (ordered_pair(x,y) in F implies restricted_path(x,z,F,G,X,Y)))
+      proof
+        let y be object;
+        assume Middle: y in Y;
+        assume First: ordered_pair(x,y) in F;
+        Last: (ordered_pair(y,z) in G)
+        proof
+          thus thesis by Both, First, AtInput, PathDef;
+        end;
+        Witness: (ex t being object st t in Y &
+          (x in X & ordered_pair(x,t) in F & ordered_pair(t,z) in G))
+        proof
+          take y;
+          thus thesis by Middle, Both, First, Last;
+        end;
+        thus thesis by Witness, RestrictedPathDef;
+      end;
+      thus thesis by Both, ReachesDef, Join;
+    end;
+    thus thesis by Forward, Reverse;
+  end;
+  thus thesis by Law, FunctionGraphDef, RestrictedPathDef, ReachesDef, PathDef;
+end;

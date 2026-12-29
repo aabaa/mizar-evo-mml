@@ -1,0 +1,146 @@
+:: MML 5.106.1517, EQREL_1:T62 (2261-2284).
+import base.relations;
+import base.subset;
+
+definition
+  let X, D be set;
+  private pred PartitionTestDef: partition_test(X,D) means
+    (for z being object st z in D holds ex C being set st
+      z = C & C c= X & (ex u being object st u in C)) &
+    (for x being object st x in X holds ex C being set st C in D & x in C) &
+    (for x being object st x in X holds for C, E being set st
+      C in D & E in D & x in C & x in E holds C = E);
+end;
+
+definition
+  let x be object;
+  let A be set;
+  private pred UnionMemberDef: in_union(x,A) means
+    ex C being set st C in A & x in C;
+end;
+
+theorem PartitionUnionIntersection:
+  for X, D being set st
+    (for z being object st z in D holds ex C being set st
+      z = C & C c= X & (ex u being object st u in C)) &
+    (for x being object st x in X holds ex C being set st C in D & x in C) &
+    (for x being object st x in X holds for C, E being set st
+      C in D & E in D & x in C & x in E holds C = E)
+  holds for A, B being set st A c= D & B c= D
+  holds for x being object holds
+    ((ex C being set st C in set_intersection(A,B) & x in C) iff
+      ((ex C being set st C in A & x in C) & (ex E being set st E in B & x in E)))
+proof
+  Law: (for X, D being set st partition_test(X,D) holds
+    for A, B being set st A c= D & B c= D
+    holds for x being object holds
+      (in_union(x,set_intersection(A,B)) iff (in_union(x,A) & in_union(x,B))))
+  proof
+    let X, D be set;
+    assume Partition: partition_test(X,D);
+    let A, B be set;
+    assume Families: A c= D & B c= D;
+    let x be object;
+    :: A common block witnesses both memberships.
+    Forward: (in_union(x,set_intersection(A,B)) implies (in_union(x,A) & in_union(x,B)))
+    proof
+      assume Common: in_union(x,set_intersection(A,B));
+      Found: (ex C being set st C in set_intersection(A,B) & x in C)
+      proof
+        thus thesis by Common, UnionMemberDef;
+      end;
+      Split: (for C being set st C in set_intersection(A,B) holds
+        (x in C implies (in_union(x,A) & in_union(x,B))))
+      proof
+        let C be set;
+        assume Block: C in set_intersection(A,B);
+        assume Point: x in C;
+        Left: (ex E being set st E in A & x in E)
+        proof
+          take C;
+          thus thesis by Block, Point, SetIntersectionDef;
+        end;
+        Right: (ex E being set st E in B & x in E)
+        proof
+          take C;
+          thus thesis by Block, Point, SetIntersectionDef;
+        end;
+        thus thesis by Left, Right, UnionMemberDef;
+      end;
+      thus thesis by Found, Split;
+    end;
+    Reverse: ((in_union(x,A) & in_union(x,B)) implies in_union(x,set_intersection(A,B)))
+    proof
+      assume Hits: in_union(x,A) & in_union(x,B);
+      First: (ex C being set st C in A & x in C)
+      proof
+        thus thesis by Hits, UnionMemberDef;
+      end;
+      Second: (ex E being set st E in B & x in E)
+      proof
+        thus thesis by Hits, UnionMemberDef;
+      end;
+      Overlap: (for u being object st u in X holds for C, E being set st
+        C in D & E in D & u in C & u in E holds C = E)
+      proof
+        thus thesis by Partition, PartitionTestDef;
+      end;
+      Join: (for C being set st C in A holds
+        (x in C implies in_union(x,set_intersection(A,B))))
+      proof
+        let C be set;
+        assume Left: C in A;
+        assume Point: x in C;
+        Block: (C in D)
+        proof
+          thus thesis by Left, Families, SubsetDef;
+        end;
+        :: Uniqueness applies on X. Recover that guard from the first block.
+        Inside: (C c= X)
+        proof
+          thus thesis by Block, Partition, PartitionTestDef;
+        end;
+        Carrier: (x in X)
+        proof
+          thus thesis by Point, Inside, SubsetDef;
+        end;
+        Unique: (for F, G being set st F in D & G in D & x in F & x in G holds F = G)
+        proof
+          thus thesis by Carrier, Overlap;
+        end;
+        Match: (for E being set st E in B holds (x in E implies C in B))
+        proof
+          let E be set;
+          assume Right: E in B;
+          assume Shared: x in E;
+          Other: (E in D)
+          proof
+            thus thesis by Right, Families, SubsetDef;
+          end;
+          AtBlocks: (C in D & E in D & x in C & x in E implies C = E)
+          proof
+            thus thesis by Unique;
+          end;
+          Same: (C = E)
+          proof
+            thus thesis by Block, Other, Point, Shared, AtBlocks;
+          end;
+          thus thesis by Same, Right;
+        end;
+        Also: (C in B)
+        proof
+          thus thesis by Second, Match;
+        end;
+        Witness: (ex F being set st F in set_intersection(A,B) & x in F)
+        proof
+          take C;
+          thus thesis by Left, Also, Point, SetIntersectionDef;
+        end;
+        thus thesis by Witness, UnionMemberDef;
+      end;
+      thus thesis by First, Join;
+    end;
+    thus thesis by Forward, Reverse;
+  end;
+  thus thesis by Law, PartitionTestDef, UnionMemberDef;
+end;

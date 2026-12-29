@@ -1,0 +1,450 @@
+:: MML 5.106.1517, PARTFUN1:9 and FUNCT_2:25.
+import base.relations;
+import base.subset;
+import base.graphs;
+import base.directed_union_inverse;
+
+definition
+  let F, X, Y be set;
+  private pred MapDef: partial_map(F,X,Y) means
+    F c= cartesian_product(X,Y) & single_valued(F);
+end;
+
+definition
+  let F be set;
+  private pred InjectionDef: injective(F) means
+    for y, x, z being object st ordered_pair(x,y) in F & ordered_pair(z,y) in F
+      holds x = z;
+end;
+
+definition
+  let x be object;
+  let F be set;
+  private pred RowDef: occupied(x,F) means
+    ex y being object st ordered_pair(x,y) in F;
+end;
+
+definition
+  let X, F be set;
+  private func SupportDef: support(X,F) -> set means
+    for x being object holds x in it iff x in X & occupied(x,F);
+end;
+
+:: FUNCT_1:32, with the two defined values expressed by edges.
+definition
+  let F, I be set;
+  private pred ExchangeDef: exchange(F,I) means
+    for x, y being object holds (ordered_pair(y,x) in I iff ordered_pair(x,y) in F);
+  private pred InverseDef: inverse_of(F,I) means
+    exchange(F,I) & single_valued(I) & graph_domain(I,graph_range(F));
+end;
+
+:: Keep the entire interface of DirectedUnionInverse for the application.
+definition
+  let H, X, Y, F be set;
+  private pred FamilyDef: stages(H,X,Y,F) means
+    partial_map(F,X,Y) &
+    (for p being object holds (p in F iff (ex A being set st A in H & p in A))) &
+    (for A being set st A in H holds A c= F) &
+    (for A, B being set st A in H & B in H holds
+      ex C being set st C in H & A c= C & B c= C);
+end;
+
+definition
+  let H, S be set;
+  private pred SourcesDef: sources(H,S) means
+    for x being object holds (x in S iff (ex A being set st A in H & occupied(x,A)));
+  private pred TargetsDef: targets(H,S) means
+    for y being object holds (y in S iff (ex A being set st A in H & y in graph_range(A)));
+end;
+
+definition
+  let H be set;
+  private pred LocalDef: locally_injective(H) means
+    for A being set st A in H holds injective(A);
+end;
+
+definition
+  let H, X, Y, F, S be set;
+  private pred DataDef: ready(H,X,Y,F,S) means
+    stages(H,X,Y,F) & graph_domain(F,S) &
+    sources(H,S) & targets(H,graph_range(F)) &
+    (injective(F) iff locally_injective(H)) & locally_injective(H);
+end;
+
+definition
+  let F, S, I be set;
+  private pred CoreDef: core(F,S,I) means
+    I c= cartesian_product(graph_range(F),S) & exchange(F,I) & single_valued(I) &
+    (for x, y, z being object st ordered_pair(y,x) in I & ordered_pair(z,x) in I
+      holds y = z) &
+    graph_domain(I,graph_range(F));
+end;
+
+definition
+  let H, F, S, I be set;
+  private pred ReadsDef: reads(H,F,S,I) means
+    core(F,S,I) & graph_range(I) = S &
+    (for A being set st A in H holds for y, x being object holds
+      (ordered_pair(x,y) in A iff (y in graph_range(A) & ordered_pair(y,x) in I))) &
+    (for x, y, z, w being object st ordered_pair(y,x) in I & ordered_pair(w,z) in I
+      holds ex A being set st A in H & ordered_pair(x,y) in A & ordered_pair(z,w) in A);
+end;
+
+definition
+  let H, X, Y, F, S, I be set;
+  private pred TestedDef: tested(H,X,Y,F,S,I) means
+    reads(H,F,S,I) & (graph_domain(I,Y) iff targets(H,Y)) &
+    (graph_range(I) = X iff sources(H,X));
+  private pred OutputDef: output(H,X,Y,F,S,I) means
+    tested(H,X,Y,F,S,I) &
+    ((graph_domain(I,Y) & graph_range(I) = X) iff
+      (graph_domain(F,X) & graph_range(F) = Y));
+end;
+
+definition
+  let H, X, Y, F, S be set;
+  private pred ExistsDef: built(H,X,Y,F,S) means
+    ex I being set st output(H,X,Y,F,S,I);
+end;
+
+definition
+  let X, Y, F be set;
+  private pred ReversedDef: reversed_map(X,Y,F) means
+    ex I being set st inverse_of(F,I) & I c= cartesian_product(Y,X);
+end;
+
+theorem PartialInverseCarriers:
+  for X, Y, F being set st F c= cartesian_product(X,Y) & single_valued(F) &
+    (for y, x, z being object st ordered_pair(x,y) in F & ordered_pair(z,y) in F
+      holds x = z)
+  holds ex I being set st
+    (for x, y being object holds (ordered_pair(y,x) in I iff ordered_pair(x,y) in F)) &
+    single_valued(I) & graph_domain(I,graph_range(F)) & I c= cartesian_product(Y,X)
+proof
+  Build: (for H, X, Y, F, S being set st ready(H,X,Y,F,S) holds built(H,X,Y,F,S))
+  proof
+    thus thesis by DirectedUnionInverse, DataDef, MapDef, FamilyDef, SourcesDef,
+      RowDef, TargetsDef, InjectionDef, LocalDef, ExistsDef, OutputDef, ExchangeDef,
+      TestedDef, ReadsDef, CoreDef;
+  end;
+  Law: (for X, Y, F being set st partial_map(F,X,Y) & injective(F)
+    holds reversed_map(X,Y,F))
+  proof
+    let X, Y, F be set;
+    assume Given: partial_map(F,X,Y) & injective(F);
+    Grid: (for p being object st p in F holds p in cartesian_product(X,Y))
+    proof
+      thus thesis by Given, MapDef, SubsetDef;
+    end;
+    Typed: (for x, y being object st ordered_pair(x,y) in F holds x in X & y in Y)
+    proof
+      let x, y be object;
+      assume Edge: ordered_pair(x,y) in F;
+      Lift: (ordered_pair(x,y) in F implies ordered_pair(x,y) in cartesian_product(X,Y))
+      proof
+        thus thesis by Grid;
+      end;
+      thus thesis by Edge, Lift, CartesianProductDef, OrderedPairDef, UnorderedPairDef;
+    end;
+    Keys: (for x being object holds (x in support(X,F) iff occupied(x,F)))
+    proof
+      let x be object;
+      Inside: (occupied(x,F) implies x in X)
+      proof
+        assume Hit: occupied(x,F);
+        Witness: (ex y being object st y in {y} & ordered_pair(x,y) in F)
+        proof
+          thus thesis by Hit, RowDef;
+        end;
+        Use: (for y being object st y in {y} holds (ordered_pair(x,y) in F implies x in X))
+        proof
+          let y be object;
+          assume Point: y in {y};
+          AtEdge: (ordered_pair(x,y) in F implies x in X & y in Y)
+          proof
+            thus thesis by Typed;
+          end;
+          thus thesis by AtEdge;
+        end;
+        thus thesis by Witness, Use;
+      end;
+      thus thesis by Inside, SupportDef;
+    end;
+    Domain: (graph_domain(F,support(X,F)))
+    proof
+      thus thesis by Keys, RowDef, GraphDomainDef;
+    end;
+    Range: (for y being object st y in graph_range(F) holds y in Y)
+    proof
+      let y be object;
+      assume Hit: y in graph_range(F);
+      Witness: (ex x being object st x in {x} & ordered_pair(x,y) in F)
+      proof
+        thus thesis by Hit, GraphRangeDef;
+      end;
+      Use: (for x being object st x in {x} holds (ordered_pair(x,y) in F implies y in Y))
+      proof
+        let x be object;
+        assume Point: x in {x};
+        AtEdge: (ordered_pair(x,y) in F implies x in X & y in Y)
+        proof
+          thus thesis by Typed;
+        end;
+        thus thesis by AtEdge;
+      end;
+      thus thesis by Witness, Use;
+    end;
+
+    :: The single stage is F even when F has no edges.
+    Exact: (for p being object holds (p in F iff
+      (ex A being set st A in unordered_pair(F,F) & p in A)))
+    proof
+      let p be object;
+      thus thesis by UnorderedPairDef;
+    end;
+    Upper: (for A being set st A in unordered_pair(F,F) holds A c= F)
+    proof
+      let A be set;
+      assume Member: A in unordered_pair(F,F);
+      thus thesis by Member, UnorderedPairDef, SubsetDef;
+    end;
+    Directed: (for A, B being set st A in unordered_pair(F,F) & B in unordered_pair(F,F)
+      holds ex C being set st C in unordered_pair(F,F) & A c= C & B c= C)
+    proof
+      let A, B be set;
+      assume Both: A in unordered_pair(F,F) & B in unordered_pair(F,F);
+      take F;
+      thus thesis by Both, UnorderedPairDef, SubsetDef;
+    end;
+    Family: (stages(unordered_pair(F,F),X,Y,F))
+    proof
+      thus thesis by Given, Exact, Upper, Directed, FamilyDef;
+    end;
+    Rows: (for x being object holds (x in support(X,F) iff
+      (ex A being set st A in unordered_pair(F,F) & occupied(x,A))))
+    proof
+      thus thesis by Keys, UnorderedPairDef;
+    end;
+    Columns: (for y being object holds (y in graph_range(F) iff
+      (ex A being set st A in unordered_pair(F,F) & y in graph_range(A))))
+    proof
+      let y be object;
+      thus thesis by UnorderedPairDef;
+    end;
+    Projections: (sources(unordered_pair(F,F),support(X,F)) &
+      targets(unordered_pair(F,F),graph_range(F)))
+    proof
+      thus thesis by Rows, Columns, SourcesDef, TargetsDef;
+    end;
+    Each: (for A being set st A in unordered_pair(F,F) holds injective(A))
+    proof
+      let A be set;
+      assume InFamily: A in unordered_pair(F,F);
+      thus thesis by Given, InFamily, UnorderedPairDef;
+    end;
+    Local: (locally_injective(unordered_pair(F,F)))
+    proof
+      thus thesis by Each, LocalDef;
+    end;
+    Injection: (injective(F))
+    proof
+      thus thesis by Given;
+    end;
+    Data: (ready(unordered_pair(F,F),X,Y,F,support(X,F)))
+    proof
+      thus thesis by Injection, Family, Domain, Projections, Local, DataDef;
+    end;
+    Apply: (ready(unordered_pair(F,F),X,Y,F,support(X,F)) implies
+      built(unordered_pair(F,F),X,Y,F,support(X,F)))
+    proof
+      thus thesis by Build;
+    end;
+    Exists: (built(unordered_pair(F,F),X,Y,F,support(X,F)))
+    proof
+      thus thesis by Data, Apply;
+    end;
+    Witness: (ex I being set st I in unordered_pair(I,I) &
+      output(unordered_pair(F,F),X,Y,F,support(X,F),I))
+    proof
+      thus thesis by Exists, ExistsDef, UnorderedPairDef;
+    end;
+    Transfer: (for I being set st I in unordered_pair(I,I) holds
+      (output(unordered_pair(F,F),X,Y,F,support(X,F),I) implies reversed_map(X,Y,F)))
+    proof
+      let I be set;
+      assume Point: I in unordered_pair(I,I);
+      assume Result: output(unordered_pair(F,F),X,Y,F,support(X,F),I);
+      Tests: (tested(unordered_pair(F,F),X,Y,F,support(X,F),I))
+      proof
+        thus thesis by Result, OutputDef;
+      end;
+      Reads: (reads(unordered_pair(F,F),F,support(X,F),I))
+      proof
+        thus thesis by Tests, TestedDef;
+      end;
+      Shape: (core(F,support(X,F),I))
+      proof
+        thus thesis by Reads, ReadsDef;
+      end;
+      Reverse: (inverse_of(F,I))
+      proof
+        thus thesis by Shape, CoreDef, InverseDef;
+      end;
+      Narrow: (for p being object st p in I holds p in cartesian_product(graph_range(F),support(X,F)))
+      proof
+        thus thesis by Shape, CoreDef, SubsetDef;
+      end;
+      Widen: (for p being object st p in I holds p in cartesian_product(Y,X))
+      proof
+        let p be object;
+        assume Hit: p in I;
+        Pair: (p in cartesian_product(graph_range(F),support(X,F)))
+        proof
+          thus thesis by Hit, Narrow;
+        end;
+        Split: (ex y, x being object st y in graph_range(F) & x in support(X,F) &
+          p = ordered_pair(y,x))
+        proof
+          thus thesis by Pair, CartesianProductDef;
+        end;
+        Move: (for y being object st y in graph_range(F) holds
+          for x being object st x in support(X,F) holds
+            (p = ordered_pair(y,x) implies p in cartesian_product(Y,X)))
+        proof
+          let y be object;
+          assume Value: y in graph_range(F);
+          let x be object;
+          assume Key: x in support(X,F);
+          assume Form: p = ordered_pair(y,x);
+          Left: (y in Y)
+          proof
+            thus thesis by Value, Range;
+          end;
+          Right: (x in X)
+          proof
+            thus thesis by Key, SupportDef;
+          end;
+          InGrid: (ordered_pair(y,x) in cartesian_product(Y,X))
+          proof
+            thus thesis by Left, Right, CartesianProductDef, OrderedPairDef, UnorderedPairDef;
+          end;
+          thus thesis by InGrid, Form;
+        end;
+        thus thesis by Split, Move;
+      end;
+      Wide: (I c= cartesian_product(Y,X))
+      proof
+        thus thesis by Widen, SubsetDef;
+      end;
+      Map: (ex J being set st inverse_of(F,J) & J c= cartesian_product(Y,X))
+      proof
+        take I;
+        thus thesis by Reverse, Wide;
+      end;
+      thus thesis by Map, ReversedDef;
+    end;
+    thus thesis by Witness, Transfer;
+  end;
+  thus thesis by Law, MapDef, InjectionDef, ReversedDef, InverseDef, ExchangeDef;
+end;
+
+:: FUNCT_2:def 1, on a graph already bounded by the indicated product.
+definition
+  let X, Y, F be set;
+  private pred QuasiDef: quasi_total(X,Y,F) means
+    (Y <> {} implies graph_domain(F,X)) & (Y = {} implies F = {});
+end;
+
+definition
+  let X, Y, F be set;
+  private pred TypedDef: typed_inverse(X,Y,F) means
+    ex I being set st inverse_of(F,I) & I c= cartesian_product(Y,X) & quasi_total(Y,X,I);
+end;
+
+theorem OntoInverseCarriers:
+  for X, Y, F being set st F c= cartesian_product(X,Y) & single_valued(F) &
+    ((Y <> {} implies graph_domain(F,X)) & (Y = {} implies F = {})) &
+    (for y, x, z being object st ordered_pair(x,y) in F & ordered_pair(z,y) in F
+      holds x = z) & graph_range(F) = Y
+  holds ex I being set st
+    (for x, y being object holds (ordered_pair(y,x) in I iff ordered_pair(x,y) in F)) &
+    single_valued(I) & graph_domain(I,graph_range(F)) & I c= cartesian_product(Y,X) &
+    ((X <> {} implies graph_domain(I,Y)) & (X = {} implies I = {}))
+proof
+  Partial: (for X, Y, F being set st partial_map(F,X,Y) & injective(F)
+    holds reversed_map(X,Y,F))
+  proof
+    thus thesis by PartialInverseCarriers, MapDef, InjectionDef, ReversedDef,
+      InverseDef, ExchangeDef;
+  end;
+  Law: (for X, Y, F being set st partial_map(F,X,Y) & quasi_total(X,Y,F) &
+    injective(F) & graph_range(F) = Y holds typed_inverse(X,Y,F))
+  proof
+    let X, Y, F be set;
+    assume Given: partial_map(F,X,Y) & quasi_total(X,Y,F) & injective(F) & graph_range(F) = Y;
+    Apply: (partial_map(F,X,Y) & injective(F) implies reversed_map(X,Y,F))
+    proof
+      thus thesis by Partial;
+    end;
+    Exists: (reversed_map(X,Y,F))
+    proof
+      thus thesis by Given, Apply;
+    end;
+    Witness: (ex I being set st I in unordered_pair(I,I) &
+      inverse_of(F,I) & I c= cartesian_product(Y,X))
+    proof
+      thus thesis by Exists, ReversedDef, UnorderedPairDef;
+    end;
+    Use: (for I being set st I in unordered_pair(I,I) holds
+      (inverse_of(F,I) & I c= cartesian_product(Y,X) implies typed_inverse(X,Y,F)))
+    proof
+      let I be set;
+      assume Point: I in unordered_pair(I,I);
+      assume Map: inverse_of(F,I) & I c= cartesian_product(Y,X);
+      Domain: (graph_domain(I,graph_range(F)))
+      proof
+        thus thesis by Map, InverseDef;
+      end;
+      Onto: (graph_range(F) = Y)
+      proof
+        thus thesis by Given;
+      end;
+      Full: (graph_domain(I,Y))
+      proof
+        thus thesis by Domain, Onto;
+      end;
+      EmptyTarget: (X = {} implies I = {})
+      proof
+        assume Empty: X = {};
+        Inside: (for p being object st p in I holds p in cartesian_product(Y,X))
+        proof
+          thus thesis by Map, SubsetDef;
+        end;
+        Vacant: (for p being object holds (p in I iff p in {}))
+        proof
+          let p be object;
+          AtPoint: (p in I implies p in cartesian_product(Y,X))
+          proof
+            thus thesis by Inside;
+          end;
+          thus thesis by AtPoint, Empty, CartesianProductDef;
+        end;
+        thus thesis by Vacant;
+      end;
+      Quasi: (quasi_total(Y,X,I))
+      proof
+        thus thesis by Full, EmptyTarget, QuasiDef;
+      end;
+      Result: (ex J being set st inverse_of(F,J) & J c= cartesian_product(Y,X) &
+        quasi_total(Y,X,J))
+      proof
+        take I;
+        thus thesis by Map, Quasi;
+      end;
+      thus thesis by Result, TypedDef;
+    end;
+    thus thesis by Witness, Use;
+  end;
+  thus thesis by Law, MapDef, QuasiDef, InjectionDef, TypedDef, InverseDef, ExchangeDef;
+end;

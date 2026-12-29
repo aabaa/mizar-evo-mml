@@ -1,0 +1,129 @@
+:: MML 5.106.1517, ORDERS_1 T72 and T75.
+import base.relations;
+
+:: Expand both projections of R intersected with X times X.
+:: The tested endpoint belongs to X in either projection.
+definition
+  let x be object;
+  let R, X be set;
+  private pred FieldDef: in_cut_field(x,R,X) means
+    x in X & ((ex t being object st t in X & ordered_pair(x,t) in R) or
+              (ex t being object st t in X & ordered_pair(t,x) in R));
+end;
+
+definition
+  let R, X be set;
+  private pred LoopsDef: loops_on(R,X) means
+    (for p being object st p in R holds ex a, b being object st p = ordered_pair(a,b)) &
+    (for x being object st x in X holds ordered_pair(x,x) in R);
+end;
+
+definition
+  let R, X be set;
+  private pred ConnectedDef: connected_on(R,X) means
+    (for p being object st p in R holds ex a, b being object st p = ordered_pair(a,b)) &
+    (for x, y being object st x in X & y in X & x <> y
+      holds ordered_pair(x,y) in R or ordered_pair(y,x) in R);
+end;
+
+:: T72. A loop survives the cut at its own endpoint.
+theorem RestrictedReflexivity:
+  for R, X being set st
+    (for p being object st p in R holds ex a, b being object st p = ordered_pair(a,b)) &
+    (for x being object st x in X holds ordered_pair(x,x) in R)
+  holds for x being object st in_cut_field(x,R,X)
+    holds ordered_pair(x,x) in set_intersection(R,cartesian_product(X,X))
+proof
+  Law: (for R, X being set st loops_on(R,X)
+    holds for x being object st in_cut_field(x,R,X)
+      holds ordered_pair(x,x) in set_intersection(R,cartesian_product(X,X)))
+  proof
+    let R, X be set;
+    assume Data: loops_on(R,X);
+    Loops: (for x being object st x in X holds ordered_pair(x,x) in R)
+    proof
+      thus thesis by Data, LoopsDef;
+    end;
+    let x be object;
+    assume Point: in_cut_field(x,R,X);
+    Inside: (x in X)
+    proof
+      thus thesis by Point, FieldDef;
+    end;
+    Loop: (ordered_pair(x,x) in R)
+    proof
+      thus thesis by Inside, Loops;
+    end;
+    Coordinates: (ex a, b being object st a in X & b in X & ordered_pair(x,x) = ordered_pair(a,b))
+    proof
+      take x;
+      take x;
+      thus thesis by Inside;
+    end;
+    Square: (ordered_pair(x,x) in cartesian_product(X,X))
+    proof
+      thus thesis by Coordinates, CartesianProductDef, OrderedPairDef, UnorderedPairDef;
+    end;
+    thus thesis by Loop, Square, SetIntersectionDef;
+  end;
+  thus thesis by Law, LoopsDef;
+end;
+
+:: T75. Distinct endpoints in the cut retain either orientation.
+theorem RestrictedConnectedness:
+  for R, X being set st
+    (for p being object st p in R holds ex a, b being object st p = ordered_pair(a,b)) &
+    (for x, y being object st x in X & y in X & x <> y
+      holds ordered_pair(x,y) in R or ordered_pair(y,x) in R)
+  holds for x, y being object st in_cut_field(x,R,X) & in_cut_field(y,R,X) & x <> y
+    holds ordered_pair(x,y) in set_intersection(R,cartesian_product(X,X)) or
+          ordered_pair(y,x) in set_intersection(R,cartesian_product(X,X))
+proof
+  Law: (for R, X being set st connected_on(R,X)
+    holds for x, y being object st in_cut_field(x,R,X) & in_cut_field(y,R,X) & x <> y
+      holds ordered_pair(x,y) in set_intersection(R,cartesian_product(X,X)) or
+            ordered_pair(y,x) in set_intersection(R,cartesian_product(X,X)))
+  proof
+    let R, X be set;
+    assume Data: connected_on(R,X);
+    Compare: (for x, y being object st x in X & y in X & x <> y
+      holds ordered_pair(x,y) in R or ordered_pair(y,x) in R)
+    proof
+      thus thesis by Data, ConnectedDef;
+    end;
+    let x, y be object;
+    assume Points: in_cut_field(x,R,X) & in_cut_field(y,R,X) & x <> y;
+    Inside: (x in X & y in X & x <> y)
+    proof
+      thus thesis by Points, FieldDef;
+    end;
+    AtPair: (x in X & y in X & x <> y implies
+      ordered_pair(x,y) in R or ordered_pair(y,x) in R)
+    proof
+      thus thesis by Compare;
+    end;
+    Either: (ordered_pair(x,y) in R or ordered_pair(y,x) in R)
+    proof
+      thus thesis by Inside, AtPair;
+    end;
+    Forward: (ex a, b being object st a in X & b in X & ordered_pair(x,y) = ordered_pair(a,b))
+    proof
+      take x;
+      take y;
+      thus thesis by Inside;
+    end;
+    Backward: (ex a, b being object st a in X & b in X & ordered_pair(y,x) = ordered_pair(a,b))
+    proof
+      take y;
+      take x;
+      thus thesis by Inside;
+    end;
+    Both: (ordered_pair(x,y) in cartesian_product(X,X) &
+      ordered_pair(y,x) in cartesian_product(X,X))
+    proof
+      thus thesis by Forward, Backward, CartesianProductDef, OrderedPairDef, UnorderedPairDef;
+    end;
+    thus thesis by Either, Both, SetIntersectionDef;
+  end;
+  thus thesis by Law, ConnectedDef;
+end;

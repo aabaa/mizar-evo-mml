@@ -1,0 +1,171 @@
+:: MML 5.106.1517, FUNCT_2:T13 (381-399). Relation order is F then G.
+import base.relations;
+
+definition
+  let Y be set;
+  private pred InhabitedDef: inhabited(Y) means
+    ex b being object st b in Y;
+end;
+
+definition
+  let x be object;
+  let Y, F be set;
+  private pred RowDef: has_output(x,Y,F) means
+    ex y being object st y in Y & ordered_pair(x,y) in F;
+end;
+
+:: The product bound forces an empty relation when the target is empty.
+definition
+  let X, Y, F be set;
+  private pred QuasiTotalDef: quasi_total(X,Y,F) means
+    (for p being object st p in F holds ex u, v being object st p = ordered_pair(u,v)) &
+    (for u, v being object st ordered_pair(u,v) in F holds u in X & v in Y) &
+    (for u being object st u in X & inhabited(Y) holds has_output(u,Y,F));
+end;
+
+definition
+  let x be object;
+  let Y, Z, F, G be set;
+  private pred PathDef: has_path(x,Y,Z,F,G) means
+    ex y being object st y in Y & (ordered_pair(x,y) in F & has_output(y,Z,G));
+end;
+
+:: If both outer carriers have points, the middle one must have a point.
+definition
+  let X, Y, Z be set;
+  private pred MiddleDef: middle_available(X,Y,Z) means
+    for x, c being object st x in X & c in Z holds inhabited(Y);
+end;
+
+theorem QuasiTotalComposition:
+  for X, Y, Z, F, G being set st
+    ((for p being object st p in F holds ex u, v being object st p = ordered_pair(u,v)) &
+     (for u, v being object st ordered_pair(u,v) in F holds u in X & v in Y) &
+     (for u being object st u in X & (ex b being object st b in Y)
+       holds ex v being object st v in Y & ordered_pair(u,v) in F)) &
+    ((for p being object st p in G holds ex u, v being object st p = ordered_pair(u,v)) &
+     (for u, v being object st ordered_pair(u,v) in G holds u in Y & v in Z) &
+     (for u being object st u in Y & (ex b being object st b in Z)
+       holds ex v being object st v in Z & ordered_pair(u,v) in G)) &
+    (for x, c being object st x in X & c in Z holds ex b being object st b in Y)
+  holds
+    (for x, y, z being object st ordered_pair(x,y) in F & ordered_pair(y,z) in G
+      holds x in X & z in Z) &
+    (for x, c being object st x in X & c in Z holds
+      ex y being object st y in Y & (ordered_pair(x,y) in F &
+        (ex z being object st z in Z & ordered_pair(y,z) in G)))
+proof
+  Law: (for X, Y, Z, F, G being set st
+    quasi_total(X,Y,F) & quasi_total(Y,Z,G) & middle_available(X,Y,Z)
+    holds
+      (for x, y, z being object st ordered_pair(x,y) in F & ordered_pair(y,z) in G
+        holds x in X & z in Z) &
+      (for x, c being object st x in X & c in Z holds has_path(x,Y,Z,F,G)))
+  proof
+    let X, Y, Z, F, G be set;
+    assume Data: quasi_total(X,Y,F) & quasi_total(Y,Z,G) & middle_available(X,Y,Z);
+    First: (quasi_total(X,Y,F))
+    proof
+      thus thesis by Data;
+    end;
+    Second: (quasi_total(Y,Z,G))
+    proof
+      thus thesis by Data;
+    end;
+    Bounds: (for x, y, z being object st ordered_pair(x,y) in F & ordered_pair(y,z) in G
+      holds x in X & z in Z)
+    proof
+      let x, y, z be object;
+      assume Edges: ordered_pair(x,y) in F & ordered_pair(y,z) in G;
+      Left: (for u, v being object st ordered_pair(u,v) in F holds u in X & v in Y)
+      proof
+        thus thesis by First, QuasiTotalDef;
+      end;
+      Right: (for u, v being object st ordered_pair(u,v) in G holds u in Y & v in Z)
+      proof
+        thus thesis by Second, QuasiTotalDef;
+      end;
+      Start: (ordered_pair(x,y) in F implies x in X & y in Y)
+      proof
+        thus thesis by Left;
+      end;
+      Finish: (ordered_pair(y,z) in G implies y in Y & z in Z)
+      proof
+        thus thesis by Right;
+      end;
+      thus thesis by Edges, Start, Finish;
+    end;
+    :: c enables the second row. Its actual output can be different.
+    Cover: (for x, c being object st x in X & c in Z holds has_path(x,Y,Z,F,G))
+    proof
+      let x, c be object;
+      assume Points: x in X & c in Z;
+      Guard: (for u, w being object st u in X & w in Z holds inhabited(Y))
+      proof
+        thus thesis by Data, MiddleDef;
+      end;
+      AtPoints: (x in X & c in Z implies inhabited(Y))
+      proof
+        thus thesis by Guard;
+      end;
+      Middle: (inhabited(Y))
+      proof
+        thus thesis by Points, AtPoints;
+      end;
+      Target: (ex b being object st b in Z)
+      proof
+        take c;
+        thus thesis by Points;
+      end;
+      Last: (inhabited(Z))
+      proof
+        thus thesis by Target, InhabitedDef;
+      end;
+      RowsF: (for u being object st u in X & inhabited(Y) holds has_output(u,Y,F))
+      proof
+        thus thesis by First, QuasiTotalDef;
+      end;
+      RowsG: (for u being object st u in Y & inhabited(Z) holds has_output(u,Z,G))
+      proof
+        thus thesis by Second, QuasiTotalDef;
+      end;
+      AtX: (x in X & inhabited(Y) implies has_output(x,Y,F))
+      proof
+        thus thesis by RowsF;
+      end;
+      Row: (has_output(x,Y,F))
+      proof
+        thus thesis by Points, Middle, AtX;
+      end;
+      Value: (ex y being object st y in Y & ordered_pair(x,y) in F)
+      proof
+        thus thesis by Row, RowDef;
+      end;
+      Extend: (for y being object st y in Y holds
+        (ordered_pair(x,y) in F implies has_path(x,Y,Z,F,G)))
+      proof
+        let y be object;
+        assume Inside: y in Y;
+        assume Edge: ordered_pair(x,y) in F;
+        AtY: (y in Y & inhabited(Z) implies has_output(y,Z,G))
+        proof
+          thus thesis by RowsG;
+        end;
+        Next: (has_output(y,Z,G))
+        proof
+          thus thesis by Inside, Last, AtY;
+        end;
+        Witness: (ex t being object st t in Y &
+          (ordered_pair(x,t) in F & has_output(t,Z,G)))
+        proof
+          take y;
+          thus thesis by Inside, Edge, Next;
+        end;
+        thus thesis by Witness, PathDef;
+      end;
+      thus thesis by Value, Extend;
+    end;
+    thus thesis by Bounds, Cover;
+  end;
+  thus thesis by Law, QuasiTotalDef, MiddleDef, InhabitedDef, PathDef, RowDef;
+end;

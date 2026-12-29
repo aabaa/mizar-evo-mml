@@ -1,0 +1,229 @@
+:: MML 5.106.1517, SETFAM_1 T23 and T28.
+import base.relations;
+
+:: D1 gives the empty family an empty meet.
+definition
+  let p be object;
+  let F be set;
+  private pred MeetMemberDef: in_meet(p,F) means
+    not F = {} & (for X being set st X in F holds p in X);
+end;
+
+:: D5. The family of all X intersect Y is inhabited precisely when
+:: both input families are inhabited, even if every intersection is empty.
+definition
+  let p be object;
+  let F, G be set;
+  private pred PairMeetDef: in_pair_meet(p,F,G) means
+    not F = {} & not G = {} &
+    (for X, Y being set st X in F & Y in G holds p in set_intersection(X,Y));
+end;
+
+definition
+  let F, G be set;
+  private pred OverlapDef: overlap(F,G) means
+    ex Z being set st Z in F & Z in G;
+end;
+
+:: T23. A shared set supplies the other coordinate in either direction.
+theorem MeetOfPairwiseIntersections:
+  for F, G being set st (ex Z being set st Z in F & Z in G) holds
+    for p being object holds
+      ((in_meet(p,F) & in_meet(p,G)) iff in_pair_meet(p,F,G))
+proof
+  Law: (for F, G being set st overlap(F,G) holds
+      for p being object holds
+        ((in_meet(p,F) & in_meet(p,G)) iff in_pair_meet(p,F,G)))
+  proof
+    let F, G be set;
+    assume Overlap: overlap(F,G);
+    let p be object;
+    Forward: ((in_meet(p,F) & in_meet(p,G)) implies in_pair_meet(p,F,G))
+    proof
+      assume Both: in_meet(p,F) & in_meet(p,G);
+      Left: (for X being set st X in F holds p in X)
+      proof
+        thus thesis by Both, MeetMemberDef;
+      end;
+      Right: (for Y being set st Y in G holds p in Y)
+      proof
+        thus thesis by Both, MeetMemberDef;
+      end;
+      Pairs: (for X, Y being set st X in F & Y in G holds p in set_intersection(X,Y))
+      proof
+        let X, Y be set;
+        assume Members: X in F & Y in G;
+        First: (p in X)
+        proof
+          thus thesis by Members, Left;
+        end;
+        Second: (p in Y)
+        proof
+          thus thesis by Members, Right;
+        end;
+        Joint: (ex I being set st I = set_intersection(X,Y) & p in I)
+        proof
+          take set_intersection(X,Y);
+          thus thesis by First, Second, SetIntersectionDef;
+        end;
+        thus thesis by Joint;
+      end;
+      thus thesis by Both, MeetMemberDef, Pairs, PairMeetDef;
+    end;
+    Reverse: (in_pair_meet(p,F,G) implies (in_meet(p,F) & in_meet(p,G)))
+    proof
+      assume Common: in_pair_meet(p,F,G);
+      Pairs: (for X, Y being set st X in F & Y in G holds p in set_intersection(X,Y))
+      proof
+        thus thesis by Common, PairMeetDef;
+      end;
+      Project: (for Z being set st Z in F holds
+        (Z in G implies (in_meet(p,F) & in_meet(p,G))))
+      proof
+        let Z be set;
+        assume InF: Z in F;
+        assume InG: Z in G;
+        Left: (for X being set st X in F holds p in X)
+        proof
+          let X be set;
+          assume Member: X in F;
+          Cross: (X in F & Z in G implies p in set_intersection(X,Z))
+          proof
+            thus thesis by Pairs;
+          end;
+          thus thesis by Member, InG, Cross, SetIntersectionDef;
+        end;
+        Right: (for Y being set st Y in G holds p in Y)
+        proof
+          let Y be set;
+          assume Member: Y in G;
+          Cross: (Z in F & Y in G implies p in set_intersection(Z,Y))
+          proof
+            thus thesis by Pairs;
+          end;
+          thus thesis by InF, Member, Cross, SetIntersectionDef;
+        end;
+        thus thesis by Common, PairMeetDef, Left, Right, MeetMemberDef;
+      end;
+      Shared: (ex Z being set st Z in F & Z in G)
+      proof
+        thus thesis by Overlap, OverlapDef;
+      end;
+      thus thesis by Shared, Project;
+    end;
+    thus thesis by Forward, Reverse;
+  end;
+  thus thesis by Law, OverlapDef;
+end;
+
+:: TARSKI D4. For D5 the two witnesses can be chosen independently.
+definition
+  let p be object;
+  let F be set;
+  private pred UnionMemberDef: in_union(p,F) means
+    ex X being set st X in F & p in X;
+end;
+
+definition
+  let p be object;
+  let X, G be set;
+  private pred RowDef: hits_row(p,X,G) means
+    ex Y being set st Y in G & p in set_intersection(X,Y);
+end;
+
+definition
+  let p be object;
+  let F, G be set;
+  private pred PairUnionDef: in_pair_union(p,F,G) means
+    ex X being set st X in F & hits_row(p,X,G);
+end;
+
+:: T28. No overlap or nonemptiness premise.
+theorem UnionOfPairwiseIntersections:
+  for F, G being set holds for p being object holds
+    (in_pair_union(p,F,G) iff (in_union(p,F) & in_union(p,G)))
+proof
+  let F, G be set;
+  let p be object;
+  Forward: (in_pair_union(p,F,G) implies (in_union(p,F) & in_union(p,G)))
+  proof
+    assume Hit: in_pair_union(p,F,G);
+    Found: (ex X being set st X in F & hits_row(p,X,G))
+    proof
+      thus thesis by Hit, PairUnionDef;
+    end;
+    Split: (for X being set st X in F holds
+      (hits_row(p,X,G) implies (in_union(p,F) & in_union(p,G))))
+    proof
+      let X be set;
+      assume Source: X in F;
+      assume Row: hits_row(p,X,G);
+      Partner: (ex Y being set st Y in G & p in set_intersection(X,Y))
+      proof
+        thus thesis by Row, RowDef;
+      end;
+      Project: (for Y being set st Y in G holds
+        (p in set_intersection(X,Y) implies (in_union(p,F) & in_union(p,G))))
+      proof
+        let Y be set;
+        assume Target: Y in G;
+        assume Point: p in set_intersection(X,Y);
+        Left: (ex Z being set st Z in F & p in Z)
+        proof
+          take X;
+          thus thesis by Source, Point, SetIntersectionDef;
+        end;
+        Right: (ex Z being set st Z in G & p in Z)
+        proof
+          take Y;
+          thus thesis by Target, Point, SetIntersectionDef;
+        end;
+        thus thesis by Left, Right, UnionMemberDef;
+      end;
+      thus thesis by Partner, Project;
+    end;
+    thus thesis by Found, Split;
+  end;
+  Reverse: ((in_union(p,F) & in_union(p,G)) implies in_pair_union(p,F,G))
+  proof
+    assume Both: in_union(p,F) & in_union(p,G);
+    First: (ex X being set st X in F & p in X)
+    proof
+      thus thesis by Both, UnionMemberDef;
+    end;
+    Second: (ex Y being set st Y in G & p in Y)
+    proof
+      thus thesis by Both, UnionMemberDef;
+    end;
+    Join: (for X being set st X in F holds (p in X implies in_pair_union(p,F,G)))
+    proof
+      let X be set;
+      assume Source: X in F;
+      assume Left: p in X;
+      Combine: (for Y being set st Y in G holds (p in Y implies hits_row(p,X,G)))
+      proof
+        let Y be set;
+        assume Target: Y in G;
+        assume Right: p in Y;
+        Partner: (ex Z being set st Z in G & p in set_intersection(X,Z))
+        proof
+          take Y;
+          thus thesis by Target, Left, Right, SetIntersectionDef;
+        end;
+        thus thesis by Partner, RowDef;
+      end;
+      Row: (hits_row(p,X,G))
+      proof
+        thus thesis by Second, Combine;
+      end;
+      Witness: (ex Z being set st Z in F & hits_row(p,Z,G))
+      proof
+        take X;
+        thus thesis by Source, Row;
+      end;
+      thus thesis by Witness, PairUnionDef;
+    end;
+    thus thesis by First, Join;
+  end;
+  thus thesis by Forward, Reverse;
+end;

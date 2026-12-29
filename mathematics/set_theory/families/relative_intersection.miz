@@ -1,0 +1,160 @@
+:: MML 5.106.1517, SETFAM_1 T43 and T44.
+import base.subset;
+
+:: Subset-Family of X. TARSKI T1 allows set tests throughout.
+definition
+  let R, X be set;
+  private pred FamilyOnDef: family_on(R,X) means
+    for Y being set st Y in R holds Y c= X;
+end;
+
+definition
+  let R be set;
+  private pred InhabitedDef: inhabited(R) means
+    ex Y being set st Y in R;
+end;
+
+definition
+  let x, R be set;
+  private pred CommonDef: common_to(x,R) means
+    for Y being set st Y in R holds x in Y;
+end;
+
+:: D9 uses the D1 meet only in the inhabited case.
+definition
+  let x, R, X be set;
+  private pred IntersectDef: in_intersect(x,R,X) means
+    ((inhabited(R) & common_to(x,R)) or (not inhabited(R) & x in X));
+end;
+
+:: T43. A member rules out the empty branch, even when that member is empty.
+theorem RelativeIntersectionMembership:
+  for X, x, R being set st family_on(R,X) & x in X holds
+    (in_intersect(x,R,X) iff common_to(x,R))
+proof
+  let X, x, R be set;
+  assume Data: family_on(R,X) & x in X;
+  Forward: (in_intersect(x,R,X) implies common_to(x,R))
+  proof
+    assume Point: in_intersect(x,R,X);
+    All: (for Y being set st Y in R holds x in Y)
+    proof
+      let Y be set;
+      assume Member: Y in R;
+      Witness: (ex Z being set st Z in R)
+      proof
+        take Y;
+        thus thesis by Member;
+      end;
+      Present: (inhabited(R))
+      proof
+        thus thesis by Witness, InhabitedDef;
+      end;
+      Common: (common_to(x,R))
+      proof
+        thus thesis by Present, Point, IntersectDef;
+      end;
+      Each: (for Z being set st Z in R holds x in Z)
+      proof
+        thus thesis by Common, CommonDef;
+      end;
+      thus thesis by Member, Each;
+    end;
+    thus thesis by All, CommonDef;
+  end;
+  Reverse: (common_to(x,R) implies in_intersect(x,R,X))
+  proof
+    assume Common: common_to(x,R);
+    thus thesis by Common, Data, IntersectDef;
+  end;
+  thus thesis by Forward, Reverse;
+end;
+
+:: T44. Inclusion of the families reverses inclusion of their intersections.
+theorem RelativeIntersectionAntitone:
+  for X, H, J being set st family_on(H,X) & family_on(J,X) & H c= J holds
+    for x being set st in_intersect(x,J,X) holds in_intersect(x,H,X)
+proof
+  let X, H, J be set;
+  assume Data: family_on(H,X) & family_on(J,X) & H c= J;
+  let x be set;
+  assume Point: in_intersect(x,J,X);
+  :: Obtain the carrier test for T43 without assuming J inhabited.
+  Bound: (inhabited(J) implies x in X)
+  proof
+    assume Present: inhabited(J);
+    Common: (common_to(x,J))
+    proof
+      thus thesis by Point, Present, IntersectDef;
+    end;
+    Each: (for Y being set st Y in J holds x in Y)
+    proof
+      thus thesis by Common, CommonDef;
+    end;
+    Bounds: (for Y being set st Y in J holds Y c= X)
+    proof
+      thus thesis by Data, FamilyOnDef;
+    end;
+    Lift: (for Y being set st Y in J holds x in X)
+    proof
+      let Y be set;
+      assume Member: Y in J;
+      Inside: (x in Y)
+      proof
+        thus thesis by Member, Each;
+      end;
+      Inclusion: (Y c= X)
+      proof
+        thus thesis by Member, Bounds;
+      end;
+      Support: (ex Z being set st Z in J & x in Z & Z c= X)
+      proof
+        take Y;
+        thus thesis by Member, Inside, Inclusion;
+      end;
+      thus thesis by Support, SubsetDef;
+    end;
+    Witness: (ex Y being set st Y in J)
+    proof
+      thus thesis by Present, InhabitedDef;
+    end;
+    thus thesis by Witness, Lift;
+  end;
+  Carrier: (x in X)
+  proof
+    thus thesis by Point, Bound, IntersectDef;
+  end;
+  Larger: ((family_on(J,X) & x in X) implies
+    (in_intersect(x,J,X) iff common_to(x,J)))
+  proof
+    thus thesis by RelativeIntersectionMembership;
+  end;
+  Common: (common_to(x,J))
+  proof
+    thus thesis by Data, Carrier, Point, Larger;
+  end;
+  Each: (for Y being set st Y in J holds x in Y)
+  proof
+    thus thesis by Common, CommonDef;
+  end;
+  Restrict: (for Y being set st Y in H holds x in Y)
+  proof
+    let Y be set;
+    assume Member: Y in H;
+    Included: (Y in J)
+    proof
+      thus thesis by Data, Member, SubsetDef;
+    end;
+    thus thesis by Included, Each;
+  end;
+  Smaller: ((family_on(H,X) & x in X) implies
+    (in_intersect(x,H,X) iff common_to(x,H)))
+  proof
+    thus thesis by RelativeIntersectionMembership;
+  end;
+  Restricted: (common_to(x,H))
+  proof
+    thus thesis by Restrict, CommonDef;
+  end;
+  thus thesis by Data, Carrier, Restricted, Smaller;
+end;

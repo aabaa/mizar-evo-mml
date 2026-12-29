@@ -1,0 +1,53 @@
+:: MML 5.106.1517, ORDERS_1 T59 and T61.
+import base.relations;
+
+:: RELAT_1 D7. Read the edge at (x,y) in the converse of R.
+definition
+  let x, y be object;
+  let R be set;
+  private pred ConverseEdgeDef: converse_edge(x,y,R) means
+    ordered_pair(y,x) in R;
+end;
+
+:: RELAT_1 D6. The field contains both sources and targets.
+definition
+  let x be object;
+  let R be set;
+  private pred FieldDef: incident(x,R) means
+    (ex t being object st ordered_pair(x,t) in R) or
+    (ex t being object st ordered_pair(t,x) in R);
+end;
+
+:: List the range first in the converse. Each witness then stays
+:: in the same disjunct when the two coordinates are exchanged.
+definition
+  let x be object;
+  let R be set;
+  private pred ConverseFieldDef: converse_incident(x,R) means
+    (ex t being object st converse_edge(t,x,R)) or
+    (ex t being object st converse_edge(x,t,R));
+end;
+
+:: T59. A strict predecessor becomes a strict successor.
+theorem MinimalConverseMaximal:
+  for R, x being set st
+    (for p being object st p in R holds ex a, b being object st p = ordered_pair(a,b))
+  holds
+    ((incident(x,R) &
+      not (ex y being set st incident(y,R) & y <> x & ordered_pair(y,x) in R))
+    iff
+    (converse_incident(x,R) &
+      not (ex y being set st converse_incident(y,R) & y <> x & converse_edge(x,y,R))))
+  by FieldDef, ConverseFieldDef, ConverseEdgeDef;
+
+:: T61. Every other field point must be reached.
+theorem InferiorConverseSuperior:
+  for R, x being set st
+    (for p being object st p in R holds ex a, b being object st p = ordered_pair(a,b))
+  holds
+    ((incident(x,R) &
+      (for y being set st incident(y,R) & y <> x holds ordered_pair(x,y) in R))
+    iff
+    (converse_incident(x,R) &
+      (for y being set st converse_incident(y,R) & y <> x holds converse_edge(y,x,R))))
+  by FieldDef, ConverseFieldDef, ConverseEdgeDef;

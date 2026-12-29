@@ -1,0 +1,515 @@
+:: MML 5.106.1517, FUNCT_1:T16 (600-647).
+import base.relations;
+import base.subset;
+
+definition
+  let F be set;
+  private pred FunctionGraphDef: function_graph(F) means
+    (for p being object st p in F holds ex u, v being object st p = ordered_pair(u,v)) &
+    (for u, v, w being object st ordered_pair(u,v) in F & ordered_pair(u,w) in F
+      holds v = w);
+end;
+
+definition
+  let x be object;
+  let G be set;
+  private pred DefinedDef: defined_at(x,G) means
+    ex z being object st ordered_pair(x,z) in G;
+end;
+
+definition
+  let G, Y be set;
+  private pred MapDef: map_on(G,Y) means
+    function_graph(G) & (for x being object holds (defined_at(x,G) iff x in Y));
+end;
+
+definition
+  let x, z be object;
+  let F, G be set;
+  private pred PathDef: path(x,z,F,G) means
+    ex y being object st ordered_pair(x,y) in F & ordered_pair(y,z) in G;
+end;
+
+definition
+  let F, G, H be set;
+  private pred TransferDef: transfers(F,G,H) means
+    for x, z being object holds (path(x,z,F,G) implies path(x,z,F,H));
+  private pred ProductsDef: same_products(F,G,H) means
+    for x, z being object holds (path(x,z,F,G) iff path(x,z,F,H));
+end;
+
+definition
+  let G, H be set;
+  private pred EqualDef: equal_graphs(G,H) means
+    for x, z being object holds (ordered_pair(x,z) in G iff ordered_pair(x,z) in H);
+end;
+
+definition
+  let F, Y be set;
+  private pred CancelDef: cancels(F,Y) means
+    for G, H being set st map_on(G,Y) & map_on(H,Y) & same_products(F,G,H)
+      holds equal_graphs(G,H);
+end;
+
+:: On R retain the value Y. Only the remaining inputs receive d.
+definition
+  let x, z be object;
+  let Y, R, d be set;
+  private pred RowDef: row(x,z,Y,R,d) means
+    (x in R & z = Y) or (not x in R & z = d);
+end;
+
+definition
+  let p be object;
+  let Y, R, d be set;
+  private pred EntryDef: entry(p,Y,R,d) means
+    ex x, z being object st row(x,z,Y,R,d) & p = ordered_pair(x,z);
+end;
+
+definition
+  let B, Y, R, d be set;
+  private func FillDef: fill(B,Y,R,d) -> set means
+    for p being object holds p in it iff p in B & entry(p,Y,R,d);
+end;
+
+definition
+  let G, Y, R, d be set;
+  private pred CompletionDef: completion(G,Y,R,d) means
+    map_on(G,Y) & (for x, z being object holds
+      (ordered_pair(x,z) in G iff (x in Y & row(x,z,Y,R,d))));
+end;
+
+theorem RangeFromCancellation:
+  for Y, F being set st
+    ((for p being object st p in F holds ex u, v being object st p = ordered_pair(u,v)) &
+     (for u, v, w being object st ordered_pair(u,v) in F & ordered_pair(u,w) in F
+       holds v = w)) &
+    graph_range(F) c= Y &
+    (for G, H being set st
+      (((for p being object st p in G holds ex u, v being object st p = ordered_pair(u,v)) &
+        (for u, v, w being object st ordered_pair(u,v) in G & ordered_pair(u,w) in G
+          holds v = w)) &
+       (for x being object holds ((ex z being object st ordered_pair(x,z) in G) iff x in Y))) &
+      (((for p being object st p in H holds ex u, v being object st p = ordered_pair(u,v)) &
+        (for u, v, w being object st ordered_pair(u,v) in H & ordered_pair(u,w) in H
+          holds v = w)) &
+       (for x being object holds ((ex z being object st ordered_pair(x,z) in H) iff x in Y))) &
+      (for x, z being object holds
+        ((ex y being object st ordered_pair(x,y) in F & ordered_pair(y,z) in G) iff
+         (ex y being object st ordered_pair(x,y) in F & ordered_pair(y,z) in H)))
+     holds for x, z being object holds (ordered_pair(x,z) in G iff ordered_pair(x,z) in H))
+  holds Y = graph_range(F)
+proof
+  :: Both completions use the same product, even when its target is a singleton.
+  Build: (for B, Y, R, d being set st B = cartesian_product(Y,unordered_pair(Y,R)) &
+    d in unordered_pair(Y,R) holds completion(fill(B,Y,R,d),Y,R,d))
+  proof
+    let B, Y, R, d be set;
+    assume Data: B = cartesian_product(Y,unordered_pair(Y,R)) & d in unordered_pair(Y,R);
+    Shape: (for p being object st p in fill(B,Y,R,d) holds
+      ex u, v being object st p = ordered_pair(u,v))
+    proof
+      let p be object;
+      assume Member: p in fill(B,Y,R,d);
+      Inside: (p in B)
+      proof
+        thus thesis by Member, FillDef;
+      end;
+      Grid: (p in cartesian_product(Y,unordered_pair(Y,R)))
+      proof
+        thus thesis by Inside, Data;
+      end;
+      Coordinates: (ex u, v being object st u in Y & v in unordered_pair(Y,R) &
+        p = ordered_pair(u,v))
+      proof
+        thus thesis by Grid, CartesianProductDef;
+      end;
+      Forget: (for u being object st u in Y holds for v being object st v in unordered_pair(Y,R)
+        holds (p = ordered_pair(u,v) implies (ex a, b being object st p = ordered_pair(a,b))))
+      proof
+        let u be object;
+        assume Source: u in Y;
+        let v be object;
+        assume Target: v in unordered_pair(Y,R);
+        assume Pair: p = ordered_pair(u,v);
+        take u, v;
+        thus thesis by Pair;
+      end;
+      thus thesis by Coordinates, Forget;
+    end;
+    Read: (for x, z being object holds (ordered_pair(x,z) in fill(B,Y,R,d) iff
+      (x in Y & row(x,z,Y,R,d))))
+    proof
+      let x, z be object;
+      Test: (ordered_pair(x,z) in fill(B,Y,R,d) iff
+        ordered_pair(x,z) in B & row(x,z,Y,R,d))
+      proof
+        thus thesis by FillDef, EntryDef, OrderedPairDef, UnorderedPairDef;
+      end;
+      Grid: (ordered_pair(x,z) in cartesian_product(Y,unordered_pair(Y,R)) iff
+        x in Y & z in unordered_pair(Y,R))
+      proof
+        thus thesis by CartesianProductDef, OrderedPairDef, UnorderedPairDef;
+      end;
+      Bound: (ordered_pair(x,z) in B iff x in Y & z in unordered_pair(Y,R))
+      proof
+        thus thesis by Data, Grid;
+      end;
+      Default: (d in unordered_pair(Y,R))
+      proof
+        thus thesis by Data;
+      end;
+      Retained: (z = Y implies z in unordered_pair(Y,R))
+      proof
+        thus thesis by UnorderedPairDef;
+      end;
+      Added: (z = d implies z in unordered_pair(Y,R))
+      proof
+        thus thesis by Default;
+      end;
+      Allowed: (row(x,z,Y,R,d) implies z in unordered_pair(Y,R))
+      proof
+        thus thesis by Retained, Added, RowDef;
+      end;
+      thus thesis by Test, Bound, Allowed;
+    end;
+    Unique: (for x, z, w being object st ordered_pair(x,z) in fill(B,Y,R,d) &
+      ordered_pair(x,w) in fill(B,Y,R,d) holds z = w)
+    proof
+      let x, z, w be object;
+      assume Both: ordered_pair(x,z) in fill(B,Y,R,d) & ordered_pair(x,w) in fill(B,Y,R,d);
+      First: (ordered_pair(x,z) in fill(B,Y,R,d) iff x in Y & row(x,z,Y,R,d))
+      proof
+        thus thesis by Read;
+      end;
+      Second: (ordered_pair(x,w) in fill(B,Y,R,d) iff x in Y & row(x,w,Y,R,d))
+      proof
+        thus thesis by Read;
+      end;
+      Rows: (row(x,z,Y,R,d) & row(x,w,Y,R,d))
+      proof
+        thus thesis by Both, First, Second;
+      end;
+      Cases: ((z = Y & w = Y) or (z = d & w = d))
+      proof
+        thus thesis by Rows, RowDef;
+      end;
+      Old: (z = Y & w = Y implies z = w)
+      proof
+        thus thesis;
+      end;
+      New: (z = d & w = d implies z = w)
+      proof
+        thus thesis;
+      end;
+      thus thesis by Cases, Old, New;
+    end;
+    Domain: (for x being object holds (defined_at(x,fill(B,Y,R,d)) iff x in Y))
+    proof
+      let x be object;
+      Only: (defined_at(x,fill(B,Y,R,d)) implies x in Y)
+      proof
+        assume Live: defined_at(x,fill(B,Y,R,d));
+        Some: (ex z being object st z in unordered_pair(z,z) &
+          ordered_pair(x,z) in fill(B,Y,R,d))
+        proof
+          thus thesis by Live, DefinedDef, UnorderedPairDef;
+        end;
+        FromEdge: (for z being object st z in unordered_pair(z,z) holds
+          (ordered_pair(x,z) in fill(B,Y,R,d) implies x in Y))
+        proof
+          let z be object;
+          assume Guard: z in unordered_pair(z,z);
+          assume Edge: ordered_pair(x,z) in fill(B,Y,R,d);
+          AtPair: (ordered_pair(x,z) in fill(B,Y,R,d) iff x in Y & row(x,z,Y,R,d))
+          proof
+            thus thesis by Read;
+          end;
+          thus thesis by Edge, AtPair;
+        end;
+        thus thesis by Some, FromEdge;
+      end;
+      Cover: (x in Y implies defined_at(x,fill(B,Y,R,d)))
+      proof
+        assume Input: x in Y;
+        Keep: (x in R implies defined_at(x,fill(B,Y,R,d)))
+        proof
+          assume Used: x in R;
+          Test: (ordered_pair(x,Y) in fill(B,Y,R,d) iff x in Y & row(x,Y,Y,R,d))
+          proof
+            thus thesis by Read;
+          end;
+          Found: (ex z being object st ordered_pair(x,z) in fill(B,Y,R,d))
+          proof
+            take Y;
+            thus thesis by Test, Input, Used, RowDef;
+          end;
+          thus thesis by Found, DefinedDef;
+        end;
+        Add: (not x in R implies defined_at(x,fill(B,Y,R,d)))
+        proof
+          assume Vacant: not x in R;
+          Test: (ordered_pair(x,d) in fill(B,Y,R,d) iff x in Y & row(x,d,Y,R,d))
+          proof
+            thus thesis by Read;
+          end;
+          Found: (ex z being object st ordered_pair(x,z) in fill(B,Y,R,d))
+          proof
+            take d;
+            thus thesis by Test, Input, Vacant, RowDef;
+          end;
+          thus thesis by Found, DefinedDef;
+        end;
+        thus thesis by Keep, Add;
+      end;
+      thus thesis by Only, Cover;
+    end;
+    Graph: (function_graph(fill(B,Y,R,d)))
+    proof
+      thus thesis by Shape, Unique, FunctionGraphDef;
+    end;
+    Total: (map_on(fill(B,Y,R,d),Y))
+    proof
+      thus thesis by Graph, Domain, MapDef;
+    end;
+    thus thesis by Total, Read, CompletionDef;
+  end;
+
+  :: A path through F never encounters a default row.
+  Transfer: (for Y, F, G, H, d, e being set st
+    completion(G,Y,graph_range(F),d) & completion(H,Y,graph_range(F),e)
+    holds transfers(F,G,H))
+  proof
+    let Y, F, G, H, d, e be set;
+    assume Maps: completion(G,Y,graph_range(F),d) & completion(H,Y,graph_range(F),e);
+    Left: (for y, z being object holds (ordered_pair(y,z) in G iff
+      (y in Y & row(y,z,Y,graph_range(F),d))))
+    proof
+      thus thesis by Maps, CompletionDef;
+    end;
+    Right: (for y, z being object holds (ordered_pair(y,z) in H iff
+      (y in Y & row(y,z,Y,graph_range(F),e))))
+    proof
+      thus thesis by Maps, CompletionDef;
+    end;
+    Routes: (for x, z being object holds (path(x,z,F,G) implies path(x,z,F,H)))
+    proof
+      let x, z be object;
+      assume ViaG: path(x,z,F,G);
+      Steps: (ex y being object st y in unordered_pair(y,y) &
+        ordered_pair(x,y) in F & ordered_pair(y,z) in G)
+      proof
+        thus thesis by ViaG, PathDef, UnorderedPairDef;
+      end;
+      Follow: (for y being object st y in unordered_pair(y,y) holds
+        (ordered_pair(x,y) in F & ordered_pair(y,z) in G implies path(x,z,F,H)))
+      proof
+        let y be object;
+        assume Guard: y in unordered_pair(y,y);
+        assume Edges: ordered_pair(x,y) in F & ordered_pair(y,z) in G;
+        Incoming: (ex u being object st ordered_pair(u,y) in F)
+        proof
+          take x;
+          thus thesis by Edges;
+        end;
+        Used: (y in graph_range(F))
+        proof
+          thus thesis by Incoming, GraphRangeDef;
+        end;
+        InG: (ordered_pair(y,z) in G iff y in Y & row(y,z,Y,graph_range(F),d))
+        proof
+          thus thesis by Left;
+        end;
+        Value: (y in Y & z = Y)
+        proof
+          thus thesis by InG, Used, Edges, RowDef;
+        end;
+        InH: (ordered_pair(y,z) in H iff y in Y & row(y,z,Y,graph_range(F),e))
+        proof
+          thus thesis by Right;
+        end;
+        Outgoing: (ordered_pair(y,z) in H)
+        proof
+          thus thesis by InH, Used, Value, RowDef;
+        end;
+        Route: (ex t being object st ordered_pair(x,t) in F & ordered_pair(t,z) in H)
+        proof
+          take y;
+          thus thesis by Edges, Outgoing;
+        end;
+        thus thesis by Route, PathDef;
+      end;
+      thus thesis by Steps, Follow;
+    end;
+    thus thesis by Routes, TransferDef;
+  end;
+
+  Law: (for Y, F being set st function_graph(F) & graph_range(F) c= Y & cancels(F,Y)
+    holds Y = graph_range(F))
+  proof
+    let Y, F be set;
+    assume Data: function_graph(F) & graph_range(F) c= Y & cancels(F,Y);
+    Included: (for y being object st y in graph_range(F) holds y in Y)
+    proof
+      thus thesis by Data, SubsetDef;
+    end;
+    Cancel: (for G, H being set st map_on(G,Y) & map_on(H,Y) & same_products(F,G,H)
+      holds equal_graphs(G,H))
+    proof
+      thus thesis by Data, CancelDef;
+    end;
+    Compare: (for G, H being set st completion(G,Y,graph_range(F),Y) &
+      completion(H,Y,graph_range(F),graph_range(F)) holds Y = graph_range(F))
+    proof
+      let G, H be set;
+      assume Maps: completion(G,Y,graph_range(F),Y) & completion(H,Y,graph_range(F),graph_range(F));
+      Domains: (map_on(G,Y) & map_on(H,Y))
+      proof
+        thus thesis by Maps, CompletionDef;
+      end;
+      Forward: (completion(G,Y,graph_range(F),Y) & completion(H,Y,graph_range(F),graph_range(F))
+        implies transfers(F,G,H))
+      proof
+        thus thesis by Transfer;
+      end;
+      Reverse: (completion(H,Y,graph_range(F),graph_range(F)) & completion(G,Y,graph_range(F),Y)
+        implies transfers(F,H,G))
+      proof
+        thus thesis by Transfer;
+      end;
+      Both: (transfers(F,G,H) & transfers(F,H,G))
+      proof
+        thus thesis by Maps, Forward, Reverse;
+      end;
+      Go: (for u, v being object holds (path(u,v,F,G) implies path(u,v,F,H)))
+      proof
+        thus thesis by Both, TransferDef;
+      end;
+      Back: (for u, v being object holds (path(u,v,F,H) implies path(u,v,F,G)))
+      proof
+        thus thesis by Both, TransferDef;
+      end;
+      Paths: (for x, z being object holds (path(x,z,F,G) iff path(x,z,F,H)))
+      proof
+        let x, z be object;
+        One: (path(x,z,F,G) implies path(x,z,F,H))
+        proof
+          thus thesis by Go;
+        end;
+        Other: (path(x,z,F,H) implies path(x,z,F,G))
+        proof
+          thus thesis by Back;
+        end;
+        thus thesis by One, Other;
+      end;
+      Products: (same_products(F,G,H))
+      proof
+        thus thesis by Paths, ProductsDef;
+      end;
+      AtMaps: (map_on(G,Y) & map_on(H,Y) & same_products(F,G,H) implies equal_graphs(G,H))
+      proof
+        thus thesis by Cancel;
+      end;
+      Equal: (equal_graphs(G,H))
+      proof
+        thus thesis by Domains, Products, AtMaps;
+      end;
+      Agree: (for x, z being object holds (ordered_pair(x,z) in G iff ordered_pair(x,z) in H))
+      proof
+        thus thesis by Equal, EqualDef;
+      end;
+      First: (for x, z being object holds (ordered_pair(x,z) in G iff
+        (x in Y & row(x,z,Y,graph_range(F),Y))))
+      proof
+        thus thesis by Maps, CompletionDef;
+      end;
+      Second: (for x, z being object holds (ordered_pair(x,z) in H iff
+        (x in Y & row(x,z,Y,graph_range(F),graph_range(F)))))
+      proof
+        thus thesis by Maps, CompletionDef;
+      end;
+      :: A missed input would expose the two default values.
+      Members: (for y being object holds (y in Y iff y in graph_range(F)))
+      proof
+        let y be object;
+        Old: (y in graph_range(F) implies y in Y)
+        proof
+          thus thesis by Included;
+        end;
+        Cover: (y in Y implies y in graph_range(F))
+        proof
+          assume Input: y in Y;
+          InG: (ordered_pair(y,Y) in G iff y in Y & row(y,Y,Y,graph_range(F),Y))
+          proof
+            thus thesis by First;
+          end;
+          Present: (ordered_pair(y,Y) in G)
+          proof
+            thus thesis by Input, InG, RowDef;
+          end;
+          Same: (ordered_pair(y,Y) in G iff ordered_pair(y,Y) in H)
+          proof
+            thus thesis by Agree;
+          end;
+          InH: (ordered_pair(y,Y) in H iff y in Y & row(y,Y,Y,graph_range(F),graph_range(F)))
+          proof
+            thus thesis by Second;
+          end;
+          Choice: (y in graph_range(F) or Y = graph_range(F))
+          proof
+            thus thesis by Present, Same, InH, RowDef;
+          end;
+          Replace: (Y = graph_range(F) implies y in graph_range(F))
+          proof
+            thus thesis by Input;
+          end;
+          thus thesis by Choice, Replace;
+        end;
+        thus thesis by Old, Cover;
+      end;
+      thus thesis by Members;
+    end;
+    :: Instantiate the construction only here. Neither graph is a premise.
+    Finish: (for B being set st B = cartesian_product(Y,unordered_pair(Y,graph_range(F)))
+      holds Y = graph_range(F))
+    proof
+      let B be set;
+      assume Bound: B = cartesian_product(Y,unordered_pair(Y,graph_range(F)));
+      WithY: (B = cartesian_product(Y,unordered_pair(Y,graph_range(F))) &
+        Y in unordered_pair(Y,graph_range(F)) implies
+        completion(fill(B,Y,graph_range(F),Y),Y,graph_range(F),Y))
+      proof
+        thus thesis by Build;
+      end;
+      WithRange: (B = cartesian_product(Y,unordered_pair(Y,graph_range(F))) &
+        graph_range(F) in unordered_pair(Y,graph_range(F)) implies
+        completion(fill(B,Y,graph_range(F),graph_range(F)),Y,graph_range(F),graph_range(F)))
+      proof
+        thus thesis by Build;
+      end;
+      GReady: (completion(fill(B,Y,graph_range(F),Y),Y,graph_range(F),Y))
+      proof
+        thus thesis by Bound, WithY, UnorderedPairDef;
+      end;
+      HReady: (completion(fill(B,Y,graph_range(F),graph_range(F)),Y,graph_range(F),graph_range(F)))
+      proof
+        thus thesis by Bound, WithRange, UnorderedPairDef;
+      end;
+      Use: (completion(fill(B,Y,graph_range(F),Y),Y,graph_range(F),Y) &
+        completion(fill(B,Y,graph_range(F),graph_range(F)),Y,graph_range(F),graph_range(F))
+        implies Y = graph_range(F))
+      proof
+        thus thesis by Compare;
+      end;
+      thus thesis by GReady, HReady, Use;
+    end;
+    Instance: (cartesian_product(Y,unordered_pair(Y,graph_range(F))) =
+      cartesian_product(Y,unordered_pair(Y,graph_range(F))) implies Y = graph_range(F))
+    proof
+      thus thesis by Finish;
+    end;
+    thus thesis by Instance;
+  end;
+  thus thesis by Law, FunctionGraphDef, CancelDef, MapDef, DefinedDef, ProductsDef,
+    PathDef, EqualDef;
+end;

@@ -1,0 +1,69 @@
+:: MML 5.106.1517, MCART_1:T79 (1126-1141).
+import base.relations;
+
+theorem QuadrupleCoordinates:
+  for A, B, C, D being set holds
+    for p being object st p in cartesian_product(cartesian_product(cartesian_product(A,B),C),D)
+    holds ex a, b, c, d being object st
+      a in A & b in B & c in C & d in D &
+      p = ordered_pair(ordered_pair(ordered_pair(a,b),c),d)
+proof
+  let A, B, C, D be set;
+  let p be object;
+  assume Member: p in cartesian_product(cartesian_product(cartesian_product(A,B),C),D);
+  Outer: (ex r, d being object st
+    r in cartesian_product(cartesian_product(A,B),C) & d in D & p = ordered_pair(r,d))
+  proof
+    thus thesis by Member, CartesianProductDef;
+  end;
+  Split: (for r being object st r in cartesian_product(cartesian_product(A,B),C) holds
+    for d being object st d in D holds
+      (p = ordered_pair(r,d) implies
+        ex x, y, z, w being object st x in A & y in B & z in C & w in D &
+          p = ordered_pair(ordered_pair(ordered_pair(x,y),z),w)))
+  proof
+    let r be object;
+    assume Triple: r in cartesian_product(cartesian_product(A,B),C);
+    let d be object;
+    assume Last: d in D;
+    assume Form: p = ordered_pair(r,d);
+    Middle: (ex q, c being object st
+      q in cartesian_product(A,B) & c in C & r = ordered_pair(q,c))
+    proof
+      thus thesis by Triple, CartesianProductDef;
+    end;
+    SplitTriple: (for q being object st q in cartesian_product(A,B) holds
+      for c being object st c in C holds
+        (r = ordered_pair(q,c) implies
+          ex x, y, z, w being object st x in A & y in B & z in C & w in D &
+            p = ordered_pair(ordered_pair(ordered_pair(x,y),z),w)))
+    proof
+      let q be object;
+      assume Prefix: q in cartesian_product(A,B);
+      let c be object;
+      assume Third: c in C;
+      assume Shape: r = ordered_pair(q,c);
+      Inner: (ex a, b being object st a in A & b in B & q = ordered_pair(a,b))
+      proof
+        thus thesis by Prefix, CartesianProductDef;
+      end;
+      Assemble: (for a being object st a in A holds
+        for b being object st b in B holds
+          (q = ordered_pair(a,b) implies
+            ex x, y, z, w being object st x in A & y in B & z in C & w in D &
+              p = ordered_pair(ordered_pair(ordered_pair(x,y),z),w)))
+      proof
+        let a be object;
+        assume First: a in A;
+        let b be object;
+        assume Second: b in B;
+        assume Pair: q = ordered_pair(a,b);
+        take a, b, c, d;
+        thus thesis by First, Second, Third, Last, Form, Shape, Pair;
+      end;
+      thus thesis by Inner, Assemble;
+    end;
+    thus thesis by Middle, SplitTriple;
+  end;
+  thus thesis by Outer, Split;
+end;

@@ -1,0 +1,474 @@
+:: MML 5.106.1517, FUNCT_2:T102 and T103. P bounds the collections only.
+import base.relations;
+import base.subset;
+
+definition
+  let S be set;
+  private pred InhabitedDef: inhabited(S) means
+    ex b being object st b in S;
+end;
+
+definition
+  let F, T, S be set;
+  private pred MapDef: typed_map(F,T,S) means
+    F c= cartesian_product(T,S) &
+    (for u, v, w being object st ordered_pair(u,v) in F & ordered_pair(u,w) in F
+      holds v = w) &
+    (for u being object st u in T & inhabited(S) holds
+      ex v being object st v in S & ordered_pair(u,v) in F);
+end;
+
+definition
+  let A, X be set;
+  private pred FamilyDef: family_on(A,X) means
+    for z being object st z in A holds ex C being set st z = C & C c= X;
+end;
+
+definition
+  let P, X be set;
+  private pred PoolDef: covers_subsets(P,X) means
+    for I being set st I c= X holds I in P;
+end;
+
+:: D9. A single member C determines a subset of T.
+definition
+  let C, F, T be set;
+  private func InverseCutDef: inverse_cut(C,F,T) -> set means
+    for x being object holds x in it iff x in T &
+      (ex y being object st y in C & ordered_pair(x,y) in F);
+end;
+
+definition
+  let w be object;
+  let C, F, T be set;
+  private pred InverseValueDef: inverse_value(w,C,F,T) means
+    ex I being set st w = I & (for x being object holds
+      (x in I iff (x in T & (ex y being object st y in C & ordered_pair(x,y) in F))));
+end;
+
+definition
+  let w be object;
+  let A, F, T be set;
+  private pred InverseMemberDef: inverse_member(w,A,F,T) means
+    ex C being set st C in A & inverse_value(w,C,F,T);
+end;
+
+definition
+  let P, A, F, T be set;
+  private func InverseFamilyDef: inverse_family(P,A,F,T) -> set means
+    for w being object holds w in it iff w in P & inverse_member(w,A,F,T);
+end;
+
+:: D10. A single member C determines a subset of S.
+definition
+  let C, F, S be set;
+  private func DirectCutDef: direct_cut(C,F,S) -> set means
+    for x being object holds x in it iff x in S &
+      (ex y being object st y in C & ordered_pair(y,x) in F);
+end;
+
+definition
+  let w be object;
+  let C, F, S be set;
+  private pred DirectValueDef: direct_value(w,C,F,S) means
+    ex I being set st w = I & (for x being object holds
+      (x in I iff (x in S & (ex y being object st y in C & ordered_pair(y,x) in F))));
+end;
+
+definition
+  let w be object;
+  let A, F, S be set;
+  private pred DirectMemberDef: direct_member(w,A,F,S) means
+    ex C being set st C in A & direct_value(w,C,F,S);
+end;
+
+definition
+  let P, A, F, S be set;
+  private func DirectFamilyDef: direct_family(P,A,F,S) -> set means
+    for w being object holds w in it iff w in P & direct_member(w,A,F,S);
+end;
+
+:: T102. Transfer an arbitrary member, then realize both families in P.
+theorem PreimageFamilyInclusion:
+  for T, S, F, A, B being set st
+    (ex a being object st a in T) & (ex b being object st b in S) &
+    (F c= cartesian_product(T,S) &
+     (for u, v, w being object st ordered_pair(u,v) in F & ordered_pair(u,w) in F
+       holds v = w) &
+     (for u being object st u in T & (ex b being object st b in S) holds
+       ex v being object st v in S & ordered_pair(u,v) in F)) &
+    (for z being object st z in A holds ex C being set st z = C & C c= S) &
+    (for z being object st z in B holds ex C being set st z = C & C c= S) &
+    A c= B
+  holds
+    (for w being object st
+      (ex C being set st C in A &
+        (ex I being set st w = I & (for x being object holds
+          (x in I iff (x in T & (ex y being object st y in C & ordered_pair(x,y) in F))))))
+     holds (ex C being set st C in B &
+       (ex I being set st w = I & (for x being object holds
+         (x in I iff (x in T & (ex y being object st y in C & ordered_pair(x,y) in F))))))) &
+    (for P being set st (for I being set st I c= T holds I in P)
+     holds ex H, K being set st H c= K & K c= P &
+       (for w being object holds (w in H iff (w in P &
+         (ex C being set st C in A &
+           (ex I being set st w = I & (for x being object holds
+             (x in I iff (x in T & (ex y being object st y in C & ordered_pair(x,y) in F))))))))) &
+       (for w being object holds (w in K iff (w in P &
+         (ex C being set st C in B &
+           (ex I being set st w = I & (for x being object holds
+             (x in I iff (x in T & (ex y being object st y in C & ordered_pair(x,y) in F))))))))) &
+       (for C being set st C in B holds ex I being set st
+         I in K & (C in A implies I in H) &
+         (for x being object holds (x in I iff
+           (x in T & (ex y being object st y in C & ordered_pair(x,y) in F))))))
+proof
+  Law: (for T, S, F, A, B being set st inhabited(T) & inhabited(S) & typed_map(F,T,S) &
+    family_on(A,S) & family_on(B,S) & A c= B holds
+      (for w being object st inverse_member(w,A,F,T) holds inverse_member(w,B,F,T)) &
+      (for P being set st covers_subsets(P,T) holds ex H, K being set st
+        H c= K & K c= P &
+        (for w being object holds (w in H iff (w in P & inverse_member(w,A,F,T)))) &
+        (for w being object holds (w in K iff (w in P & inverse_member(w,B,F,T)))) &
+        (for C being set st C in B holds ex I being set st
+          I in K & (C in A implies I in H) &
+          (for x being object holds (x in I iff
+            (x in T & (ex y being object st y in C & ordered_pair(x,y) in F)))))))
+  proof
+    let T, S, F, A, B be set;
+    assume Data: inhabited(T) & inhabited(S) & typed_map(F,T,S) &
+      family_on(A,S) & family_on(B,S) & A c= B;
+    Inclusion: (A c= B)
+    proof
+      thus thesis by Data;
+    end;
+    Transfer: (for w being object st inverse_member(w,A,F,T) holds inverse_member(w,B,F,T))
+    proof
+      let w be object;
+      assume Small: inverse_member(w,A,F,T);
+      Keep: (for C being set st C in A holds
+        (inverse_value(w,C,F,T) implies inverse_member(w,B,F,T)))
+      proof
+        let C be set;
+        assume Source: C in A;
+        assume Value: inverse_value(w,C,F,T);
+        Larger: (C in B)
+        proof
+          thus thesis by Source, Inclusion, SubsetDef;
+        end;
+        Witness: (ex D being set st D in B & inverse_value(w,D,F,T))
+        proof
+          take C;
+          thus thesis by Larger, Value;
+        end;
+        thus thesis by Witness, InverseMemberDef;
+      end;
+      Origin: (ex C being set st C in A & inverse_value(w,C,F,T))
+      proof
+        thus thesis by Small, InverseMemberDef;
+      end;
+      thus thesis by Origin, Keep;
+    end;
+
+    Realize: (for P being set st covers_subsets(P,T) holds ex H, K being set st
+        H c= K & K c= P &
+        (for w being object holds (w in H iff (w in P & inverse_member(w,A,F,T)))) &
+        (for w being object holds (w in K iff (w in P & inverse_member(w,B,F,T)))) &
+        (for C being set st C in B holds ex I being set st
+          I in K & (C in A implies I in H) &
+          (for x being object holds (x in I iff
+            (x in T & (ex y being object st y in C & ordered_pair(x,y) in F))))))
+    proof
+      let P be set;
+      assume Pool: covers_subsets(P,T);
+      Subsets: (for I being set st I c= T holds I in P)
+      proof
+        thus thesis by Pool, PoolDef;
+      end;
+      take inverse_family(P,A,F,T), inverse_family(P,B,F,T);
+      Nested: (for w being object st w in inverse_family(P,A,F,T)
+        holds w in inverse_family(P,B,F,T))
+      proof
+        let w be object;
+        assume Member: w in inverse_family(P,A,F,T);
+        Lift: (inverse_member(w,A,F,T) implies inverse_member(w,B,F,T))
+        proof
+          thus thesis by Transfer;
+        end;
+        thus thesis by Member, Lift, InverseFamilyDef;
+      end;
+      Order: (inverse_family(P,A,F,T) c= inverse_family(P,B,F,T))
+      proof
+        thus thesis by Nested, SubsetDef;
+      end;
+      Inside: (inverse_family(P,B,F,T) c= P)
+      proof
+        thus thesis by SubsetDef, InverseFamilyDef;
+      end;
+
+      :: The bound admits the actual value even when C has no incident edge.
+      All: (for C being set st C in B holds ex I being set st
+        I in inverse_family(P,B,F,T) & (C in A implies I in inverse_family(P,A,F,T)) &
+        (for x being object holds (x in I iff
+          (x in T & (ex y being object st y in C & ordered_pair(x,y) in F)))))
+      proof
+        let C be set;
+        assume Source: C in B;
+        take inverse_cut(C,F,T);
+        Points: (for x being object holds (x in inverse_cut(C,F,T) iff
+          (x in T & (ex y being object st y in C & ordered_pair(x,y) in F))))
+        proof
+          thus thesis by InverseCutDef;
+        end;
+        Value: (inverse_value(inverse_cut(C,F,T),C,F,T))
+        proof
+          Witness: (ex I being set st inverse_cut(C,F,T) = I & (for x being object holds
+            (x in I iff (x in T & (ex y being object st y in C & ordered_pair(x,y) in F)))))
+          proof
+            take inverse_cut(C,F,T);
+            thus thesis by Points;
+          end;
+          thus thesis by Witness, InverseValueDef;
+        end;
+        Bound: (inverse_cut(C,F,T) c= T)
+        proof
+          thus thesis by InverseCutDef, SubsetDef;
+        end;
+        Admit: (inverse_cut(C,F,T) c= T implies inverse_cut(C,F,T) in P)
+        proof
+          thus thesis by Subsets;
+        end;
+        Available: (inverse_cut(C,F,T) in P)
+        proof
+          thus thesis by Bound, Admit;
+        end;
+        Large: (ex D being set st D in B & inverse_value(inverse_cut(C,F,T),D,F,T))
+        proof
+          take C;
+          thus thesis by Source, Value;
+        end;
+        InLarge: (inverse_cut(C,F,T) in inverse_family(P,B,F,T))
+        proof
+          thus thesis by Large, Available, InverseMemberDef, InverseFamilyDef;
+        end;
+        InSmall: (C in A implies inverse_cut(C,F,T) in inverse_family(P,A,F,T))
+        proof
+          assume Chosen: C in A;
+          Small: (ex D being set st D in A & inverse_value(inverse_cut(C,F,T),D,F,T))
+          proof
+            take C;
+            thus thesis by Chosen, Value;
+          end;
+          thus thesis by Small, Available, InverseMemberDef, InverseFamilyDef;
+        end;
+        thus thesis by InLarge, InSmall, Points;
+      end;
+      Lower: (for w being object holds (w in inverse_family(P,A,F,T) iff
+        (w in P & inverse_member(w,A,F,T))))
+      proof
+        thus thesis by InverseFamilyDef;
+      end;
+      Upper: (for w being object holds (w in inverse_family(P,B,F,T) iff
+        (w in P & inverse_member(w,B,F,T))))
+      proof
+        thus thesis by InverseFamilyDef;
+      end;
+      thus thesis by Order, Inside, Lower, Upper, All;
+    end;
+    thus thesis by Transfer, Realize;
+  end;
+  thus thesis by Law, MapDef, InhabitedDef, FamilyDef, PoolDef,
+    InverseMemberDef, InverseValueDef;
+end;
+
+:: T103. Transfer an arbitrary member, then realize both families in P.
+theorem ImageFamilyInclusion:
+  for T, S, F, A, B being set st
+    (F c= cartesian_product(T,S) &
+     (for u, v, w being object st ordered_pair(u,v) in F & ordered_pair(u,w) in F
+       holds v = w) &
+     (for u being object st u in T & (ex b being object st b in S) holds
+       ex v being object st v in S & ordered_pair(u,v) in F)) &
+    (for z being object st z in A holds ex C being set st z = C & C c= T) &
+    (for z being object st z in B holds ex C being set st z = C & C c= T) &
+    A c= B
+  holds
+    (for w being object st
+      (ex C being set st C in A &
+        (ex I being set st w = I & (for x being object holds
+          (x in I iff (x in S & (ex y being object st y in C & ordered_pair(y,x) in F))))))
+     holds (ex C being set st C in B &
+       (ex I being set st w = I & (for x being object holds
+         (x in I iff (x in S & (ex y being object st y in C & ordered_pair(y,x) in F))))))) &
+    (for P being set st (for I being set st I c= S holds I in P)
+     holds ex H, K being set st H c= K & K c= P &
+       (for w being object holds (w in H iff (w in P &
+         (ex C being set st C in A &
+           (ex I being set st w = I & (for x being object holds
+             (x in I iff (x in S & (ex y being object st y in C & ordered_pair(y,x) in F))))))))) &
+       (for w being object holds (w in K iff (w in P &
+         (ex C being set st C in B &
+           (ex I being set st w = I & (for x being object holds
+             (x in I iff (x in S & (ex y being object st y in C & ordered_pair(y,x) in F))))))))) &
+       (for C being set st C in B holds ex I being set st
+         I in K & (C in A implies I in H) &
+         (for x being object holds (x in I iff
+           (x in S & (ex y being object st y in C & ordered_pair(y,x) in F))))))
+proof
+  Law: (for T, S, F, A, B being set st typed_map(F,T,S) &
+    family_on(A,T) & family_on(B,T) & A c= B holds
+      (for w being object st direct_member(w,A,F,S) holds direct_member(w,B,F,S)) &
+      (for P being set st covers_subsets(P,S) holds ex H, K being set st
+        H c= K & K c= P &
+        (for w being object holds (w in H iff (w in P & direct_member(w,A,F,S)))) &
+        (for w being object holds (w in K iff (w in P & direct_member(w,B,F,S)))) &
+        (for C being set st C in B holds ex I being set st
+          I in K & (C in A implies I in H) &
+          (for x being object holds (x in I iff
+            (x in S & (ex y being object st y in C & ordered_pair(y,x) in F)))))))
+  proof
+    let T, S, F, A, B be set;
+    assume Data: typed_map(F,T,S) &
+      family_on(A,T) & family_on(B,T) & A c= B;
+    Inclusion: (A c= B)
+    proof
+      thus thesis by Data;
+    end;
+    Transfer: (for w being object st direct_member(w,A,F,S) holds direct_member(w,B,F,S))
+    proof
+      let w be object;
+      assume Small: direct_member(w,A,F,S);
+      Keep: (for C being set st C in A holds
+        (direct_value(w,C,F,S) implies direct_member(w,B,F,S)))
+      proof
+        let C be set;
+        assume Source: C in A;
+        assume Value: direct_value(w,C,F,S);
+        Larger: (C in B)
+        proof
+          thus thesis by Source, Inclusion, SubsetDef;
+        end;
+        Witness: (ex D being set st D in B & direct_value(w,D,F,S))
+        proof
+          take C;
+          thus thesis by Larger, Value;
+        end;
+        thus thesis by Witness, DirectMemberDef;
+      end;
+      Origin: (ex C being set st C in A & direct_value(w,C,F,S))
+      proof
+        thus thesis by Small, DirectMemberDef;
+      end;
+      thus thesis by Origin, Keep;
+    end;
+
+    Realize: (for P being set st covers_subsets(P,S) holds ex H, K being set st
+        H c= K & K c= P &
+        (for w being object holds (w in H iff (w in P & direct_member(w,A,F,S)))) &
+        (for w being object holds (w in K iff (w in P & direct_member(w,B,F,S)))) &
+        (for C being set st C in B holds ex I being set st
+          I in K & (C in A implies I in H) &
+          (for x being object holds (x in I iff
+            (x in S & (ex y being object st y in C & ordered_pair(y,x) in F))))))
+    proof
+      let P be set;
+      assume Pool: covers_subsets(P,S);
+      Subsets: (for I being set st I c= S holds I in P)
+      proof
+        thus thesis by Pool, PoolDef;
+      end;
+      take direct_family(P,A,F,S), direct_family(P,B,F,S);
+      Nested: (for w being object st w in direct_family(P,A,F,S)
+        holds w in direct_family(P,B,F,S))
+      proof
+        let w be object;
+        assume Member: w in direct_family(P,A,F,S);
+        Lift: (direct_member(w,A,F,S) implies direct_member(w,B,F,S))
+        proof
+          thus thesis by Transfer;
+        end;
+        thus thesis by Member, Lift, DirectFamilyDef;
+      end;
+      Order: (direct_family(P,A,F,S) c= direct_family(P,B,F,S))
+      proof
+        thus thesis by Nested, SubsetDef;
+      end;
+      Inside: (direct_family(P,B,F,S) c= P)
+      proof
+        thus thesis by SubsetDef, DirectFamilyDef;
+      end;
+
+      :: The bound admits the actual value even when C has no incident edge.
+      All: (for C being set st C in B holds ex I being set st
+        I in direct_family(P,B,F,S) & (C in A implies I in direct_family(P,A,F,S)) &
+        (for x being object holds (x in I iff
+          (x in S & (ex y being object st y in C & ordered_pair(y,x) in F)))))
+      proof
+        let C be set;
+        assume Source: C in B;
+        take direct_cut(C,F,S);
+        Points: (for x being object holds (x in direct_cut(C,F,S) iff
+          (x in S & (ex y being object st y in C & ordered_pair(y,x) in F))))
+        proof
+          thus thesis by DirectCutDef;
+        end;
+        Value: (direct_value(direct_cut(C,F,S),C,F,S))
+        proof
+          Witness: (ex I being set st direct_cut(C,F,S) = I & (for x being object holds
+            (x in I iff (x in S & (ex y being object st y in C & ordered_pair(y,x) in F)))))
+          proof
+            take direct_cut(C,F,S);
+            thus thesis by Points;
+          end;
+          thus thesis by Witness, DirectValueDef;
+        end;
+        Bound: (direct_cut(C,F,S) c= S)
+        proof
+          thus thesis by DirectCutDef, SubsetDef;
+        end;
+        Admit: (direct_cut(C,F,S) c= S implies direct_cut(C,F,S) in P)
+        proof
+          thus thesis by Subsets;
+        end;
+        Available: (direct_cut(C,F,S) in P)
+        proof
+          thus thesis by Bound, Admit;
+        end;
+        Large: (ex D being set st D in B & direct_value(direct_cut(C,F,S),D,F,S))
+        proof
+          take C;
+          thus thesis by Source, Value;
+        end;
+        InLarge: (direct_cut(C,F,S) in direct_family(P,B,F,S))
+        proof
+          thus thesis by Large, Available, DirectMemberDef, DirectFamilyDef;
+        end;
+        InSmall: (C in A implies direct_cut(C,F,S) in direct_family(P,A,F,S))
+        proof
+          assume Chosen: C in A;
+          Small: (ex D being set st D in A & direct_value(direct_cut(C,F,S),D,F,S))
+          proof
+            take C;
+            thus thesis by Chosen, Value;
+          end;
+          thus thesis by Small, Available, DirectMemberDef, DirectFamilyDef;
+        end;
+        thus thesis by InLarge, InSmall, Points;
+      end;
+      Lower: (for w being object holds (w in direct_family(P,A,F,S) iff
+        (w in P & direct_member(w,A,F,S))))
+      proof
+        thus thesis by DirectFamilyDef;
+      end;
+      Upper: (for w being object holds (w in direct_family(P,B,F,S) iff
+        (w in P & direct_member(w,B,F,S))))
+      proof
+        thus thesis by DirectFamilyDef;
+      end;
+      thus thesis by Order, Inside, Lower, Upper, All;
+    end;
+    thus thesis by Transfer, Realize;
+  end;
+  thus thesis by Law, MapDef, InhabitedDef, FamilyDef, PoolDef,
+    DirectMemberDef, DirectValueDef;
+end;

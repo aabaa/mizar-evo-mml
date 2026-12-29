@@ -1,0 +1,66 @@
+:: MML 5.106.1517, RELAT_1:T153 (2483-2493).
+import base.relations;
+import base.subset;
+
+definition
+  let R be set;
+  private pred RelationGraphDef: relation_graph(R) means
+    for p being object st p in R holds ex u, v being object st p = ordered_pair(u,v);
+end;
+
+definition
+  let D, F, G be set;
+  private pred RestrictionsDef: equal_restrictions(D,F,G) means
+    for x, y being object holds
+      ((x in D & ordered_pair(x,y) in F) iff (x in D & ordered_pair(x,y) in G));
+end;
+
+theorem RestrictionDescent:
+  for F, G, A, B being set st
+    (for p being object st p in F holds ex u, v being object st p = ordered_pair(u,v)) &
+    (for p being object st p in G holds ex u, v being object st p = ordered_pair(u,v)) &
+    A c= B &
+    (for x, y being object holds
+      ((x in B & ordered_pair(x,y) in F) iff (x in B & ordered_pair(x,y) in G)))
+  holds for x, y being object holds
+    ((x in A & ordered_pair(x,y) in F) iff (x in A & ordered_pair(x,y) in G))
+proof
+  Law: (for F, G, A, B being set st relation_graph(F) & relation_graph(G) &
+    A c= B & equal_restrictions(B,F,G) holds equal_restrictions(A,F,G))
+  proof
+    let F, G, A, B be set;
+    assume Data: relation_graph(F) & relation_graph(G) & A c= B & equal_restrictions(B,F,G);
+    Inclusion: (for x being object st x in A holds x in B)
+    proof
+      thus thesis by Data, SubsetDef;
+    end;
+    OnB: (for x, y being object holds
+      ((x in B & ordered_pair(x,y) in F) iff (x in B & ordered_pair(x,y) in G)))
+    proof
+      thus thesis by Data, RestrictionsDef;
+    end;
+    OnA: (for x, y being object holds
+      ((x in A & ordered_pair(x,y) in F) iff (x in A & ordered_pair(x,y) in G)))
+    proof
+      let x, y be object;
+      Lift: (x in A implies x in B)
+      proof
+        thus thesis by Inclusion;
+      end;
+      AtPair: ((x in B & ordered_pair(x,y) in F) iff (x in B & ordered_pair(x,y) in G))
+      proof
+        thus thesis by OnB;
+      end;
+      :: Restrict once more to the overlap. Inclusion makes its source test that of A.
+      Overlap: (ex D being set st (x in D iff x in A) &
+        ((x in D & ordered_pair(x,y) in F) iff (x in D & ordered_pair(x,y) in G)))
+      proof
+        take set_intersection(A,B);
+        thus thesis by Lift, AtPair, SetIntersectionDef;
+      end;
+      thus thesis by Overlap;
+    end;
+    thus thesis by OnA, RestrictionsDef;
+  end;
+  thus thesis by Law, RelationGraphDef, RestrictionsDef;
+end;

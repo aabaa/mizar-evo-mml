@@ -1,0 +1,202 @@
+:: MML 5.106.1517, ZFMISC_1 T97 (1396-1441), T98 (1443-1450),
+:: T119 (2023-2036). Union membership is disjunction.
+import base.relations;
+import base.product_membership;
+import base.subset;
+
+:: T97. Both sides of each equality contain only ordered pairs.
+theorem ProductUnion:
+  for A, B, C being set holds
+    (for x, y being object holds
+      (((x in A or x in B) & y in C) iff
+        (ordered_pair(x,y) in cartesian_product(A,C) or
+         ordered_pair(x,y) in cartesian_product(B,C)))) &
+    (for x, y being object holds
+      ((x in C & (y in A or y in B)) iff
+        (ordered_pair(x,y) in cartesian_product(C,A) or
+         ordered_pair(x,y) in cartesian_product(C,B))))
+proof
+  let A, B, C be set;
+  First: (for x, y being object holds
+    (((x in A or x in B) & y in C) iff
+      (ordered_pair(x,y) in cartesian_product(A,C) or
+       ordered_pair(x,y) in cartesian_product(B,C))))
+  proof
+    let x, y be object;
+    Tests: (ex p being object st p = ordered_pair(x,y) &
+      (p in cartesian_product(A,C) iff (x in A & y in C)) &
+      (p in cartesian_product(B,C) iff (x in B & y in C)))
+    proof
+      take ordered_pair(x,y);
+      Left: (ordered_pair(x,y) in cartesian_product(A,C) iff (x in A & y in C))
+      proof
+        thus thesis by CartesianProductMembership;
+      end;
+      Right: (ordered_pair(x,y) in cartesian_product(B,C) iff (x in B & y in C))
+      proof
+        thus thesis by CartesianProductMembership;
+      end;
+      thus thesis by Left, Right;
+    end;
+    thus thesis by Tests;
+  end;
+  Second: (for x, y being object holds
+    ((x in C & (y in A or y in B)) iff
+      (ordered_pair(x,y) in cartesian_product(C,A) or
+       ordered_pair(x,y) in cartesian_product(C,B))))
+  proof
+    let x, y be object;
+    Tests: (ex p being object st p = ordered_pair(x,y) &
+      (p in cartesian_product(C,A) iff (x in C & y in A)) &
+      (p in cartesian_product(C,B) iff (x in C & y in B)))
+    proof
+      take ordered_pair(x,y);
+      Left: (ordered_pair(x,y) in cartesian_product(C,A) iff (x in C & y in A))
+      proof
+        thus thesis by CartesianProductMembership;
+      end;
+      Right: (ordered_pair(x,y) in cartesian_product(C,B) iff (x in C & y in B))
+      proof
+        thus thesis by CartesianProductMembership;
+      end;
+      thus thesis by Left, Right;
+    end;
+    thus thesis by Tests;
+  end;
+  thus thesis by First, Second;
+end;
+
+definition
+  let x, y be object;
+  let A, C, D be set;
+  private pred StripDef: in_strip(x,y,A,C,D) means
+    ordered_pair(x,y) in cartesian_product(A,C) or
+    ordered_pair(x,y) in cartesian_product(A,D);
+end;
+
+:: T98. Group the four rectangles by their first factor.
+theorem ProductOfUnions:
+  for A, B, C, D being set holds for x, y being object holds
+    (((x in A or x in B) & (y in C or y in D)) iff
+      ((ordered_pair(x,y) in cartesian_product(A,C) or
+        ordered_pair(x,y) in cartesian_product(A,D)) or
+       (ordered_pair(x,y) in cartesian_product(B,C) or
+        ordered_pair(x,y) in cartesian_product(B,D))))
+proof
+  let A, B, C, D be set;
+  let x, y be object;
+  Row: (for X being set holds
+    ((x in X & (y in C or y in D)) iff in_strip(x,y,X,C,D)))
+  proof
+    let X be set;
+    Tests: (ex p being object st p = ordered_pair(x,y) &
+      (p in cartesian_product(X,C) iff (x in X & y in C)) &
+      (p in cartesian_product(X,D) iff (x in X & y in D)))
+    proof
+      take ordered_pair(x,y);
+      Left: (ordered_pair(x,y) in cartesian_product(X,C) iff (x in X & y in C))
+      proof
+        thus thesis by CartesianProductMembership;
+      end;
+      Right: (ordered_pair(x,y) in cartesian_product(X,D) iff (x in X & y in D))
+      proof
+        thus thesis by CartesianProductMembership;
+      end;
+      thus thesis by Left, Right;
+    end;
+    thus thesis by Tests, StripDef;
+  end;
+  First: ((x in A & (y in C or y in D)) iff in_strip(x,y,A,C,D))
+  proof
+    thus thesis by Row;
+  end;
+  Second: ((x in B & (y in C or y in D)) iff in_strip(x,y,B,C,D))
+  proof
+    thus thesis by Row;
+  end;
+  Both: (((x in A or x in B) & (y in C or y in D)) iff
+    (in_strip(x,y,A,C,D) or in_strip(x,y,B,C,D)))
+  proof
+    thus thesis by First, Second;
+  end;
+  thus thesis by Both, StripDef;
+end;
+
+definition
+  let p be object;
+  let A, B, C, D be set;
+  private pred BoundsDef: in_product_of_unions(p,A,B,C,D) means
+    ex x, y being object st (x in A or x in B) & (y in C or y in D) &
+      p = ordered_pair(x,y);
+end;
+
+:: T119. Start with an arbitrary member, without assuming pair shape.
+theorem UnionProductBound:
+  for A, B, C, D, N, M being set st
+    N c= cartesian_product(A,C) & M c= cartesian_product(B,D)
+  holds for p being object st p in N or p in M holds
+    ex x, y being object st (x in A or x in B) & (y in C or y in D) &
+      p = ordered_pair(x,y)
+proof
+  let A, B, C, D, N, M be set;
+  assume Bounds: N c= cartesian_product(A,C) & M c= cartesian_product(B,D);
+  let p be object;
+  assume Member: p in N or p in M;
+  First: (p in N implies in_product_of_unions(p,A,B,C,D))
+  proof
+    assume InN: p in N;
+    Source: (p in cartesian_product(A,C))
+    proof
+      thus thesis by InN, Bounds, SubsetDef;
+    end;
+    Include: (for a being object st a in A holds
+      for c being object st c in C holds
+        (p = ordered_pair(a,c) implies in_product_of_unions(p,A,B,C,D)))
+    proof
+      let a be object;
+      assume Left: a in A;
+      let c be object;
+      assume Right: c in C;
+      assume Pair: p = ordered_pair(a,c);
+      Witness: (ex x, y being object st (x in A or x in B) & (y in C or y in D) &
+        p = ordered_pair(x,y))
+      proof
+        take a, c;
+        thus thesis by Left, Right, Pair;
+      end;
+      thus thesis by Witness, BoundsDef;
+    end;
+    thus thesis by Source, CartesianProductDef, Include;
+  end;
+  Second: (p in M implies in_product_of_unions(p,A,B,C,D))
+  proof
+    assume InM: p in M;
+    Source: (p in cartesian_product(B,D))
+    proof
+      thus thesis by InM, Bounds, SubsetDef;
+    end;
+    Include: (for b being object st b in B holds
+      for d being object st d in D holds
+        (p = ordered_pair(b,d) implies in_product_of_unions(p,A,B,C,D)))
+    proof
+      let b be object;
+      assume Left: b in B;
+      let d be object;
+      assume Right: d in D;
+      assume Pair: p = ordered_pair(b,d);
+      Witness: (ex x, y being object st (x in A or x in B) & (y in C or y in D) &
+        p = ordered_pair(x,y))
+      proof
+        take b, d;
+        thus thesis by Left, Right, Pair;
+      end;
+      thus thesis by Witness, BoundsDef;
+    end;
+    thus thesis by Source, CartesianProductDef, Include;
+  end;
+  Covered: (in_product_of_unions(p,A,B,C,D))
+  proof
+    thus thesis by Member, First, Second;
+  end;
+  thus thesis by Covered, BoundsDef;
+end;

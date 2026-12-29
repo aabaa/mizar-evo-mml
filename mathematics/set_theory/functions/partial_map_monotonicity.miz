@@ -1,0 +1,115 @@
+:: MML 5.106.1517, PARTFUN1:T50 (1052-1062).
+import base.relations;
+import base.subset;
+
+definition
+  let x be object;
+  let H be set;
+  private pred RowDef: has_row(x,H) means
+    ex y being object st ordered_pair(x,y) in H;
+end;
+
+definition
+  let H, X, Y be set;
+  private pred SpaceDef: in_partial_space(H,X,Y) means
+    (for p being object st p in H holds ex a, b being object st p = ordered_pair(a,b)) &
+    (for u, v, w being object st ordered_pair(u,v) in H & ordered_pair(u,w) in H
+      holds v = w) &
+    (for x being object st has_row(x,H) holds x in X) &
+    graph_range(H) c= Y;
+end;
+
+:: H keeps its actual domain and range. Only the two upper bounds change.
+theorem PartialMapMonotonicity:
+  for X, Y, A, B being set st X c= A & Y c= B holds
+    for H being set st
+      (for p being object st p in H holds ex a, b being object st p = ordered_pair(a,b)) &
+      (for u, v, w being object st ordered_pair(u,v) in H & ordered_pair(u,w) in H
+        holds v = w) &
+      (for x being object st (ex y being object st ordered_pair(x,y) in H) holds x in X) &
+      graph_range(H) c= Y
+    holds
+      (for p being object st p in H holds ex a, b being object st p = ordered_pair(a,b)) &
+      (for u, v, w being object st ordered_pair(u,v) in H & ordered_pair(u,w) in H
+        holds v = w) &
+      (for x being object st (ex y being object st ordered_pair(x,y) in H) holds x in A) &
+      graph_range(H) c= B
+proof
+  Law: (for X, Y, A, B being set st X c= A & Y c= B holds
+    for H being set st in_partial_space(H,X,Y) holds in_partial_space(H,A,B))
+  proof
+    let X, Y, A, B be set;
+    assume Larger: X c= A & Y c= B;
+    let H be set;
+    assume Map: in_partial_space(H,X,Y);
+    Shape: (for p being object st p in H holds ex a, b being object st p = ordered_pair(a,b))
+    proof
+      thus thesis by Map, SpaceDef;
+    end;
+    Unique: (for u, v, w being object st ordered_pair(u,v) in H & ordered_pair(u,w) in H
+      holds v = w)
+    proof
+      thus thesis by Map, SpaceDef;
+    end;
+    Rows: (for x being object st has_row(x,H) holds x in X)
+    proof
+      thus thesis by Map, SpaceDef;
+    end;
+    Sources: (for x being object st x in X holds x in A)
+    proof
+      thus thesis by Larger, SubsetDef;
+    end;
+    Domain: (for x being object st has_row(x,H) holds x in A)
+    proof
+      let x be object;
+      assume Row: has_row(x,H);
+      Bound: (has_row(x,H) implies x in X)
+      proof
+        thus thesis by Rows;
+      end;
+      Lift: (x in X implies x in A)
+      proof
+        thus thesis by Sources;
+      end;
+      thus thesis by Row, Bound, Lift;
+    end;
+    RangeBound: (graph_range(H) c= Y)
+    proof
+      thus thesis by Map, SpaceDef;
+    end;
+    Columns: (for y being object st y in graph_range(H) holds y in Y)
+    proof
+      thus thesis by RangeBound, SubsetDef;
+    end;
+    Targets: (for y being object st y in Y holds y in B)
+    proof
+      thus thesis by Larger, SubsetDef;
+    end;
+    Outputs: (for y being object st y in graph_range(H) holds y in B)
+    proof
+      let y be object;
+      assume Hit: y in graph_range(H);
+      Bound: (y in graph_range(H) implies y in Y)
+      proof
+        thus thesis by Columns;
+      end;
+      Lift: (y in Y implies y in B)
+      proof
+        thus thesis by Targets;
+      end;
+      thus thesis by Hit, Bound, Lift;
+    end;
+    Range: (graph_range(H) c= B)
+    proof
+      thus thesis by Outputs, SubsetDef;
+    end;
+    :: The original graph witnesses membership in the larger space.
+    Witness: (ex K being set st K = H & in_partial_space(K,A,B))
+    proof
+      take H;
+      thus thesis by Shape, Unique, Domain, Range, SpaceDef;
+    end;
+    thus thesis by Witness;
+  end;
+  thus thesis by Law, SpaceDef, RowDef;
+end;

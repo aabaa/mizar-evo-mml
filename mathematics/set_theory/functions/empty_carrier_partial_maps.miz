@@ -1,0 +1,138 @@
+:: MML 5.106.1517, PARTFUN1:T48 (1016-1032) and T49 (1034-1050).
+import base.relations;
+import base.subset;
+
+definition
+  let S be set;
+  private pred VacantDef: vacant(S) means
+    for x being object holds not x in S;
+end;
+
+definition
+  let H, X, Y be set;
+  private pred PartialDef: partial_map(H,X,Y) means
+    H c= cartesian_product(X,Y) &
+    (for u, v, w being object st ordered_pair(u,v) in H & ordered_pair(u,w) in H
+      holds v = w);
+end;
+
+:: Test membership of H in the partial function space and in the singleton.
+theorem EmptyCarrierPartialMaps:
+  for X, Y, H being set st
+    ((for x being object holds not x in X) or (for y being object holds not y in Y))
+  holds ((H c= cartesian_product(X,Y) &
+    (for u, v, w being object st ordered_pair(u,v) in H & ordered_pair(u,w) in H
+      holds v = w)) iff (for p being object holds not p in H))
+proof
+  Law: (for X, Y, H being set st (vacant(X) or vacant(Y))
+    holds (partial_map(H,X,Y) iff vacant(H)))
+  proof
+    let X, Y, H be set;
+    assume Empty: vacant(X) or vacant(Y);
+    Forward: (partial_map(H,X,Y) implies vacant(H))
+    proof
+      assume Map: partial_map(H,X,Y);
+      Grid: (H c= cartesian_product(X,Y))
+      proof
+        thus thesis by Map, PartialDef;
+      end;
+      Members: (for p being object st p in H holds p in cartesian_product(X,Y))
+      proof
+        thus thesis by Grid, SubsetDef;
+      end;
+      NoMembers: (for p being object holds not p in H)
+      proof
+        let p be object;
+        Exclude: (p in H implies not p in H)
+        proof
+          assume Member: p in H;
+          Bound: (p in H implies p in cartesian_product(X,Y))
+          proof
+            thus thesis by Members;
+          end;
+          Pair: (p in cartesian_product(X,Y))
+          proof
+            thus thesis by Bound, Member;
+          end;
+          Coordinates: (ex a, b being object st a in X & b in Y & p = ordered_pair(a,b))
+          proof
+            thus thesis by Pair, CartesianProductDef;
+          end;
+          Impossible: (for a being object st a in X holds
+            for b being object st b in Y holds (p = ordered_pair(a,b) implies not p in H))
+          proof
+            let a be object;
+            assume Source: a in X;
+            let b be object;
+            assume Target: b in Y;
+            assume Form: p = ordered_pair(a,b);
+            Left: (vacant(X) implies not a in X)
+            proof
+              assume Missing: vacant(X);
+              None: (for x being object holds not x in X)
+              proof
+                thus thesis by Missing, VacantDef;
+              end;
+              thus thesis by None;
+            end;
+            Right: (vacant(Y) implies not b in Y)
+            proof
+              assume Missing: vacant(Y);
+              None: (for y being object holds not y in Y)
+              proof
+                thus thesis by Missing, VacantDef;
+              end;
+              thus thesis by None;
+            end;
+            thus thesis by Empty, Left, Right, Source, Target;
+          end;
+          thus thesis by Coordinates, Impossible;
+        end;
+        thus thesis by Exclude;
+      end;
+      thus thesis by NoMembers, VacantDef;
+    end;
+    Reverse: (vacant(H) implies partial_map(H,X,Y))
+    proof
+      assume Missing: vacant(H);
+      Vacant: (for p being object holds not p in H)
+      proof
+        thus thesis by Missing, VacantDef;
+      end;
+      Members: (for p being object st p in H holds p in cartesian_product(X,Y))
+      proof
+        let p be object;
+        assume Member: p in H;
+        Absent: (not p in H)
+        proof
+          thus thesis by Vacant;
+        end;
+        thus thesis by Member, Absent;
+      end;
+      Bound: (H c= cartesian_product(X,Y))
+      proof
+        thus thesis by Members, SubsetDef;
+      end;
+      Unique: (for u, v, w being object st ordered_pair(u,v) in H & ordered_pair(u,w) in H
+        holds v = w)
+      proof
+        let u, v, w be object;
+        assume Edges: ordered_pair(u,v) in H & ordered_pair(u,w) in H;
+        Absent: (not ordered_pair(u,v) in H)
+        proof
+          thus thesis by Vacant;
+        end;
+        thus thesis by Edges, Absent;
+      end;
+      :: Supply H itself as the function in PARTFUN1 D3.
+      Witness: (ex K being set st K = H & partial_map(K,X,Y))
+      proof
+        take H;
+        thus thesis by Bound, Unique, PartialDef;
+      end;
+      thus thesis by Witness;
+    end;
+    thus thesis by Forward, Reverse;
+  end;
+  thus thesis by Law, VacantDef, PartialDef;
+end;

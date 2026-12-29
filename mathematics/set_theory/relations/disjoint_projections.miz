@@ -1,0 +1,159 @@
+:: MML 5.106.1517, RELAT_1:T44 (828-840), T179 (2966-2979).
+import base.relations;
+
+definition
+  let p be object;
+  private pred PairDef: is_pair(p) means
+    ex a, b being object st p = ordered_pair(a,b);
+end;
+
+definition
+  let R be set;
+  private pred RelationDef: relation_graph(R) means
+    for p being object st p in R holds is_pair(p);
+end;
+
+definition
+  let x be object;
+  let R be set;
+  private pred RowDef: has_row(x,R) means
+    ex y being object st ordered_pair(x,y) in R;
+end;
+
+definition
+  let R, P be set;
+  private pred MiddleDef: separate_middle(R,P) means
+    for y being object st y in graph_range(R) holds not has_row(y,P);
+end;
+
+:: T44. Every possible middle point would belong to both projections.
+theorem DisjointMiddle:
+  for R, P being set st
+    (for p being object st p in R holds ex a, b being object st p = ordered_pair(a,b)) &
+    (for p being object st p in P holds ex a, b being object st p = ordered_pair(a,b)) &
+    (for y being object st y in graph_range(R)
+      holds not (ex v being object st ordered_pair(y,v) in P))
+  holds for x, y, z being object st ordered_pair(x,y) in R
+    holds not ordered_pair(y,z) in P
+proof
+  Law: (for R, P being set st relation_graph(R) & relation_graph(P) & separate_middle(R,P)
+    holds for x, y, z being object st ordered_pair(x,y) in R
+      holds not ordered_pair(y,z) in P)
+  proof
+    let R, P be set;
+    assume Data: relation_graph(R) & relation_graph(P) & separate_middle(R,P);
+    let x, y, z be object;
+    assume First: ordered_pair(x,y) in R;
+    Separate: (for t being object st t in graph_range(R) holds not has_row(t,P))
+    proof
+      thus thesis by Data, MiddleDef;
+    end;
+    Incoming: (ex u being object st ordered_pair(u,y) in R)
+    proof
+      take x;
+      thus thesis by First;
+    end;
+    Target: (y in graph_range(R))
+    proof
+      thus thesis by Incoming, GraphRangeDef;
+    end;
+    AtMiddle: (y in graph_range(R) implies not has_row(y,P))
+    proof
+      thus thesis by Separate;
+    end;
+    Outgoing: (ordered_pair(y,z) in P implies has_row(y,P))
+    proof
+      assume Second: ordered_pair(y,z) in P;
+      Witness: (ex v being object st ordered_pair(y,v) in P)
+      proof
+        take z;
+        thus thesis by Second;
+      end;
+      thus thesis by Witness, RowDef;
+    end;
+    thus thesis by Target, AtMiddle, Outgoing;
+  end;
+  thus thesis by Law, RelationDef, PairDef, MiddleDef, RowDef;
+end;
+
+definition
+  let R, S be set;
+  private pred SourcesDef: separate_sources(R,S) means
+    for x being object st has_row(x,R) holds not has_row(x,S);
+end;
+
+:: T179. Test arbitrary members, including when neither graph is functional.
+theorem DisjointSources:
+  for R, S being set st
+    (for p being object st p in R holds ex a, b being object st p = ordered_pair(a,b)) &
+    (for p being object st p in S holds ex a, b being object st p = ordered_pair(a,b)) &
+    (for x being object st (ex u being object st ordered_pair(x,u) in R)
+      holds not (ex v being object st ordered_pair(x,v) in S))
+  holds for p being object st p in R holds not p in S
+proof
+  Law: (for R, S being set st relation_graph(R) & relation_graph(S) & separate_sources(R,S)
+    holds for p being object st p in R holds not p in S)
+  proof
+    let R, S be set;
+    assume Data: relation_graph(R) & relation_graph(S) & separate_sources(R,S);
+    let p be object;
+    assume Member: p in R;
+    Shape: (for t being object st t in R holds is_pair(t))
+    proof
+      thus thesis by Data, RelationDef;
+    end;
+    Separate: (for x being object st has_row(x,R) holds not has_row(x,S))
+    proof
+      thus thesis by Data, SourcesDef;
+    end;
+    AtMember: (p in R implies is_pair(p))
+    proof
+      thus thesis by Shape;
+    end;
+    Pair: (is_pair(p))
+    proof
+      thus thesis by Member, AtMember;
+    end;
+    Coordinates: (ex a, b being object st a in unordered_pair(a,a) &
+      b in unordered_pair(a,b) & p = ordered_pair(a,b))
+    proof
+      thus thesis by Pair, PairDef, UnorderedPairDef;
+    end;
+    Exclude: (for a being object st a in unordered_pair(a,a) holds
+      for b being object st b in unordered_pair(a,b) holds
+        (p = ordered_pair(a,b) implies not p in S))
+    proof
+      let a be object;
+      assume Left: a in unordered_pair(a,a);
+      let b be object;
+      assume Right: b in unordered_pair(a,b);
+      assume Form: p = ordered_pair(a,b);
+      First: (ex u being object st ordered_pair(a,u) in R)
+      proof
+        take b;
+        thus thesis by Member, Form;
+      end;
+      Source: (has_row(a,R))
+      proof
+        thus thesis by First, RowDef;
+      end;
+      AtSource: (has_row(a,R) implies not has_row(a,S))
+      proof
+        thus thesis by Separate;
+      end;
+      Other: (p in S implies has_row(a,S))
+      proof
+        assume Shared: p in S;
+        Second: (ex v being object st ordered_pair(a,v) in S)
+        proof
+          take b;
+          thus thesis by Shared, Form;
+        end;
+        thus thesis by Second, RowDef;
+      end;
+      thus thesis by Source, AtSource, Other;
+    end;
+    thus thesis by Coordinates, Exclude;
+  end;
+  thus thesis by Law, RelationDef, PairDef, SourcesDef, RowDef;
+end;

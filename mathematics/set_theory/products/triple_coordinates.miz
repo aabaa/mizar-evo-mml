@@ -1,0 +1,50 @@
+:: MML 5.106.1517, MCART_1:T68 (940-955).
+import base.relations;
+
+theorem TripleCoordinates:
+  for A, B, C being set holds
+    for p being object st p in cartesian_product(cartesian_product(A,B),C)
+    holds ex a, b, c being object st
+      a in A & b in B & c in C & p = ordered_pair(ordered_pair(a,b),c)
+proof
+  let A, B, C be set;
+  let p be object;
+  assume Member: p in cartesian_product(cartesian_product(A,B),C);
+  Outer: (ex q, c being object st
+    q in cartesian_product(A,B) & c in C & p = ordered_pair(q,c))
+  proof
+    thus thesis by Member, CartesianProductDef;
+  end;
+  Split: (for q being object st q in cartesian_product(A,B) holds
+    for c being object st c in C holds
+      (p = ordered_pair(q,c) implies
+        ex x, y, z being object st x in A & y in B & z in C &
+          p = ordered_pair(ordered_pair(x,y),z)))
+  proof
+    let q be object;
+    assume Prefix: q in cartesian_product(A,B);
+    let c be object;
+    assume Last: c in C;
+    assume Form: p = ordered_pair(q,c);
+    Inner: (ex a, b being object st a in A & b in B & q = ordered_pair(a,b))
+    proof
+      thus thesis by Prefix, CartesianProductDef;
+    end;
+    Assemble: (for a being object st a in A holds
+      for b being object st b in B holds
+        (q = ordered_pair(a,b) implies
+          ex x, y, z being object st x in A & y in B & z in C &
+            p = ordered_pair(ordered_pair(x,y),z)))
+    proof
+      let a be object;
+      assume First: a in A;
+      let b be object;
+      assume Second: b in B;
+      assume Pair: q = ordered_pair(a,b);
+      take a, b, c;
+      thus thesis by First, Second, Last, Form, Pair;
+    end;
+    thus thesis by Inner, Assemble;
+  end;
+  thus thesis by Outer, Split;
+end;

@@ -1,0 +1,193 @@
+:: MML 5.106.1517, SETFAM_1 T9 and T11.
+import base.relations;
+
+:: SETFAM_1 D1. The meet of an empty family is empty.
+definition
+  let p be object;
+  let F be set;
+  private pred MeetMemberDef: in_meet(p,F) means
+    not F = {} & (for X being set st X in F holds p in X);
+end;
+
+:: XBOOLE_0 D3 applied to the family argument of D1.
+definition
+  let p be object;
+  let F, G be set;
+  private pred UnionMeetDef: in_union_meet(p,F,G) means
+    (not F = {} or not G = {}) &
+    (for X being set st (X in F or X in G) holds p in X);
+end;
+
+:: T9. Restrict a common point to each family, then combine the tests.
+theorem MeetOfFamilyUnion:
+  for F, G being set st not F = {} & not G = {} holds
+    for p being object holds
+      (in_union_meet(p,F,G) iff (in_meet(p,F) & in_meet(p,G)))
+proof
+  let F, G be set;
+  assume Inhabited: not F = {} & not G = {};
+  let p be object;
+  Split: (in_union_meet(p,F,G) implies (in_meet(p,F) & in_meet(p,G)))
+  proof
+    assume Common: in_union_meet(p,F,G);
+    All: (for X being set st (X in F or X in G) holds p in X)
+    proof
+      thus thesis by Common, UnionMeetDef;
+    end;
+    Left: (for X being set st X in F holds p in X)
+    proof
+      let X be set;
+      assume Member: X in F;
+      Test: ((X in F or X in G) implies p in X)
+      proof
+        thus thesis by All;
+      end;
+      thus thesis by Member, Test;
+    end;
+    Right: (for X being set st X in G holds p in X)
+    proof
+      let X be set;
+      assume Member: X in G;
+      Test: ((X in F or X in G) implies p in X)
+      proof
+        thus thesis by All;
+      end;
+      thus thesis by Member, Test;
+    end;
+    thus thesis by Inhabited, Left, Right, MeetMemberDef;
+  end;
+  Combine: ((in_meet(p,F) & in_meet(p,G)) implies in_union_meet(p,F,G))
+  proof
+    assume Both: in_meet(p,F) & in_meet(p,G);
+    All: (for X being set st (X in F or X in G) holds p in X)
+    proof
+      let X be set;
+      assume Member: (X in F or X in G);
+      :: A member of the union comes from one of the two families.
+      Apply: (for H being set st H in unordered_pair(F,G) holds
+        (X in H implies p in X))
+      proof
+        let H be set;
+        assume Side: H in unordered_pair(F,G);
+        assume Source: X in H;
+        First: (H = F implies in_meet(p,H))
+        proof
+          assume Same: H = F;
+          thus thesis by Same, Both;
+        end;
+        Second: (H = G implies in_meet(p,H))
+        proof
+          assume Same: H = G;
+          thus thesis by Same, Both;
+        end;
+        Common: (in_meet(p,H))
+        proof
+          thus thesis by Side, UnorderedPairDef, First, Second;
+        end;
+        Members: (for Z being set st Z in H holds p in Z)
+        proof
+          thus thesis by Common, MeetMemberDef;
+        end;
+        thus thesis by Source, Members;
+      end;
+      FromF: (X in F implies p in X)
+      proof
+        assume Source: X in F;
+        Origin: (ex H being set st H in unordered_pair(F,G) & X in H)
+        proof
+          take F;
+          thus thesis by Source, UnorderedPairDef;
+        end;
+        thus thesis by Origin, Apply;
+      end;
+      FromG: (X in G implies p in X)
+      proof
+        assume Source: X in G;
+        Origin: (ex H being set st H in unordered_pair(F,G) & X in H)
+        proof
+          take G;
+          thus thesis by Source, UnorderedPairDef;
+        end;
+        thus thesis by Origin, Apply;
+      end;
+      thus thesis by Member, FromF, FromG;
+    end;
+    thus thesis by Inhabited, All, UnionMeetDef;
+  end;
+  thus thesis by Split, Combine;
+end;
+
+:: T11. The unordered pair is inhabited even if X and Y coincide.
+theorem MeetOfUnorderedPair:
+  for X, Y being set holds for p being object holds
+    (in_meet(p,unordered_pair(X,Y)) iff p in set_intersection(X,Y))
+proof
+  let X, Y be set;
+  let p be object;
+  Pair: (ex H being set st H = unordered_pair(X,Y) & X in H & Y in H)
+  proof
+    take unordered_pair(X,Y);
+    thus thesis by UnorderedPairDef;
+  end;
+  Ends: (X in unordered_pair(X,Y) & Y in unordered_pair(X,Y))
+  proof
+    thus thesis by Pair;
+  end;
+  Forward: (in_meet(p,unordered_pair(X,Y)) implies p in set_intersection(X,Y))
+  proof
+    assume Common: in_meet(p,unordered_pair(X,Y));
+    All: (for Z being set st Z in unordered_pair(X,Y) holds p in Z)
+    proof
+      thus thesis by Common, MeetMemberDef;
+    end;
+    First: (X in unordered_pair(X,Y) implies p in X)
+    proof
+      thus thesis by All;
+    end;
+    Second: (Y in unordered_pair(X,Y) implies p in Y)
+    proof
+      thus thesis by All;
+    end;
+    thus thesis by Ends, First, Second, SetIntersectionDef;
+  end;
+  Reverse: (p in set_intersection(X,Y) implies in_meet(p,unordered_pair(X,Y)))
+  proof
+    assume Inside: p in set_intersection(X,Y);
+    Empty: (for H being set st H = {} holds not X in H)
+    proof
+      let H be set;
+      assume Void: H = {};
+      thus thesis by Void;
+    end;
+    Missing: (unordered_pair(X,Y) = {} implies not X in unordered_pair(X,Y))
+    proof
+      thus thesis by Empty;
+    end;
+    Inhabited: (not unordered_pair(X,Y) = {})
+    proof
+      thus thesis by Ends, Missing;
+    end;
+    Both: (p in X & p in Y)
+    proof
+      thus thesis by Inside, SetIntersectionDef;
+    end;
+    All: (for Z being set st Z in unordered_pair(X,Y) holds p in Z)
+    proof
+      let Z be set;
+      assume Member: Z in unordered_pair(X,Y);
+      First: (Z = X implies p in Z)
+      proof
+        assume Same: Z = X;
+        thus thesis by Same, Both;
+      end;
+      Second: (Z = Y implies p in Z)
+      proof
+        assume Same: Z = Y;
+        thus thesis by Same, Both;
+      end;
+      thus thesis by Member, UnorderedPairDef, First, Second;
+    end;
+    thus thesis by Inhabited, All, MeetMemberDef;
+  end;
+  thus thesis by Forward, Reverse;
+end;

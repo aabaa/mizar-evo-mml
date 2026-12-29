@@ -1,0 +1,261 @@
+:: MML 5.106.1517, FUNCT_4:T94 (1961-2001), T118 (2552-2559), T122 (2667-2680).
+import base.relations;
+import base.subset;
+
+definition
+  let F be set;
+  private pred FunctionGraphDef: function_graph(F) means
+    (for p being object st p in F holds ex u, v being object st p = ordered_pair(u,v)) &
+    (for u, v, w being object st ordered_pair(u,v) in F & ordered_pair(u,w) in F
+      holds v = w);
+end;
+
+definition
+  let x be object;
+  let G be set;
+  private pred RowDef: has_row(x,G) means
+    ex t being object st ordered_pair(x,t) in G;
+end;
+
+:: FUNCT_4 D1. A row of G replaces the entire row of F at the same input.
+definition
+  let x, y be object;
+  let F, G be set;
+  private pred OverrideDef: override_edge(x,y,F,G) means
+    ordered_pair(x,y) in G or (ordered_pair(x,y) in F & not has_row(x,G));
+end;
+
+definition
+  let F, G, H, D be set;
+  private pred AgreementDef: agrees_on_override(F,G,H,D) means
+    for x, y being object st x in D holds
+      (override_edge(x,y,F,G) iff ordered_pair(x,y) in H);
+end;
+
+:: T94. H already records the result on D.
+theorem RestrictedOverride:
+  for F, G, H, D being set st
+    ((for p being object st p in F holds ex u, v being object st p = ordered_pair(u,v)) &
+     (for u, v, w being object st ordered_pair(u,v) in F & ordered_pair(u,w) in F
+       holds v = w)) &
+    ((for p being object st p in G holds ex u, v being object st p = ordered_pair(u,v)) &
+     (for u, v, w being object st ordered_pair(u,v) in G & ordered_pair(u,w) in G
+       holds v = w)) &
+    ((for p being object st p in H holds ex u, v being object st p = ordered_pair(u,v)) &
+     (for u, v, w being object st ordered_pair(u,v) in H & ordered_pair(u,w) in H
+       holds v = w)) &
+    (for x, y being object st x in D holds
+      ((ordered_pair(x,y) in G or (ordered_pair(x,y) in F &
+        not (ex t being object st ordered_pair(x,t) in G))) iff ordered_pair(x,y) in H))
+  holds for x, y being object st x in D holds
+    ((ordered_pair(x,y) in G or (ordered_pair(x,y) in H &
+      not (ex t being object st ordered_pair(x,t) in G))) iff
+     (ordered_pair(x,y) in G or (ordered_pair(x,y) in F &
+      not (ex t being object st ordered_pair(x,t) in G))))
+proof
+  Law: (for F, G, H, D being set st function_graph(F) & function_graph(G) &
+    function_graph(H) & agrees_on_override(F,G,H,D)
+    holds for x, y being object st x in D holds
+      (override_edge(x,y,H,G) iff override_edge(x,y,F,G)))
+  proof
+    let F, G, H, D be set;
+    assume Data: function_graph(F) & function_graph(G) & function_graph(H) &
+      agrees_on_override(F,G,H,D);
+    let x, y be object;
+    assume Inside: x in D;
+    Match: (for u, v being object st u in D holds
+      (override_edge(u,v,F,G) iff ordered_pair(u,v) in H))
+    proof
+      thus thesis by Data, AgreementDef;
+    end;
+    AtPoint: (x in D implies (override_edge(x,y,F,G) iff ordered_pair(x,y) in H))
+    proof
+      thus thesis by Match;
+    end;
+    Same: (override_edge(x,y,F,G) iff ordered_pair(x,y) in H)
+    proof
+      thus thesis by Inside, AtPoint;
+    end;
+    Replaced: (has_row(x,G) implies
+      (override_edge(x,y,H,G) iff override_edge(x,y,F,G)))
+    proof
+      assume Active: has_row(x,G);
+      thus thesis by Active, OverrideDef;
+    end;
+    Retained: (not has_row(x,G) implies
+      (override_edge(x,y,H,G) iff override_edge(x,y,F,G)))
+    proof
+      assume Missing: not has_row(x,G);
+      FromEdge: (ordered_pair(x,y) in G implies has_row(x,G))
+      proof
+        assume Edge: ordered_pair(x,y) in G;
+        Witness: (ex t being object st ordered_pair(x,t) in G)
+        proof
+          take y;
+          thus thesis by Edge;
+        end;
+        thus thesis by Witness, RowDef;
+      end;
+      NoEdge: (not ordered_pair(x,y) in G)
+      proof
+        thus thesis by Missing, FromEdge;
+      end;
+      Original: (ordered_pair(x,y) in F iff ordered_pair(x,y) in H)
+      proof
+        thus thesis by Same, Missing, NoEdge, OverrideDef;
+      end;
+      thus thesis by Original, OverrideDef;
+    end;
+    thus thesis by Replaced, Retained;
+  end;
+  thus thesis by Law, FunctionGraphDef, AgreementDef, OverrideDef, RowDef;
+end;
+
+definition
+  let G, H be set;
+  private pred SeparateDef: disjoint_domains(G,H) means
+    for x being object st has_row(x,G) holds not has_row(x,H);
+end;
+
+:: T118. The two updates may each replace rows of the original map.
+theorem DisjointOverridesCommute:
+  for F, G, H being set st
+    ((for p being object st p in F holds ex u, v being object st p = ordered_pair(u,v)) &
+     (for u, v, w being object st ordered_pair(u,v) in F & ordered_pair(u,w) in F
+       holds v = w)) &
+    ((for p being object st p in G holds ex u, v being object st p = ordered_pair(u,v)) &
+     (for u, v, w being object st ordered_pair(u,v) in G & ordered_pair(u,w) in G
+       holds v = w)) &
+    ((for p being object st p in H holds ex u, v being object st p = ordered_pair(u,v)) &
+     (for u, v, w being object st ordered_pair(u,v) in H & ordered_pair(u,w) in H
+       holds v = w)) &
+    (for x being object st (ex t being object st ordered_pair(x,t) in G)
+      holds not (ex t being object st ordered_pair(x,t) in H))
+  holds for x, y being object holds
+    ((ordered_pair(x,y) in H or
+      ((ordered_pair(x,y) in G or (ordered_pair(x,y) in F &
+        not (ex t being object st ordered_pair(x,t) in G))) &
+        not (ex t being object st ordered_pair(x,t) in H))) iff
+     (ordered_pair(x,y) in G or
+      ((ordered_pair(x,y) in H or (ordered_pair(x,y) in F &
+        not (ex t being object st ordered_pair(x,t) in H))) &
+        not (ex t being object st ordered_pair(x,t) in G))))
+proof
+  Law: (for F, G, H being set st function_graph(F) & function_graph(G) &
+    function_graph(H) & disjoint_domains(G,H)
+    holds for x, y being object holds
+      ((ordered_pair(x,y) in H or (override_edge(x,y,F,G) & not has_row(x,H))) iff
+       (ordered_pair(x,y) in G or (override_edge(x,y,F,H) & not has_row(x,G)))))
+  proof
+    let F, G, H be set;
+    assume Data: function_graph(F) & function_graph(G) & function_graph(H) &
+      disjoint_domains(G,H);
+    let x, y be object;
+    Separate: (for u being object st has_row(u,G) holds not has_row(u,H))
+    proof
+      thus thesis by Data, SeparateDef;
+    end;
+    AtInput: (has_row(x,G) implies not has_row(x,H))
+    proof
+      thus thesis by Separate;
+    end;
+    FromG: (ordered_pair(x,y) in G implies has_row(x,G))
+    proof
+      assume Edge: ordered_pair(x,y) in G;
+      Witness: (ex t being object st ordered_pair(x,t) in G)
+      proof
+        take y;
+        thus thesis by Edge;
+      end;
+      thus thesis by Witness, RowDef;
+    end;
+    FromH: (ordered_pair(x,y) in H implies has_row(x,H))
+    proof
+      assume Edge: ordered_pair(x,y) in H;
+      Witness: (ex t being object st ordered_pair(x,t) in H)
+      proof
+        take y;
+        thus thesis by Edge;
+      end;
+      thus thesis by Witness, RowDef;
+    end;
+    thus thesis by AtInput, FromG, FromH, OverrideDef;
+  end;
+  thus thesis by Law, FunctionGraphDef, SeparateDef, OverrideDef, RowDef;
+end;
+
+:: T122. Only the first small map needs protection against the larger update.
+theorem OverrideInclusion:
+  for F, G, P, Q being set st
+    ((for p being object st p in F holds ex u, v being object st p = ordered_pair(u,v)) &
+     (for u, v, w being object st ordered_pair(u,v) in F & ordered_pair(u,w) in F
+       holds v = w)) &
+    ((for p being object st p in G holds ex u, v being object st p = ordered_pair(u,v)) &
+     (for u, v, w being object st ordered_pair(u,v) in G & ordered_pair(u,w) in G
+       holds v = w)) &
+    ((for p being object st p in P holds ex u, v being object st p = ordered_pair(u,v)) &
+     (for u, v, w being object st ordered_pair(u,v) in P & ordered_pair(u,w) in P
+       holds v = w)) &
+    ((for p being object st p in Q holds ex u, v being object st p = ordered_pair(u,v)) &
+     (for u, v, w being object st ordered_pair(u,v) in Q & ordered_pair(u,w) in Q
+       holds v = w)) &
+    F c= P & G c= Q &
+    (for x being object st (ex t being object st ordered_pair(x,t) in F)
+      holds not (ex t being object st ordered_pair(x,t) in Q))
+  holds for x, y being object st
+    (ordered_pair(x,y) in G or (ordered_pair(x,y) in F &
+      not (ex t being object st ordered_pair(x,t) in G)))
+  holds (ordered_pair(x,y) in Q or (ordered_pair(x,y) in P &
+    not (ex t being object st ordered_pair(x,t) in Q)))
+proof
+  Law: (for F, G, P, Q being set st function_graph(F) & function_graph(G) &
+    function_graph(P) & function_graph(Q) & F c= P & G c= Q & disjoint_domains(F,Q)
+    holds for x, y being object st override_edge(x,y,F,G) holds override_edge(x,y,P,Q))
+  proof
+    let F, G, P, Q be set;
+    assume Data: function_graph(F) & function_graph(G) & function_graph(P) &
+      function_graph(Q) & F c= P & G c= Q & disjoint_domains(F,Q);
+    let x, y be object;
+    assume Small: override_edge(x,y,F,G);
+    Left: (for p being object st p in F holds p in P)
+    proof
+      thus thesis by Data, SubsetDef;
+    end;
+    Right: (for p being object st p in G holds p in Q)
+    proof
+      thus thesis by Data, SubsetDef;
+    end;
+    Separate: (for u being object st has_row(u,F) holds not has_row(u,Q))
+    proof
+      thus thesis by Data, SeparateDef;
+    end;
+    AtInput: (has_row(x,F) implies not has_row(x,Q))
+    proof
+      thus thesis by Separate;
+    end;
+    Keep: (ordered_pair(x,y) in F implies override_edge(x,y,P,Q))
+    proof
+      assume Edge: ordered_pair(x,y) in F;
+      Witness: (ex t being object st ordered_pair(x,t) in F)
+      proof
+        take y;
+        thus thesis by Edge;
+      end;
+      Row: (has_row(x,F))
+      proof
+        thus thesis by Witness, RowDef;
+      end;
+      Lift: (ordered_pair(x,y) in F implies ordered_pair(x,y) in P)
+      proof
+        thus thesis by Left;
+      end;
+      thus thesis by Edge, Lift, Row, AtInput, OverrideDef;
+    end;
+    Update: (ordered_pair(x,y) in G implies ordered_pair(x,y) in Q)
+    proof
+      thus thesis by Right;
+    end;
+    thus thesis by Small, Keep, Update, OverrideDef;
+  end;
+  thus thesis by Law, FunctionGraphDef, SeparateDef, OverrideDef, RowDef;
+end;

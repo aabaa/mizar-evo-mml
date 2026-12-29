@@ -1,0 +1,145 @@
+:: MML 5.106.1517, SETFAM_1 T13 and T14. Inclusions at every object.
+import base.subset;
+
+:: D2 and D3 quantify over opposite families.
+definition
+  let F, G be set;
+  private pred FinerDef: finer(F,G) means
+    for X being set st X in F holds ex Y being set st Y in G & X c= Y;
+end;
+
+definition
+  let G, F be set;
+  private pred CoarserDef: coarser(G,F) means
+    for Y being set st Y in G holds ex X being set st X in F & X c= Y;
+end;
+
+:: TARSKI D4 and SETFAM_1 D1, including the empty meet.
+definition
+  let p be object;
+  let F be set;
+  private pred UnionMemberDef: in_union(p,F) means
+    ex X being set st X in F & p in X;
+end;
+
+definition
+  let p be object;
+  let F be set;
+  private pred MeetMemberDef: in_meet(p,F) means
+    not F = {} & (for X being set st X in F holds p in X);
+end;
+
+:: A source member witnessing both incidence and containment at Y.
+definition
+  let p be object;
+  let F, Y be set;
+  private pred SupportDef: supported_at(p,F,Y) means
+    ex X being set st X in F & p in X & X c= Y;
+end;
+
+:: T13. Enlarge a witness for the point.
+theorem FinerUnionInclusion:
+  for F, G being set st finer(F,G) holds
+    for p being object st in_union(p,F) holds in_union(p,G)
+proof
+  let F, G be set;
+  assume Order: finer(F,G);
+  let p be object;
+  assume Member: in_union(p,F);
+  Bounds: (for X being set st X in F holds ex Y being set st Y in G & X c= Y)
+  proof
+    thus thesis by Order, FinerDef;
+  end;
+  Lift: (for X being set st X in F holds (p in X implies in_union(p,G)))
+  proof
+    let X be set;
+    assume Source: X in F;
+    assume Point: p in X;
+    Bound: (ex Y being set st Y in G & X c= Y)
+    proof
+      thus thesis by Source, Bounds;
+    end;
+    UseBound: (for Y being set st Y in G holds (X c= Y implies in_union(p,G)))
+    proof
+      let Y be set;
+      assume Target: Y in G;
+      assume Inclusion: X c= Y;
+      Inside: (p in Y)
+      proof
+        thus thesis by Point, Inclusion, SubsetDef;
+      end;
+      Witness: (ex Z being set st Z in G & p in Z)
+      proof
+        take Y;
+        thus thesis by Target, Inside;
+      end;
+      thus thesis by Witness, UnionMemberDef;
+    end;
+    thus thesis by Bound, UseBound;
+  end;
+  Origin: (ex X being set st X in F & p in X)
+  proof
+    thus thesis by Member, UnionMemberDef;
+  end;
+  thus thesis by Origin, Lift;
+end;
+
+:: T14. For each target, find a source containing the common point.
+theorem CoarserMeetInclusion:
+  for F, G being set st not G = {} & coarser(G,F) holds
+    for p being object st in_meet(p,F) holds in_meet(p,G)
+proof
+  let F, G be set;
+  assume Data: not G = {} & coarser(G,F);
+  let p be object;
+  assume Member: in_meet(p,F);
+  Common: (for X being set st X in F holds p in X)
+  proof
+    thus thesis by Member, MeetMemberDef;
+  end;
+  Bounds: (for Y being set st Y in G holds ex X being set st X in F & X c= Y)
+  proof
+    thus thesis by Data, CoarserDef;
+  end;
+  Supports: (for Y being set st Y in G holds supported_at(p,F,Y))
+  proof
+    let Y be set;
+    assume Target: Y in G;
+    Bound: (ex X being set st X in F & X c= Y)
+    proof
+      thus thesis by Target, Bounds;
+    end;
+    UseBound: (for X being set st X in F holds (X c= Y implies supported_at(p,F,Y)))
+    proof
+      let X be set;
+      assume Source: X in F;
+      assume Inclusion: X c= Y;
+      Inside: (p in X)
+      proof
+        thus thesis by Source, Common;
+      end;
+      Witness: (ex Z being set st Z in F & p in Z & Z c= Y)
+      proof
+        take X;
+        thus thesis by Source, Inside, Inclusion;
+      end;
+      thus thesis by Witness, SupportDef;
+    end;
+    thus thesis by Bound, UseBound;
+  end;
+  AllTargets: (for Y being set st Y in G holds p in Y)
+  proof
+    let Y be set;
+    assume Target: Y in G;
+    Supported: (supported_at(p,F,Y))
+    proof
+      thus thesis by Target, Supports;
+    end;
+    Through: (ex X being set st X in F & p in X & X c= Y)
+    proof
+      thus thesis by Supported, SupportDef;
+    end;
+    thus thesis by Through, SubsetDef;
+  end;
+  thus thesis by Data, AllTargets, MeetMemberDef;
+end;

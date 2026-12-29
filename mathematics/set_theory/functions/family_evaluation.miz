@@ -1,0 +1,294 @@
+:: MML 5.106.1517, FUNCT_6 T32-T34 (863-924).
+import base.relations;
+
+definition
+  let F be set;
+  private pred FunctionGraphDef: function_graph(F) means
+    (for p being object st p in F holds ex a, b being object st p = ordered_pair(a,b)) &
+    (for a, b, c being object st ordered_pair(a,b) in F & ordered_pair(a,c) in F
+      holds b = c);
+end;
+
+definition
+  let F be set;
+  private pred FamilyDef: function_family(F) means
+    function_graph(F) & (for R being set st R in graph_range(F) holds function_graph(R));
+end;
+
+definition
+  let x be object;
+  let R be set;
+  private pred DefinedDef: defined_at(x,R) means
+    ex v being object st ordered_pair(x,v) in R;
+end;
+
+definition
+  let x be object;
+  let F, R be set;
+  private pred IndexDef: at_indices(x,F,R) means
+    for i being object st ordered_pair(i,R) in F holds defined_at(x,R);
+end;
+
+:: D6 projects the restricted transposed graph. Keep a witness for
+:: the projection even when the condition on all indices is vacuous.
+definition
+  let x be object;
+  let F be set;
+  private pred DomainDef: in_tuple_domain(x,F) means
+    (ex R being set st R in graph_range(F) & defined_at(x,R)) &
+    (for R being set holds at_indices(x,F,R));
+end;
+
+:: T32. Recover an index of the specified range member.
+theorem TupleDomainElimination:
+  for F being set st
+    ((for p being object st p in F holds ex a, b being object st p = ordered_pair(a,b)) &
+     (for a, b, c being object st ordered_pair(a,b) in F & ordered_pair(a,c) in F
+       holds b = c)) &
+    (for R being set st R in graph_range(F) holds
+      (for p being object st p in R holds ex a, b being object st p = ordered_pair(a,b)) &
+      (for a, b, c being object st ordered_pair(a,b) in R & ordered_pair(a,c) in R
+        holds b = c))
+  holds for x being object st
+    (ex R being set st R in graph_range(F) & (ex v being object st ordered_pair(x,v) in R)) &
+    (for R being set holds for i being object st ordered_pair(i,R) in F holds
+      ex v being object st ordered_pair(x,v) in R)
+  holds for G being set st G in graph_range(F) holds ex v being object st ordered_pair(x,v) in G
+proof
+  Law: (for F being set st function_family(F)
+    holds for x being object st in_tuple_domain(x,F)
+    holds for G being set st G in graph_range(F) holds defined_at(x,G))
+  proof
+    let F be set;
+    assume Family: function_family(F);
+    let x be object;
+    assume Domain: in_tuple_domain(x,F);
+    let G be set;
+    assume Member: G in graph_range(F);
+    All: (for R being set holds at_indices(x,F,R))
+    proof
+      thus thesis by Domain, DomainDef;
+    end;
+    AtG: (at_indices(x,F,G))
+    proof
+      thus thesis by All;
+    end;
+    Found: (ex i being object st i in unordered_pair(i,i) & ordered_pair(i,G) in F)
+    proof
+      thus thesis by Member, GraphRangeDef, UnorderedPairDef;
+    end;
+    Apply: (for i being object st i in unordered_pair(i,i) holds
+      (ordered_pair(i,G) in F implies defined_at(x,G)))
+    proof
+      let i be object;
+      assume Guard: i in unordered_pair(i,i);
+      Entries: (for j being object st ordered_pair(j,G) in F holds defined_at(x,G))
+      proof
+        thus thesis by AtG, IndexDef;
+      end;
+      thus thesis by Entries;
+    end;
+    Witness: (ex K being set st K = G & defined_at(x,K))
+    proof
+      take G;
+      Defined: (defined_at(x,G))
+      proof
+        thus thesis by Found, Apply;
+      end;
+      thus thesis by Defined;
+    end;
+    thus thesis by Witness;
+  end;
+  thus thesis by Law, FamilyDef, FunctionGraphDef, DomainDef, IndexDef, DefinedDef;
+end;
+
+definition
+  let x be object;
+  let F be set;
+  private pred CommonDef: common_input(x,F) means
+    for R being set st R in graph_range(F) holds defined_at(x,R);
+end;
+
+:: T33. The outer G supplies an actual component, independently of R.
+theorem TupleDomainIntroduction:
+  for F being set st
+    ((for p being object st p in F holds ex a, b being object st p = ordered_pair(a,b)) &
+     (for a, b, c being object st ordered_pair(a,b) in F & ordered_pair(a,c) in F
+       holds b = c)) &
+    (for R being set st R in graph_range(F) holds
+      (for p being object st p in R holds ex a, b being object st p = ordered_pair(a,b)) &
+      (for a, b, c being object st ordered_pair(a,b) in R & ordered_pair(a,c) in R
+        holds b = c))
+  holds for G being set st G in graph_range(F) holds for x being object st
+    (for R being set st R in graph_range(F) holds ex v being object st ordered_pair(x,v) in R)
+  holds
+    (ex R being set st R in graph_range(F) & (ex v being object st ordered_pair(x,v) in R)) &
+    (for R being set holds for i being object st ordered_pair(i,R) in F holds
+      ex v being object st ordered_pair(x,v) in R)
+proof
+  Law: (for F being set st function_family(F)
+    holds for G being set st G in graph_range(F) holds for x being object st common_input(x,F)
+    holds in_tuple_domain(x,F))
+  proof
+    let F be set;
+    assume Family: function_family(F);
+    let G be set;
+    assume Member: G in graph_range(F);
+    let x be object;
+    assume Common: common_input(x,F);
+    Values: (for R being set st R in graph_range(F) holds defined_at(x,R))
+    proof
+      thus thesis by Common, CommonDef;
+    end;
+    Witness: (ex R being set st R in graph_range(F) & defined_at(x,R))
+    proof
+      take G;
+      AtG: (G in graph_range(F) implies defined_at(x,G))
+      proof
+        thus thesis by Values;
+      end;
+      thus thesis by Member, AtG;
+    end;
+    All: (for R being set holds at_indices(x,F,R))
+    proof
+      let R be set;
+      Entries: (for i being object st ordered_pair(i,R) in F holds defined_at(x,R))
+      proof
+        let i be object;
+        assume Entry: ordered_pair(i,R) in F;
+        Source: (ex j being object st ordered_pair(j,R) in F)
+        proof
+          take i;
+          thus thesis by Entry;
+        end;
+        InRange: (R in graph_range(F))
+        proof
+          thus thesis by Source, GraphRangeDef;
+        end;
+        AtR: (R in graph_range(F) implies defined_at(x,R))
+        proof
+          thus thesis by Values;
+        end;
+        thus thesis by InRange, AtR;
+      end;
+      thus thesis by Entries, IndexDef;
+    end;
+    thus thesis by Witness, All, DomainDef;
+  end;
+  thus thesis by Law, FamilyDef, FunctionGraphDef, CommonDef, DomainDef, IndexDef, DefinedDef;
+end;
+
+definition
+  let j, y, v be object;
+  let F be set;
+  private pred EntryDef: component_value(j,y,v,F) means
+    ex R being set st ordered_pair(j,R) in F & ordered_pair(y,v) in R;
+end;
+
+:: At an admissible y, H is the whole curried row of the restriction in D6.
+definition
+  let y be object;
+  let F, H be set;
+  private pred TupleDef: tuple_at(y,F,H) means
+    function_graph(H) & (for j, v being object holds
+      (ordered_pair(j,v) in H iff component_value(j,y,v,F)));
+end;
+
+definition
+  let x, y be object;
+  let G, H be set;
+  private pred SharedDef: shared_output(x,y,G,H) means
+    ex v being object st ordered_pair(y,v) in G & ordered_pair(x,v) in H;
+end;
+
+:: T34. A single output witnesses both evaluations.
+theorem TupleCoordinate:
+  for F being set st
+    ((for p being object st p in F holds ex a, b being object st p = ordered_pair(a,b)) &
+     (for a, b, c being object st ordered_pair(a,b) in F & ordered_pair(a,c) in F
+       holds b = c)) &
+    (for R being set st R in graph_range(F) holds
+      (for p being object st p in R holds ex a, b being object st p = ordered_pair(a,b)) &
+      (for a, b, c being object st ordered_pair(a,b) in R & ordered_pair(a,c) in R
+        holds b = c))
+  holds for G, H being set holds for x, y being object st
+    ordered_pair(x,G) in F &
+    ((ex R being set st R in graph_range(F) & (ex v being object st ordered_pair(y,v) in R)) &
+    (for R being set holds for i being object st ordered_pair(i,R) in F holds
+      ex v being object st ordered_pair(y,v) in R)) &
+    (((for p being object st p in H holds ex a, b being object st p = ordered_pair(a,b)) &
+     (for a, b, c being object st ordered_pair(a,b) in H & ordered_pair(a,c) in H
+       holds b = c)) &
+    (for j, v being object holds (ordered_pair(j,v) in H iff
+      (ex R being set st ordered_pair(j,R) in F & ordered_pair(y,v) in R))))
+  holds ex v being object st ordered_pair(y,v) in G & ordered_pair(x,v) in H
+proof
+  Law: (for F being set st function_family(F)
+    holds for G, H being set holds for x, y being object st
+      ordered_pair(x,G) in F & in_tuple_domain(y,F) & tuple_at(y,F,H)
+    holds shared_output(x,y,G,H))
+  proof
+    let F be set;
+    assume Family: function_family(F);
+    let G, H be set;
+    let x, y be object;
+    assume Data: ordered_pair(x,G) in F & in_tuple_domain(y,F) & tuple_at(y,F,H);
+    All: (for R being set holds at_indices(y,F,R))
+    proof
+      thus thesis by Data, DomainDef;
+    end;
+    AtG: (at_indices(y,F,G))
+    proof
+      thus thesis by All;
+    end;
+    Entries: (for i being object st ordered_pair(i,G) in F holds defined_at(y,G))
+    proof
+      thus thesis by AtG, IndexDef;
+    end;
+    AtX: (ordered_pair(x,G) in F implies defined_at(y,G))
+    proof
+      thus thesis by Entries;
+    end;
+    Defined: (defined_at(y,G))
+    proof
+      thus thesis by Data, AtX;
+    end;
+    Value: (ex v being object st v in unordered_pair(v,v) & ordered_pair(y,v) in G)
+    proof
+      thus thesis by Defined, DefinedDef, UnorderedPairDef;
+    end;
+    Row: (for j, v being object holds (ordered_pair(j,v) in H iff component_value(j,y,v,F)))
+    proof
+      thus thesis by Data, TupleDef;
+    end;
+    Transfer: (for v being object st v in unordered_pair(v,v) holds
+      (ordered_pair(y,v) in G implies shared_output(x,y,G,H)))
+    proof
+      let v be object;
+      assume Guard: v in unordered_pair(v,v);
+      assume Edge: ordered_pair(y,v) in G;
+      Via: (ex R being set st ordered_pair(x,R) in F & ordered_pair(y,v) in R)
+      proof
+        take G;
+        thus thesis by Data, Edge;
+      end;
+      Component: (component_value(x,y,v,F))
+      proof
+        thus thesis by Via, EntryDef;
+      end;
+      Coordinate: (ordered_pair(x,v) in H iff component_value(x,y,v,F))
+      proof
+        thus thesis by Row;
+      end;
+      Both: (ex w being object st ordered_pair(y,w) in G & ordered_pair(x,w) in H)
+      proof
+        take v;
+        thus thesis by Edge, Component, Coordinate;
+      end;
+      thus thesis by Both, SharedDef;
+    end;
+    thus thesis by Value, Transfer;
+  end;
+  thus thesis by Law, FamilyDef, FunctionGraphDef, DomainDef, IndexDef, DefinedDef,
+    TupleDef, EntryDef, SharedDef;
+end;

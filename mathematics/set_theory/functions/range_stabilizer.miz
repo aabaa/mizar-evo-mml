@@ -1,0 +1,194 @@
+:: MML 5.106.1517, FUNCT_1:T23 (765-779).
+import base.relations;
+
+definition
+  let F be set;
+  private pred FunctionGraphDef: function_graph(F) means
+    (for p being object st p in F holds ex u, v being object st p = ordered_pair(u,v)) &
+    (for u, v, w being object st ordered_pair(u,v) in F & ordered_pair(u,w) in F
+      holds v = w);
+end;
+
+definition
+  let y be object;
+  let G be set;
+  private pred DefinedDef: defined_at(y,G) means
+    ex v being object st ordered_pair(y,v) in G;
+end;
+
+definition
+  let x, z be object;
+  let F, G be set;
+  private pred PathDef: path(x,z,F,G) means
+    ex t being object st ordered_pair(x,t) in F & ordered_pair(t,z) in G;
+end;
+
+definition
+  let F, G be set;
+  private pred StabilizesDef: stabilizes(F,G) means
+    for x, z being object holds (path(x,z,F,G) iff ordered_pair(x,z) in F);
+  private pred FixedRowsDef: fixes_range(F,G) means
+    for y, z being object st y in graph_range(F) holds (ordered_pair(y,z) in G iff y = z);
+  private pred MatchDef: matches_range(F,G) means
+    for y being object holds (y in graph_range(F) iff defined_at(y,G));
+end;
+
+theorem RangeStabilizer:
+  for F, G being set st
+    ((for p being object st p in F holds ex u, v being object st p = ordered_pair(u,v)) &
+     (for u, v, w being object st ordered_pair(u,v) in F & ordered_pair(u,w) in F
+       holds v = w)) &
+    ((for p being object st p in G holds ex u, v being object st p = ordered_pair(u,v)) &
+     (for u, v, w being object st ordered_pair(u,v) in G & ordered_pair(u,w) in G
+       holds v = w)) &
+    (for y being object holds
+      (y in graph_range(F) iff (ex v being object st ordered_pair(y,v) in G))) &
+    (for x, z being object holds
+      ((ex t being object st ordered_pair(x,t) in F & ordered_pair(t,z) in G)
+        iff ordered_pair(x,z) in F))
+  holds for y, z being object holds
+    (ordered_pair(y,z) in G iff ((ex v being object st ordered_pair(y,v) in G) & y = z))
+proof
+  :: The restriction to the range is forced even if G has extra rows.
+  OnRange: (for F, G being set st function_graph(F) & stabilizes(F,G)
+    holds fixes_range(F,G))
+  proof
+    let F, G be set;
+    assume Data: function_graph(F) & stabilizes(F,G);
+    Rows: (for y, z being object st y in graph_range(F) holds (ordered_pair(y,z) in G iff y = z))
+    proof
+      let y, z be object;
+      assume Hit: y in graph_range(F);
+      Unique: (for u, v, w being object st ordered_pair(u,v) in F & ordered_pair(u,w) in F
+        holds v = w)
+      proof
+        thus thesis by Data, FunctionGraphDef;
+      end;
+      Composite: (for u, v being object holds (path(u,v,F,G) iff ordered_pair(u,v) in F))
+      proof
+        thus thesis by Data, StabilizesDef;
+      end;
+      Source: (ex x being object st x in unordered_pair(x,x) & ordered_pair(x,y) in F)
+      proof
+        thus thesis by Hit, GraphRangeDef, UnorderedPairDef;
+      end;
+      Row: (for x being object st x in unordered_pair(x,x) holds
+        (ordered_pair(x,y) in F implies (ordered_pair(y,z) in G iff y = z)))
+      proof
+        let x be object;
+        assume Point: x in unordered_pair(x,x);
+        assume First: ordered_pair(x,y) in F;
+        Forward: (ordered_pair(y,z) in G implies y = z)
+        proof
+          assume Second: ordered_pair(y,z) in G;
+          Via: (ex t being object st ordered_pair(x,t) in F & ordered_pair(t,z) in G)
+          proof
+            take y;
+            thus thesis by First, Second;
+          end;
+          Route: (path(x,z,F,G))
+          proof
+            thus thesis by Via, PathDef;
+          end;
+          AtZ: (path(x,z,F,G) iff ordered_pair(x,z) in F)
+          proof
+            thus thesis by Composite;
+          end;
+          Compare: (ordered_pair(x,y) in F & ordered_pair(x,z) in F implies y = z)
+          proof
+            thus thesis by Unique;
+          end;
+          thus thesis by First, Route, AtZ, Compare;
+        end;
+        :: Recover the path ending at y. Its intermediate value must be y.
+        AtY: (path(x,y,F,G) iff ordered_pair(x,y) in F)
+        proof
+          thus thesis by Composite;
+        end;
+        Return: (path(x,y,F,G))
+        proof
+          thus thesis by First, AtY;
+        end;
+        Middle: (ex t being object st t in unordered_pair(t,t) &
+          ordered_pair(x,t) in F & ordered_pair(t,y) in G)
+        proof
+          thus thesis by Return, PathDef, UnorderedPairDef;
+        end;
+        Identify: (for t being object st t in unordered_pair(t,t) holds
+          (ordered_pair(x,t) in F & ordered_pair(t,y) in G implies ordered_pair(y,y) in G))
+        proof
+          let t be object;
+          assume Token: t in unordered_pair(t,t);
+          assume Edges: ordered_pair(x,t) in F & ordered_pair(t,y) in G;
+          AtMiddle: (ordered_pair(x,y) in F & ordered_pair(x,t) in F implies y = t)
+          proof
+            thus thesis by Unique;
+          end;
+          Same: (y = t)
+          proof
+            thus thesis by First, Edges, AtMiddle;
+          end;
+          thus thesis by Same, Edges;
+        end;
+        Loop: (ordered_pair(y,y) in G)
+        proof
+          thus thesis by Middle, Identify;
+        end;
+        Backward: (y = z implies ordered_pair(y,z) in G)
+        proof
+          assume Equal: y = z;
+          thus thesis by Equal, Loop;
+        end;
+        thus thesis by Forward, Backward;
+      end;
+      thus thesis by Source, Row;
+    end;
+    thus thesis by Rows, FixedRowsDef;
+  end;
+
+  Law: (for F, G being set st function_graph(F) & function_graph(G) &
+    matches_range(F,G) & stabilizes(F,G)
+    holds for y, z being object holds (ordered_pair(y,z) in G iff (defined_at(y,G) & y = z)))
+  proof
+    let F, G be set;
+    assume Data: function_graph(F) & function_graph(G) & matches_range(F,G) & stabilizes(F,G);
+    let y, z be object;
+    Instance: (function_graph(F) & stabilizes(F,G) implies fixes_range(F,G))
+    proof
+      thus thesis by OnRange;
+    end;
+    Fixed: (fixes_range(F,G))
+    proof
+      thus thesis by Data, Instance;
+    end;
+    Restricted: (for u, v being object st u in graph_range(F)
+      holds (ordered_pair(u,v) in G iff u = v))
+    proof
+      thus thesis by Fixed, FixedRowsDef;
+    end;
+    AtRow: (y in graph_range(F) implies (ordered_pair(y,z) in G iff y = z))
+    proof
+      thus thesis by Restricted;
+    end;
+    Match: (for u being object holds (u in graph_range(F) iff defined_at(u,G)))
+    proof
+      thus thesis by Data, MatchDef;
+    end;
+    Domain: (y in graph_range(F) iff defined_at(y,G))
+    proof
+      thus thesis by Match;
+    end;
+    Locate: (ordered_pair(y,z) in G implies defined_at(y,G))
+    proof
+      assume Edge: ordered_pair(y,z) in G;
+      Witness: (ex v being object st ordered_pair(y,v) in G)
+      proof
+        take z;
+        thus thesis by Edge;
+      end;
+      thus thesis by Witness, DefinedDef;
+    end;
+    thus thesis by Locate, Domain, AtRow;
+  end;
+  thus thesis by Law, FunctionGraphDef, MatchDef, StabilizesDef, DefinedDef, PathDef;
+end;

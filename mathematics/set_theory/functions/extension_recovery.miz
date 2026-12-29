@@ -1,0 +1,596 @@
+:: MML 5.106.1517, FUNCT_2:T89, T90, T91 (1511-1605).
+import base.relations;
+import base.subset;
+
+definition
+  let F, X, Y be set;
+  private pred PartialDef: partial_map(F,X,Y) means
+    F c= cartesian_product(X,Y) &
+    (for u, v, w being object st ordered_pair(u,v) in F & ordered_pair(u,w) in F
+      holds v = w);
+end;
+
+definition
+  let u be object;
+  let F be set;
+  private pred DefinedDef: defined_at(u,F) means
+    ex v being object st ordered_pair(u,v) in F;
+end;
+
+definition
+  let H, X, Y be set;
+  private pred TotalDef: total_map(H,X,Y) means
+    partial_map(H,X,Y) & (for u being object st u in X holds defined_at(u,H));
+end;
+
+definition
+  let F, H be set;
+  private pred AgreeDef: agrees(F,H) means
+    for u, v, w being object st ordered_pair(u,v) in F & ordered_pair(u,w) in H
+      holds v = w;
+end;
+
+:: Test both extension classes on every total map on the same carriers.
+definition
+  let F, G, X, Y be set;
+  private pred SameDef: same_extensions(F,G,X,Y) means
+    for H being set st total_map(H,X,Y) holds (agrees(F,H) iff agrees(G,H));
+end;
+
+definition
+  let F, G, X, Y be set;
+  private pred TransferDef: transfers(F,G,X,Y) means
+    for H being set st total_map(H,X,Y) holds (agrees(F,H) implies agrees(G,H));
+end;
+
+definition
+  let G, F be set;
+  private pred DomainDef: domain_included(G,F) means
+    for u being object st defined_at(u,G) holds defined_at(u,F);
+end;
+
+definition
+  let Y be set;
+  private pred GuardDef: nonsingleton(Y) means
+    for y being object holds not Y = unordered_pair(y,y);
+end;
+
+definition
+  let G, F be set;
+  private pred EdgesDef: included(G,F) means
+    for x, b being object st ordered_pair(x,b) in G holds ordered_pair(x,b) in F;
+end;
+
+definition
+  let F, G be set;
+  private pred EqualDef: equal_graphs(F,G) means
+    for x, b being object holds (ordered_pair(x,b) in F iff ordered_pair(x,b) in G);
+end;
+
+:: The cut has a bound for all parameters, even if d is outside the target.
+definition
+  let x, y be object;
+  let F be set;
+  let d be object;
+  private pred RowDef: row(x,y,F,d) means
+    ordered_pair(x,y) in F or (not defined_at(x,F) & y = d);
+end;
+
+definition
+  let p be object;
+  let F be set;
+  let d be object;
+  private pred EntryDef: entry(p,F,d) means
+    ex x, y being object st row(x,y,F,d) & p = ordered_pair(x,y);
+end;
+
+definition
+  let B, F be set;
+  let d be object;
+  private func FillDef: fill(B,F,d) -> set means
+    for p being object holds p in it iff p in B & entry(p,F,d);
+end;
+
+theorem ExtensionRecovery:
+  for X, Y, F, G being set st
+    (F c= cartesian_product(X,Y) &
+     (for u, v, w being object st ordered_pair(u,v) in F & ordered_pair(u,w) in F
+       holds v = w)) &
+    (G c= cartesian_product(X,Y) &
+     (for u, v, w being object st ordered_pair(u,v) in G & ordered_pair(u,w) in G
+       holds v = w))
+  holds
+    (((for u being object st (ex v being object st ordered_pair(u,v) in G)
+         holds ex v being object st ordered_pair(u,v) in F) &
+      (for H being set st
+        (H c= cartesian_product(X,Y) &
+         (for u, v, w being object st ordered_pair(u,v) in H & ordered_pair(u,w) in H
+           holds v = w)) &
+        (for u being object st u in X holds ex v being object st ordered_pair(u,v) in H)
+       holds ((for u, v, w being object st ordered_pair(u,v) in F & ordered_pair(u,w) in H
+                 holds v = w) implies
+              (for u, v, w being object st ordered_pair(u,v) in G & ordered_pair(u,w) in H
+                 holds v = w))))
+     implies (for x, b being object st ordered_pair(x,b) in G holds ordered_pair(x,b) in F)) &
+    (((for H being set st
+        (H c= cartesian_product(X,Y) &
+         (for u, v, w being object st ordered_pair(u,v) in H & ordered_pair(u,w) in H
+           holds v = w)) &
+        (for u being object st u in X holds ex v being object st ordered_pair(u,v) in H)
+       holds ((for u, v, w being object st ordered_pair(u,v) in F & ordered_pair(u,w) in H
+                 holds v = w) implies
+              (for u, v, w being object st ordered_pair(u,v) in G & ordered_pair(u,w) in H
+                 holds v = w))) &
+      (for y being object holds not Y = unordered_pair(y,y)))
+     implies (for x, b being object st ordered_pair(x,b) in G holds ordered_pair(x,b) in F)) &
+    (((for y being object holds not Y = unordered_pair(y,y)) &
+      (for H being set st
+        (H c= cartesian_product(X,Y) &
+         (for u, v, w being object st ordered_pair(u,v) in H & ordered_pair(u,w) in H
+           holds v = w)) &
+        (for u being object st u in X holds ex v being object st ordered_pair(u,v) in H)
+       holds ((for u, v, w being object st ordered_pair(u,v) in F & ordered_pair(u,w) in H
+                 holds v = w) iff
+              (for u, v, w being object st ordered_pair(u,v) in G & ordered_pair(u,w) in H
+                 holds v = w))))
+     implies (for x, b being object holds (ordered_pair(x,b) in F iff ordered_pair(x,b) in G)))
+proof
+  :: Establish both totality and agreement before using extension inclusion.
+  Complete: (for X, Y, F being set holds for d being object st partial_map(F,X,Y) & d in Y
+    holds total_map(fill(cartesian_product(X,Y),F,d),X,Y) &
+      agrees(F,fill(cartesian_product(X,Y),F,d)))
+  proof
+    let X, Y, F be set;
+    let d be object;
+    assume Data: partial_map(F,X,Y) & d in Y;
+    Bound: (for p being object st p in F holds p in cartesian_product(X,Y))
+    proof
+      thus thesis by Data, PartialDef, SubsetDef;
+    end;
+    Single: (for u, v, w being object st ordered_pair(u,v) in F & ordered_pair(u,w) in F
+      holds v = w)
+    proof
+      thus thesis by Data, PartialDef;
+    end;
+    Read: (for u, v being object holds
+      (ordered_pair(u,v) in fill(cartesian_product(X,Y),F,d) iff
+        ordered_pair(u,v) in cartesian_product(X,Y) & row(u,v,F,d)))
+    proof
+      let u, v be object;
+      thus thesis by FillDef, EntryDef, OrderedPairDef, UnorderedPairDef;
+    end;
+    Used: (for u, v being object st ordered_pair(u,v) in F holds defined_at(u,F))
+    proof
+      let u, v be object;
+      assume Edge: ordered_pair(u,v) in F;
+      Found: (ex y being object st ordered_pair(u,y) in F)
+      proof
+        take v;
+        thus thesis by Edge;
+      end;
+      thus thesis by Found, DefinedDef;
+    end;
+    Coverage: (for u being object st u in X holds defined_at(u,fill(cartesian_product(X,Y),F,d)))
+    proof
+      let u be object;
+      assume Input: u in X;
+      Occupied: (defined_at(u,F) implies defined_at(u,fill(cartesian_product(X,Y),F,d)))
+      proof
+        assume Old: defined_at(u,F);
+        Value: (ex v being object st v in unordered_pair(v,v) & ordered_pair(u,v) in F)
+        proof
+          thus thesis by Old, DefinedDef, UnorderedPairDef;
+        end;
+        Keep: (for v being object st v in unordered_pair(v,v) holds
+          (ordered_pair(u,v) in F implies defined_at(u,fill(cartesian_product(X,Y),F,d))))
+        proof
+          let v be object;
+          assume Guard: v in unordered_pair(v,v);
+          assume Original: ordered_pair(u,v) in F;
+          Inside: (ordered_pair(u,v) in F implies ordered_pair(u,v) in cartesian_product(X,Y))
+          proof
+            thus thesis by Bound;
+          end;
+          Test: (ordered_pair(u,v) in fill(cartesian_product(X,Y),F,d) iff
+            ordered_pair(u,v) in cartesian_product(X,Y) & row(u,v,F,d))
+          proof
+            thus thesis by Read;
+          end;
+          Kept: (ordered_pair(u,v) in fill(cartesian_product(X,Y),F,d))
+          proof
+            thus thesis by Original, Inside, Test, RowDef;
+          end;
+          Present: (ex w being object st ordered_pair(u,w) in fill(cartesian_product(X,Y),F,d))
+          proof
+            take v;
+            thus thesis by Kept;
+          end;
+          thus thesis by Present, DefinedDef;
+        end;
+        thus thesis by Value, Keep;
+      end;
+      Vacant: (not defined_at(u,F) implies defined_at(u,fill(cartesian_product(X,Y),F,d)))
+      proof
+        assume Gap: not defined_at(u,F);
+        Allowed: (ordered_pair(u,d) in cartesian_product(X,Y))
+        proof
+          thus thesis by Input, Data, CartesianProductDef, OrderedPairDef, UnorderedPairDef;
+        end;
+        Test: (ordered_pair(u,d) in fill(cartesian_product(X,Y),F,d) iff
+          ordered_pair(u,d) in cartesian_product(X,Y) & row(u,d,F,d))
+        proof
+          thus thesis by Read;
+        end;
+        Present: (ex w being object st ordered_pair(u,w) in fill(cartesian_product(X,Y),F,d))
+        proof
+          take d;
+          thus thesis by Test, Gap, Allowed, RowDef;
+        end;
+        thus thesis by Present, DefinedDef;
+      end;
+      thus thesis by Occupied, Vacant;
+    end;
+    Consistent: (for u, v, w being object st ordered_pair(u,v) in F &
+      ordered_pair(u,w) in fill(cartesian_product(X,Y),F,d) holds v = w)
+    proof
+      let u, v, w be object;
+      assume Edges: ordered_pair(u,v) in F & ordered_pair(u,w) in fill(cartesian_product(X,Y),F,d);
+      Live: (ordered_pair(u,v) in F implies defined_at(u,F))
+      proof
+        thus thesis by Used;
+      end;
+      Test: (ordered_pair(u,w) in fill(cartesian_product(X,Y),F,d) iff
+        ordered_pair(u,w) in cartesian_product(X,Y) & row(u,w,F,d))
+      proof
+        thus thesis by Read;
+      end;
+      Compare: (ordered_pair(u,v) in F & ordered_pair(u,w) in F implies v = w)
+      proof
+        thus thesis by Single;
+      end;
+      Rule: (row(u,w,F,d))
+      proof
+        thus thesis by Edges, Test;
+      end;
+      Original: (ordered_pair(u,w) in F)
+      proof
+        thus thesis by Rule, RowDef, Edges, Live;
+      end;
+      thus thesis by Edges, Original, Compare;
+    end;
+    Unique: (for u, v, w being object st ordered_pair(u,v) in fill(cartesian_product(X,Y),F,d) &
+      ordered_pair(u,w) in fill(cartesian_product(X,Y),F,d) holds v = w)
+    proof
+      let u, v, w be object;
+      assume Edges: ordered_pair(u,v) in fill(cartesian_product(X,Y),F,d) &
+        ordered_pair(u,w) in fill(cartesian_product(X,Y),F,d);
+      First: (ordered_pair(u,v) in fill(cartesian_product(X,Y),F,d) iff
+        ordered_pair(u,v) in cartesian_product(X,Y) & row(u,v,F,d))
+      proof
+        thus thesis by Read;
+      end;
+      Second: (ordered_pair(u,w) in fill(cartesian_product(X,Y),F,d) iff
+        ordered_pair(u,w) in cartesian_product(X,Y) & row(u,w,F,d))
+      proof
+        thus thesis by Read;
+      end;
+      Rows: (row(u,v,F,d) & row(u,w,F,d))
+      proof
+        thus thesis by Edges, First, Second;
+      end;
+      FirstLive: (ordered_pair(u,v) in F implies defined_at(u,F))
+      proof
+        thus thesis by Used;
+      end;
+      SecondLive: (ordered_pair(u,w) in F implies defined_at(u,F))
+      proof
+        thus thesis by Used;
+      end;
+      Cases: ((ordered_pair(u,v) in F & ordered_pair(u,w) in F) or (v = d & w = d))
+      proof
+        thus thesis by Rows, RowDef, FirstLive, SecondLive;
+      end;
+      Old: (ordered_pair(u,v) in F & ordered_pair(u,w) in F implies v = w)
+      proof
+        thus thesis by Single;
+      end;
+      Same: (v = d & w = d implies v = w)
+      proof
+        thus thesis;
+      end;
+      thus thesis by Cases, Old, Same;
+    end;
+    Grid: (fill(cartesian_product(X,Y),F,d) c= cartesian_product(X,Y))
+    proof
+      thus thesis by SubsetDef, FillDef;
+    end;
+    Map: (partial_map(fill(cartesian_product(X,Y),F,d),X,Y))
+    proof
+      thus thesis by Grid, Unique, PartialDef;
+    end;
+    Total: (total_map(fill(cartesian_product(X,Y),F,d),X,Y))
+    proof
+      thus thesis by Map, Coverage, TotalDef;
+    end;
+    Compatible: (agrees(F,fill(cartesian_product(X,Y),F,d)))
+    proof
+      thus thesis by Consistent, AgreeDef;
+    end;
+    thus thesis by Total, Compatible;
+  end;
+
+  :: A missing edge forces a vacant row and forces every possible default to be b.
+  Recover: (for X, Y, F, G being set st partial_map(F,X,Y) & partial_map(G,X,Y) &
+    transfers(F,G,X,Y) & (domain_included(G,F) or nonsingleton(Y)) holds included(G,F))
+  proof
+    let X, Y, F, G be set;
+    assume Data: partial_map(F,X,Y) & partial_map(G,X,Y) &
+      transfers(F,G,X,Y) & (domain_included(G,F) or nonsingleton(Y));
+    Source: (partial_map(F,X,Y))
+    proof
+      thus thesis by Data;
+    end;
+    Target: (partial_map(G,X,Y))
+    proof
+      thus thesis by Data;
+    end;
+    GuardCases: (domain_included(G,F) or nonsingleton(Y))
+    proof
+      thus thesis by Data;
+    end;
+    Bound: (for p being object st p in G holds p in cartesian_product(X,Y))
+    proof
+      thus thesis by Target, PartialDef, SubsetDef;
+    end;
+    Transfer: (for H being set st total_map(H,X,Y) holds (agrees(F,H) implies agrees(G,H)))
+    proof
+      thus thesis by Data, TransferDef;
+    end;
+    Edges: (for x, b being object st ordered_pair(x,b) in G holds ordered_pair(x,b) in F)
+    proof
+      let x, b be object;
+      assume Edge: ordered_pair(x,b) in G;
+      Inside: (ordered_pair(x,b) in G implies ordered_pair(x,b) in cartesian_product(X,Y))
+      proof
+        thus thesis by Bound;
+      end;
+      Coordinates: (x in X & b in Y)
+      proof
+        thus thesis by Edge, Inside, CartesianProductDef, OrderedPairDef, UnorderedPairDef;
+      end;
+      Defaults: (for d being object st d in Y holds row(x,b,F,d))
+      proof
+        let d be object;
+        assume Allowed: d in Y;
+        Build: (partial_map(F,X,Y) & d in Y implies
+          total_map(fill(cartesian_product(X,Y),F,d),X,Y) &
+          agrees(F,fill(cartesian_product(X,Y),F,d)))
+        proof
+          thus thesis by Complete;
+        end;
+        Extension: (total_map(fill(cartesian_product(X,Y),F,d),X,Y) &
+          agrees(F,fill(cartesian_product(X,Y),F,d)))
+        proof
+          thus thesis by Source, Allowed, Build;
+        end;
+        Apply: (total_map(fill(cartesian_product(X,Y),F,d),X,Y) implies
+          (agrees(F,fill(cartesian_product(X,Y),F,d)) implies
+            agrees(G,fill(cartesian_product(X,Y),F,d))))
+        proof
+          thus thesis by Transfer;
+        end;
+        Match: (agrees(G,fill(cartesian_product(X,Y),F,d)))
+        proof
+          thus thesis by Extension, Apply;
+        end;
+        Compare: (for u, v, w being object st ordered_pair(u,v) in G &
+          ordered_pair(u,w) in fill(cartesian_product(X,Y),F,d) holds v = w)
+        proof
+          thus thesis by Match, AgreeDef;
+        end;
+        Coverage: (for u being object st u in X holds defined_at(u,fill(cartesian_product(X,Y),F,d)))
+        proof
+          thus thesis by Extension, TotalDef;
+        end;
+        AtInput: (x in X implies defined_at(x,fill(cartesian_product(X,Y),F,d)))
+        proof
+          thus thesis by Coverage;
+        end;
+        Live: (defined_at(x,fill(cartesian_product(X,Y),F,d)))
+        proof
+          thus thesis by Coordinates, AtInput;
+        end;
+        Value: (ex w being object st w in unordered_pair(w,w) &
+          ordered_pair(x,w) in fill(cartesian_product(X,Y),F,d))
+        proof
+          thus thesis by Live, DefinedDef, UnorderedPairDef;
+        end;
+        Identify: (for w being object st w in unordered_pair(w,w) holds
+          (ordered_pair(x,w) in fill(cartesian_product(X,Y),F,d) implies
+            ordered_pair(x,b) in fill(cartesian_product(X,Y),F,d)))
+        proof
+          let w be object;
+          assume Guard: w in unordered_pair(w,w);
+          assume Output: ordered_pair(x,w) in fill(cartesian_product(X,Y),F,d);
+          Instance: (ordered_pair(x,b) in G & ordered_pair(x,w) in fill(cartesian_product(X,Y),F,d)
+            implies b = w)
+          proof
+            thus thesis by Compare;
+          end;
+          Equal: (b = w)
+          proof
+            thus thesis by Instance, Edge, Output;
+          end;
+          thus thesis by Equal, Output;
+        end;
+        Forced: (ordered_pair(x,b) in fill(cartesian_product(X,Y),F,d))
+        proof
+          thus thesis by Value, Identify;
+        end;
+        thus thesis by Forced, FillDef, EntryDef, OrderedPairDef, UnorderedPairDef;
+      end;
+      :: T89 uses b itself as a possible default.
+      Covered: (domain_included(G,F) implies ordered_pair(x,b) in F)
+      proof
+        assume Domains: domain_included(G,F);
+        DomainLaw: (for u being object st defined_at(u,G) holds defined_at(u,F))
+        proof
+          thus thesis by Domains, DomainDef;
+        end;
+        AtInput: (defined_at(x,G) implies defined_at(x,F))
+        proof
+          thus thesis by DomainLaw;
+        end;
+        Witness: (ex v being object st ordered_pair(x,v) in G)
+        proof
+          take b;
+          thus thesis by Edge;
+        end;
+        Live: (defined_at(x,G))
+        proof
+          thus thesis by Witness, DefinedDef;
+        end;
+        Test: (b in Y implies row(x,b,F,b))
+        proof
+          thus thesis by Defaults;
+        end;
+        thus thesis by Coordinates, Test, RowDef, Live, AtInput;
+      end;
+      :: T90 obtains a singleton from the failure of inclusion.
+      Missing: (not ordered_pair(x,b) in F implies Y = unordered_pair(b,b))
+      proof
+        assume Absent: not ordered_pair(x,b) in F;
+        Members: (for d being object holds (d in Y iff d in unordered_pair(b,b)))
+        proof
+          let d be object;
+          Test: (d in Y implies row(x,b,F,d))
+          proof
+            thus thesis by Defaults;
+          end;
+          Only: (d in Y implies d = b)
+          proof
+            thus thesis by Test, RowDef, Absent;
+          end;
+          Back: (d = b implies d in Y)
+          proof
+            thus thesis by Coordinates;
+          end;
+          thus thesis by Only, Back, UnorderedPairDef;
+        end;
+        thus thesis by Members;
+      end;
+      Distinct: (nonsingleton(Y) implies not Y = unordered_pair(b,b))
+      proof
+        assume Many: nonsingleton(Y);
+        All: (for y being object holds not Y = unordered_pair(y,y))
+        proof
+          thus thesis by Many, GuardDef;
+        end;
+        thus thesis by All;
+      end;
+      thus thesis by GuardCases, Covered, Missing, Distinct;
+    end;
+    thus thesis by Edges, EdgesDef;
+  end;
+
+  Law: (for X, Y, F, G being set st partial_map(F,X,Y) & partial_map(G,X,Y)
+    holds ((domain_included(G,F) & transfers(F,G,X,Y)) implies included(G,F)) &
+      ((transfers(F,G,X,Y) & nonsingleton(Y)) implies included(G,F)) &
+      ((nonsingleton(Y) & same_extensions(F,G,X,Y)) implies equal_graphs(F,G)))
+  proof
+    let X, Y, F, G be set;
+    assume Maps: partial_map(F,X,Y) & partial_map(G,X,Y);
+    Direct: (partial_map(F,X,Y) & partial_map(G,X,Y) & transfers(F,G,X,Y) &
+      (domain_included(G,F) or nonsingleton(Y)) implies included(G,F))
+    proof
+      thus thesis by Recover;
+    end;
+    Reverse: (partial_map(G,X,Y) & partial_map(F,X,Y) & transfers(G,F,X,Y) &
+      (domain_included(F,G) or nonsingleton(Y)) implies included(F,G))
+    proof
+      thus thesis by Recover;
+    end;
+    ByDomain: (domain_included(G,F) & transfers(F,G,X,Y) implies included(G,F))
+    proof
+      thus thesis by Maps, Direct;
+    end;
+    ByTarget: (transfers(F,G,X,Y) & nonsingleton(Y) implies included(G,F))
+    proof
+      thus thesis by Maps, Direct;
+    end;
+    ByTargetReverse: (transfers(G,F,X,Y) & nonsingleton(Y) implies included(F,G))
+    proof
+      thus thesis by Maps, Reverse;
+    end;
+    :: T91 uses agreement tests in both directions at the same total map.
+    Equality: (nonsingleton(Y) & same_extensions(F,G,X,Y) implies equal_graphs(F,G))
+    proof
+      assume Hyp: nonsingleton(Y) & same_extensions(F,G,X,Y);
+      Tests: (for H being set st total_map(H,X,Y) holds (agrees(F,H) iff agrees(G,H)))
+      proof
+        thus thesis by Hyp, SameDef;
+      end;
+      Forward: (for H being set st total_map(H,X,Y) holds (agrees(F,H) implies agrees(G,H)))
+      proof
+        let H be set;
+        assume Map: total_map(H,X,Y);
+        Test: (total_map(H,X,Y) implies (agrees(F,H) iff agrees(G,H)))
+        proof
+          thus thesis by Tests;
+        end;
+        thus thesis by Map, Test;
+      end;
+      Backward: (for H being set st total_map(H,X,Y) holds (agrees(G,H) implies agrees(F,H)))
+      proof
+        let H be set;
+        assume Map: total_map(H,X,Y);
+        Test: (total_map(H,X,Y) implies (agrees(F,H) iff agrees(G,H)))
+        proof
+          thus thesis by Tests;
+        end;
+        thus thesis by Map, Test;
+      end;
+      FG: (transfers(F,G,X,Y))
+      proof
+        thus thesis by Forward, TransferDef;
+      end;
+      GF: (transfers(G,F,X,Y))
+      proof
+        thus thesis by Backward, TransferDef;
+      end;
+      ContainsG: (included(G,F))
+      proof
+        thus thesis by Hyp, ByTarget, FG;
+      end;
+      ContainsF: (included(F,G))
+      proof
+        thus thesis by Hyp, ByTargetReverse, GF;
+      end;
+      FromG: (for x, b being object st ordered_pair(x,b) in G holds ordered_pair(x,b) in F)
+      proof
+        thus thesis by ContainsG, EdgesDef;
+      end;
+      FromF: (for x, b being object st ordered_pair(x,b) in F holds ordered_pair(x,b) in G)
+      proof
+        thus thesis by ContainsF, EdgesDef;
+      end;
+      Pointwise: (for x, b being object holds (ordered_pair(x,b) in F iff ordered_pair(x,b) in G))
+      proof
+        let x, b be object;
+        Left: (ordered_pair(x,b) in F implies ordered_pair(x,b) in G)
+        proof
+          thus thesis by FromF;
+        end;
+        Right: (ordered_pair(x,b) in G implies ordered_pair(x,b) in F)
+        proof
+          thus thesis by FromG;
+        end;
+        thus thesis by Left, Right;
+      end;
+      thus thesis by Pointwise, EqualDef;
+    end;
+    thus thesis by ByDomain, ByTarget, Equality;
+  end;
+  thus thesis by Law, PartialDef, DefinedDef, TotalDef, AgreeDef, TransferDef,
+    DomainDef, GuardDef, EdgesDef, SameDef, EqualDef;
+end;

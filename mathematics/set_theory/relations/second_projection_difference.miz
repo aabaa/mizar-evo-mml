@@ -1,0 +1,74 @@
+:: MML 5.106.1517, XTUPLE_0:T30 (732-739), in membership form.
+:: A change in the second projection requires a changed pair ending at y.
+import base.relations;
+
+:: Private shorthand for the existential conclusion shared by both cases.
+definition
+  let y be object;
+  let X, Y be set;
+  private pred ChangedPairDef: changed_pair_at(y,X,Y) means
+    ex x being object st not (ordered_pair(x,y) in X iff ordered_pair(x,y) in Y);
+end;
+
+theorem SecondProjectionSymmetricDifference:
+  for X, Y being set holds
+    for y being object st not (y in graph_range(X) iff y in graph_range(Y))
+    holds ex x being object st not (ordered_pair(x,y) in X iff ordered_pair(x,y) in Y)
+proof
+  let X, Y be set;
+  let y be object;
+  assume Changed: not (y in graph_range(X) iff y in graph_range(Y));
+  :: Every source of y in either set works. The singleton guard admits all x.
+  Lift: (for x being object st x in unordered_pair(x,x) holds
+    ((ordered_pair(x,y) in X or ordered_pair(x,y) in Y) implies changed_pair_at(y,X,Y)))
+  proof
+    let x be object;
+    assume Point: x in unordered_pair(x,x);
+    assume Present: ordered_pair(x,y) in X or ordered_pair(x,y) in Y;
+    Shared: ((ordered_pair(x,y) in X & ordered_pair(x,y) in Y) implies
+      (y in graph_range(X) & y in graph_range(Y)))
+    proof
+      assume Both: ordered_pair(x,y) in X & ordered_pair(x,y) in Y;
+      Left: (ex t being object st ordered_pair(t,y) in X)
+      proof
+        take x;
+        thus thesis by Both;
+      end;
+      Right: (ex t being object st ordered_pair(t,y) in Y)
+      proof
+        take x;
+        thus thesis by Both;
+      end;
+      thus thesis by Left, Right, GraphRangeDef;
+    end;
+    Witness: (ex u being object st not (ordered_pair(u,y) in X iff ordered_pair(u,y) in Y))
+    proof
+      take x;
+      thus thesis by Present, Shared, Changed;
+    end;
+    thus thesis by Witness, ChangedPairDef;
+  end;
+  FromX: (y in graph_range(X) implies changed_pair_at(y,X,Y))
+  proof
+    assume Hit: y in graph_range(X);
+    Source: (ex x being object st x in unordered_pair(x,x) & ordered_pair(x,y) in X)
+    proof
+      thus thesis by Hit, GraphRangeDef, UnorderedPairDef;
+    end;
+    thus thesis by Source, Lift;
+  end;
+  FromY: (y in graph_range(Y) implies changed_pair_at(y,X,Y))
+  proof
+    assume Hit: y in graph_range(Y);
+    Source: (ex x being object st x in unordered_pair(x,x) & ordered_pair(x,y) in Y)
+    proof
+      thus thesis by Hit, GraphRangeDef, UnorderedPairDef;
+    end;
+    thus thesis by Source, Lift;
+  end;
+  Result: (changed_pair_at(y,X,Y))
+  proof
+    thus thesis by Changed, FromX, FromY;
+  end;
+  thus thesis by Result, ChangedPairDef;
+end;

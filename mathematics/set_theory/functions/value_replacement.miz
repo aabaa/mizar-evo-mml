@@ -1,0 +1,213 @@
+:: MML 5.106.1517, FUNCT_4:T99 (2107-2113), T100 (2115-2138),
+:: T101 (2140-2156), T104 (2176-2206).
+import base.relations;
+
+definition
+  let F be set;
+  private pred FunctionGraphDef: function_graph(F) means
+    (for p being object st p in F holds ex a, b being object st p = ordered_pair(a,b)) &
+    (for a, b, c being object st ordered_pair(a,b) in F & ordered_pair(a,c) in F
+      holds b = c);
+end;
+
+:: D5. The composite of F with the singleton map x to y supplies this row.
+definition
+  let u, x, y be object;
+  let F be set;
+  private pred CompositeRowDef: composite_row(u,x,y,F) means
+    ex t being object st ordered_pair(u,x) in F & t = y;
+end;
+
+:: D1 gives the composite priority over F.
+definition
+  let u, v, x, y be object;
+  let F be set;
+  private pred ReplacementDef: replacement_edge(u,v,x,y,F) means
+    (ordered_pair(u,x) in F & v = y) or
+    (ordered_pair(u,v) in F & not composite_row(u,x,y,F));
+end;
+
+definition
+  let u be object;
+  let F be set;
+  private pred SourceDef: has_value(u,F) means
+    ex v being object st ordered_pair(u,v) in F;
+end;
+
+:: T99. The new domain is the union of the composite and original domains.
+theorem ReplacementDomain:
+  for F being set st
+    (for p being object st p in F holds ex a, b being object st p = ordered_pair(a,b)) &
+    (for a, b, c being object st ordered_pair(a,b) in F & ordered_pair(a,c) in F
+      holds b = c)
+  holds for x, y, u being object holds
+    (((ex t being object st ordered_pair(u,x) in F & t = y) or
+      (ex v being object st ordered_pair(u,v) in F)) iff
+     (ex v being object st ordered_pair(u,v) in F))
+proof
+  Law: (for F being set st function_graph(F) holds for x, y, u being object holds
+    ((composite_row(u,x,y,F) or has_value(u,F)) iff has_value(u,F)))
+  proof
+    let F be set;
+    assume Map: function_graph(F);
+    let x, y, u be object;
+    Included: (composite_row(u,x,y,F) implies has_value(u,F))
+    proof
+      assume Active: composite_row(u,x,y,F);
+      Witness: (ex t being object st t in unordered_pair(t,t) &
+        (ordered_pair(u,x) in F & t = y))
+      proof
+        thus thesis by Active, CompositeRowDef, UnorderedPairDef;
+      end;
+      Original: (for t being object st t in unordered_pair(t,t) holds
+        ((ordered_pair(u,x) in F & t = y) implies has_value(u,F)))
+      proof
+        let t be object;
+        assume Point: t in unordered_pair(t,t);
+        assume Edge: ordered_pair(u,x) in F & t = y;
+        Row: (ex v being object st ordered_pair(u,v) in F)
+        proof
+          take x;
+          thus thesis by Edge;
+        end;
+        thus thesis by Row, SourceDef;
+      end;
+      thus thesis by Witness, Original;
+    end;
+    thus thesis by Included;
+  end;
+  thus thesis by Law, FunctionGraphDef, CompositeRowDef, SourceDef;
+end;
+
+:: T100. A row that could return x from F is already masked.
+theorem ReplacementExcludesOldValue:
+  for F being set st
+    (for p being object st p in F holds ex a, b being object st p = ordered_pair(a,b)) &
+    (for a, b, c being object st ordered_pair(a,b) in F & ordered_pair(a,c) in F
+      holds b = c)
+  holds for x, y being object st x <> y holds for u being object holds
+    not ((ordered_pair(u,x) in F & x = y) or
+      (ordered_pair(u,x) in F & not (ex t being object st ordered_pair(u,x) in F & t = y)))
+proof
+  Law: (for F being set st function_graph(F) holds
+    for x, y being object st x <> y holds for u being object holds
+      not replacement_edge(u,x,x,y,F))
+  proof
+    let F be set;
+    assume Map: function_graph(F);
+    let x, y be object;
+    assume Distinct: x <> y;
+    let u be object;
+    Mask: (ordered_pair(u,x) in F implies composite_row(u,x,y,F))
+    proof
+      assume Old: ordered_pair(u,x) in F;
+      Row: (ex t being object st ordered_pair(u,x) in F & t = y)
+      proof
+        take y;
+        thus thesis by Old;
+      end;
+      thus thesis by Row, CompositeRowDef;
+    end;
+    thus thesis by Distinct, Mask, ReplacementDef;
+  end;
+  thus thesis by Law, FunctionGraphDef, ReplacementDef, CompositeRowDef;
+end;
+
+definition
+  let x, y be object;
+  let F be set;
+  private pred AttainedDef: replacement_attained(x,y,F) means
+    ex u being object st replacement_edge(u,y,x,y,F);
+end;
+
+:: T101. The same input that attained x now attains y.
+theorem ReplacementAttainsNewValue:
+  for F being set st
+    (for p being object st p in F holds ex a, b being object st p = ordered_pair(a,b)) &
+    (for a, b, c being object st ordered_pair(a,b) in F & ordered_pair(a,c) in F
+      holds b = c)
+  holds for x, y being object st x in graph_range(F) holds
+    ex u being object st ((ordered_pair(u,x) in F & y = y) or
+      (ordered_pair(u,y) in F & not (ex t being object st ordered_pair(u,x) in F & t = y)))
+proof
+  Law: (for F being set st function_graph(F) holds
+    for x, y being object st x in graph_range(F) holds replacement_attained(x,y,F))
+  proof
+    let F be set;
+    assume Map: function_graph(F);
+    let x, y be object;
+    assume Hit: x in graph_range(F);
+    Source: (ex u being object st u in unordered_pair(u,u) & ordered_pair(u,x) in F)
+    proof
+      thus thesis by Hit, GraphRangeDef, UnorderedPairDef;
+    end;
+    Transfer: (for u being object st u in unordered_pair(u,u) holds
+      (ordered_pair(u,x) in F implies replacement_attained(x,y,F)))
+    proof
+      let u be object;
+      assume Point: u in unordered_pair(u,u);
+      assume Old: ordered_pair(u,x) in F;
+      New: (ex a being object st replacement_edge(a,y,x,y,F))
+      proof
+        take u;
+        thus thesis by Old, ReplacementDef;
+      end;
+      thus thesis by New, AttainedDef;
+    end;
+    thus thesis by Source, Transfer;
+  end;
+  thus thesis by Law, FunctionGraphDef, AttainedDef, ReplacementDef, CompositeRowDef;
+end;
+
+:: T104. An output other than y must come from an unmasked row.
+theorem ReplacementRangeBound:
+  for F being set st
+    (for p being object st p in F holds ex a, b being object st p = ordered_pair(a,b)) &
+    (for a, b, c being object st ordered_pair(a,b) in F & ordered_pair(a,c) in F
+      holds b = c)
+  holds for x, y, u, v being object st
+    ((ordered_pair(u,x) in F & v = y) or
+     (ordered_pair(u,v) in F & not (ex t being object st ordered_pair(u,x) in F & t = y)))
+  holds ((v in graph_range(F) & v <> x) or v = y)
+proof
+  Law: (for F being set st function_graph(F) holds
+    for x, y, u, v being object st replacement_edge(u,v,x,y,F)
+    holds ((v in graph_range(F) & v <> x) or v = y))
+  proof
+    let F be set;
+    assume Map: function_graph(F);
+    let x, y, u, v be object;
+    assume Output: replacement_edge(u,v,x,y,F);
+    Retained: ((ordered_pair(u,v) in F & not composite_row(u,x,y,F)) implies
+      (v in graph_range(F) & v <> x))
+    proof
+      assume Kept: ordered_pair(u,v) in F & not composite_row(u,x,y,F);
+      Origin: (ex a being object st ordered_pair(a,v) in F)
+      proof
+        take u;
+        thus thesis by Kept;
+      end;
+      OldRange: (v in graph_range(F))
+      proof
+        thus thesis by Origin, GraphRangeDef;
+      end;
+      Mask: (v = x implies composite_row(u,x,y,F))
+      proof
+        assume Same: v = x;
+        Pair: (ordered_pair(u,v) = ordered_pair(u,x))
+        proof
+          thus thesis by Same;
+        end;
+        Row: (ex t being object st ordered_pair(u,x) in F & t = y)
+        proof
+          take y;
+          thus thesis by Kept, Pair;
+        end;
+        thus thesis by Row, CompositeRowDef;
+      end;
+      thus thesis by Kept, OldRange, Mask;
+    end;
+    thus thesis by Output, Retained, ReplacementDef;
+  end;
+  thus thesis by Law, FunctionGraphDef, ReplacementDef, CompositeRowDef;
+end;

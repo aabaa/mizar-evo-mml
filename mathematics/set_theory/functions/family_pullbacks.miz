@@ -1,0 +1,200 @@
+:: MML 5.106.1517, FUNCT_3 T16 (371-389) and T27 (667-687).
+import base.relations;
+
+definition
+  let F be set;
+  private pred FunctionGraphDef: function_graph(F) means
+    (for p being object st p in F holds ex a, b being object st p = ordered_pair(a,b)) &
+    (for a, b, c being object st ordered_pair(a,b) in F & ordered_pair(a,c) in F
+      holds b = c);
+end;
+
+definition
+  let v be object;
+  let F, X be set;
+  private pred ImageDef: in_image(v,F,X) means
+    ex u being object st u in X & ordered_pair(u,v) in F;
+end;
+
+definition
+  let u be object;
+  let F, Y be set;
+  private pred PreimageDef: in_preimage(u,F,Y) means
+    ex v being object st v in Y & ordered_pair(u,v) in F;
+end;
+
+definition
+  let F, B, X, Y be set;
+  private pred DirectDef: direct_selection(F,B,X,Y) means
+    Y in B &
+    (for u being object st u in X holds ex v being object st ordered_pair(u,v) in F) &
+    (for v being object holds (v in Y iff in_image(v,F,X)));
+end;
+
+:: D1. Test every X in the domain of the image map whose image belongs to B.
+theorem UnionOfImagePullback:
+  for F, B being set st
+    (for p being object st p in F holds ex a, b being object st p = ordered_pair(a,b)) &
+    (for a, b, c being object st ordered_pair(a,b) in F & ordered_pair(a,c) in F
+      holds b = c)
+  holds for X, Y being set st Y in B &
+    (for u being object st u in X holds ex v being object st ordered_pair(u,v) in F) &
+    (for v being object holds
+      (v in Y iff (ex u being object st u in X & ordered_pair(u,v) in F)))
+  holds for x being object st x in X holds
+    ex Z being set st Z in B & (ex y being object st y in Z & ordered_pair(x,y) in F)
+proof
+  Law: (for F, B being set st function_graph(F)
+    holds for X, Y being set st direct_selection(F,B,X,Y)
+    holds for x being object st x in X holds
+      ex Z being set st Z in B & in_preimage(x,F,Z))
+  proof
+    let F, B be set;
+    assume Map: function_graph(F);
+    let X, Y be set;
+    assume Selected: direct_selection(F,B,X,Y);
+    let x be object;
+    assume Point: x in X;
+    Domain: (for u being object st u in X holds ex v being object st ordered_pair(u,v) in F)
+    proof
+      thus thesis by Selected, DirectDef;
+    end;
+    Defined: (ex v being object st ordered_pair(x,v) in F)
+    proof
+      thus thesis by Domain, Point;
+    end;
+    Value: (for v being object holds (v in Y iff in_image(v,F,X)))
+    proof
+      thus thesis by Selected, DirectDef;
+    end;
+    Found: (ex y being object st y in unordered_pair(y,y) & ordered_pair(x,y) in F)
+    proof
+      thus thesis by Defined, UnorderedPairDef;
+    end;
+    Lift: (for y being object st y in unordered_pair(y,y) holds
+      (ordered_pair(x,y) in F implies in_preimage(x,F,Y)))
+    proof
+      let y be object;
+      assume Member: y in unordered_pair(y,y);
+      assume Edge: ordered_pair(x,y) in F;
+      Source: (ex t being object st t in X & ordered_pair(t,y) in F)
+      proof
+        take x;
+        thus thesis by Point, Edge;
+      end;
+      Reached: (in_image(y,F,X))
+      proof
+        thus thesis by Source, ImageDef;
+      end;
+      AtPoint: (y in Y iff in_image(y,F,X))
+      proof
+        thus thesis by Value;
+      end;
+      Target: (y in Y)
+      proof
+        thus thesis by AtPoint, Reached;
+      end;
+      Witness: (ex t being object st t in Y & ordered_pair(x,t) in F)
+      proof
+        take y;
+        thus thesis by Target, Edge;
+      end;
+      thus thesis by Witness, PreimageDef;
+    end;
+    Hit: (in_preimage(x,F,Y))
+    proof
+      thus thesis by Found, Lift;
+    end;
+    take Y;
+    thus thesis by Selected, DirectDef, Hit;
+  end;
+  thus thesis by Law, FunctionGraphDef, DirectDef, ImageDef, PreimageDef;
+end;
+
+definition
+  let F, A, Y, X be set;
+  private pred InverseDef: inverse_selection(F,A,Y,X) means
+    X in A &
+    (for v being object st v in Y holds v in graph_range(F)) &
+    (for u being object holds (u in X iff in_preimage(u,F,Y)));
+end;
+
+:: D2. Test every Y in the domain of the preimage map whose preimage belongs to A.
+theorem UnionOfPreimagePullback:
+  for F, A being set st
+    (for p being object st p in F holds ex a, b being object st p = ordered_pair(a,b)) &
+    (for a, b, c being object st ordered_pair(a,b) in F & ordered_pair(a,c) in F
+      holds b = c)
+  holds for Y, X being set st X in A &
+    (for v being object st v in Y holds v in graph_range(F)) &
+    (for u being object holds
+      (u in X iff (ex v being object st v in Y & ordered_pair(u,v) in F)))
+  holds for y being object st y in Y holds
+    ex Z being set st Z in A & (ex x being object st x in Z & ordered_pair(x,y) in F)
+proof
+  Law: (for F, A being set st function_graph(F)
+    holds for Y, X being set st inverse_selection(F,A,Y,X)
+    holds for y being object st y in Y holds
+      ex Z being set st Z in A & in_image(y,F,Z))
+  proof
+    let F, A be set;
+    assume Map: function_graph(F);
+    let Y, X be set;
+    assume Selected: inverse_selection(F,A,Y,X);
+    let y be object;
+    assume Point: y in Y;
+    Range: (for v being object st v in Y holds v in graph_range(F))
+    proof
+      thus thesis by Selected, InverseDef;
+    end;
+    InRange: (y in graph_range(F))
+    proof
+      thus thesis by Point, Range;
+    end;
+    Value: (for u being object holds (u in X iff in_preimage(u,F,Y)))
+    proof
+      thus thesis by Selected, InverseDef;
+    end;
+    Found: (ex x being object st x in unordered_pair(x,x) & ordered_pair(x,y) in F)
+    proof
+      thus thesis by InRange, GraphRangeDef, UnorderedPairDef;
+    end;
+    Lift: (for x being object st x in unordered_pair(x,x) holds
+      (ordered_pair(x,y) in F implies in_image(y,F,X)))
+    proof
+      let x be object;
+      assume Member: x in unordered_pair(x,x);
+      assume Edge: ordered_pair(x,y) in F;
+      Target: (ex t being object st t in Y & ordered_pair(x,t) in F)
+      proof
+        take y;
+        thus thesis by Point, Edge;
+      end;
+      Reached: (in_preimage(x,F,Y))
+      proof
+        thus thesis by Target, PreimageDef;
+      end;
+      AtPoint: (x in X iff in_preimage(x,F,Y))
+      proof
+        thus thesis by Value;
+      end;
+      Source: (x in X)
+      proof
+        thus thesis by AtPoint, Reached;
+      end;
+      Witness: (ex t being object st t in X & ordered_pair(t,y) in F)
+      proof
+        take x;
+        thus thesis by Source, Edge;
+      end;
+      thus thesis by Witness, ImageDef;
+    end;
+    Hit: (in_image(y,F,X))
+    proof
+      thus thesis by Found, Lift;
+    end;
+    take X;
+    thus thesis by Selected, InverseDef, Hit;
+  end;
+  thus thesis by Law, FunctionGraphDef, InverseDef, ImageDef, PreimageDef;
+end;

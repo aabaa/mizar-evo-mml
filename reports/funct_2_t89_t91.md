@@ -1,6 +1,7 @@
 # Recovering a partial function from its total extensions
 
-**FUNCT_2 T89–T91 · Hand derivation only.** If g contains an edge missing
+**FUNCT_2 T89–T91 · [Isolated comparison passed](#isolated-comparison).**
+If g contains an edge missing
 from f, we can exhibit a total extension of f that disagrees with g at
 that input, unless the input is vacant in f and Y has just one element.
 
@@ -131,6 +132,45 @@ Among 8,296 ordered partial-map pairs, the hypotheses held in 1,360,
 held in those cases. Removing the guards gave 183 inclusion failures and
 294 equality failures, all with singleton targets.
 
-The [fixed comparator](https://github.com/aabaa/mizar-evo/blob/b909a5faba5cb31877c17e0d6f6359db3972eb55/crates/mizar-build/src/planner.rs#L948-L955)
-invokes Cargo metadata. This task ran neither the comparator nor Cargo
-during #851. No machine acceptance, new axiom, pin change or coverage credit.
+## Isolated comparison
+
+The original #51 derivation at `795f865` was hand work only.
+[ExtensionRecovery](../mathematics/set_theory/functions/extension_recovery.miz#L94-L136)
+checks one conjunction. Its three implications start at lines 103, 115 and
+126. D5 excludes every candidate except a total map on X,Y from **both**
+families. On every such H, inclusion therefore tests implication between
+the two agreement predicates and equality tests equivalence.
+
+[Complete](../mathematics/set_theory/functions/extension_recovery.miz#L139-L320)
+filters X × Y with a private bounded membership definition. It proves
+coverage, single-valuedness and agreement for each d ∈ Y.
+[Recover](../mathematics/set_theory/functions/extension_recovery.miz#L323-L494)
+starts with a g-edge, so even the first default needs no inhabitance
+hypothesis. If the edge is missing, every d ∈ Y equals b, and b ∈ Y
+gives the reverse inclusion in the singleton test.
+[T91](../mathematics/set_theory/functions/extension_recovery.miz#L525-L594)
+applies recovery in both directions. No completion or earlier theorem
+is supplied as a premise.
+
+The [fixed inputs](funct_2_t32_t34.md#isolated-comparison-evidence) matched
+the prior SHA-256 manifest. Only `base.relations` and `base.subset` were
+imported. Comparator `b909a5faba5cb31877c17e0d6f6359db3972eb55` ran
+`mizar verify --locked --offline --message-format json` on CPU 6 with
+one job, 55 CPU seconds, 59 wall seconds and 2 GiB address space per
+attempt. Each had fresh input, home, Cargo home, target and scratch paths.
+
+| Attempt | Exit and JSON result | Wall seconds | Input SHA-256 |
+| --- | --- | ---: | --- |
+| 01 | 1 · `kernel.theorem.unproved` | 0.57 | `863583a684d2274962a4d11427bfb858c733e91862c4eb67130f68730648d5f2` |
+| 02 | 0 · `success: true` | 0.61 | `fdbc20af2c0757cc423c453cd0cff7a9452bbb6bcf87c9eaab8860a4da76e2f5` |
+
+The diagnostic gave no step. Several inferences exceeded the
+[six-atom Boolean check](https://github.com/aabaa/mizar-evo/blob/b909a5faba5cb31877c17e0d6f6359db3972eb55/crates/mizar-kernel/src/checker.rs#L4963-L5000).
+The sole correction separated the row cases, projected the relevant
+hypotheses and derived each guarded inclusion separately. Definitions and
+statement stayed byte-identical. Both stderr streams were empty.
+
+Local evidence at `/tmp/funct2-extensions.wRVUwZjp/raw.tar.gz` includes
+both packages, commands, streams, resource logs, origin spans, proof diff
+and independent audit. One package result, no individual certificates,
+admission, pin change or article credit. All prior exclusions stand.

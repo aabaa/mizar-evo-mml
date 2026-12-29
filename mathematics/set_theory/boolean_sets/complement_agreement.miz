@@ -1,0 +1,52 @@
+:: MML 5.106.1517. All three equalities compare membership at every object.
+import base.relations;
+import base.subset;
+
+:: The common term X minus the union of Y and Z.
+definition
+  let p be object;
+  let X, Y, Z be set;
+  private pred OutsideUnionDef: outside_union(p,X,Y,Z) means
+    p in X & not (p in Y or p in Z);
+end;
+
+:: XBOOLE_1:T53 (757-775). Deleting a union intersects the two remainders.
+theorem DifferenceOfUnion:
+  for X, Y, Z being set holds for p being object holds
+    (outside_union(p,X,Y,Z) iff ((p in X & not p in Y) & (p in X & not p in Z)))
+  by OutsideUnionDef;
+
+:: XBOOLE_1:T102 (1276-1282). The common positive part must stay inside X.
+theorem DifferenceOfSymmetricDifference:
+  for X, Y, Z being set holds for p being object holds
+    ((p in X & not (not (p in Y iff p in Z))) iff
+      (outside_union(p,X,Y,Z) or p in set_intersection(set_intersection(X,Y),Z)))
+  by OutsideUnionDef, SetIntersectionDef;
+
+:: SUBSET_1:T15 (476-485). Both complements are relative to E.
+theorem ComplementOfSymmetricDifference:
+  for E, A, B being set st A c= E & B c= E holds for p being object holds
+    ((p in E & not (not (p in A iff p in B))) iff
+      (p in set_intersection(A,B) or ((p in E & not p in A) & (p in E & not p in B))))
+proof
+  let E, A, B be set;
+  assume Bounds: A c= E & B c= E;
+  let p be object;
+  Split: ((p in E & not (not (p in A iff p in B))) iff
+    (outside_union(p,E,A,B) or p in set_intersection(set_intersection(E,A),B)))
+  proof
+    thus thesis by DifferenceOfSymmetricDifference;
+  end;
+  Neither: (outside_union(p,E,A,B) iff ((p in E & not p in A) & (p in E & not p in B)))
+  proof
+    thus thesis by DifferenceOfUnion;
+  end;
+  :: The subset bounds let us remove the carrier from the triple intersection.
+  Both: (ex I being set st I = set_intersection(A,B) &
+    (p in set_intersection(set_intersection(E,A),B) iff p in I))
+  proof
+    take set_intersection(A,B);
+    thus thesis by Bounds, SubsetDef, SetIntersectionDef;
+  end;
+  thus thesis by Split, Neither, Both;
+end;

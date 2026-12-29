@@ -1,0 +1,665 @@
+:: MML 5.106.1517, FUNCT_1:T27 (853-920).
+import base.relations;
+
+definition
+  let F be set;
+  private pred FunctionGraphDef: function_graph(F) means
+    (for p being object st p in F holds ex u, v being object st p = ordered_pair(u,v)) &
+    (for u, v, w being object st ordered_pair(u,v) in F & ordered_pair(u,w) in F
+      holds v = w);
+  private pred InjectiveDef: injective(F) means
+    for u, v, w being object st ordered_pair(u,w) in F & ordered_pair(v,w) in F
+      holds u = v;
+end;
+
+definition
+  let x be object;
+  let F be set;
+  private pred DefinedDef: defined_at(x,F) means
+    ex y being object st ordered_pair(x,y) in F;
+end;
+
+definition
+  let G, F be set;
+  private pred RangeDef: feeds(G,F) means
+    for x, y being object st ordered_pair(x,y) in G holds defined_at(y,F);
+end;
+
+definition
+  let x, z be object;
+  let G, F be set;
+  private pred PathDef: path(x,z,G,F) means
+    ex y being object st ordered_pair(x,y) in G & ordered_pair(y,z) in F;
+end;
+
+definition
+  let G, H be set;
+  private pred InclusionDef: included_edges(G,H) means
+    for x, y being object st ordered_pair(x,y) in G holds ordered_pair(x,y) in H;
+  private pred DomainDef: same_domain(G,H) means
+    for x being object holds (defined_at(x,G) iff defined_at(x,H));
+  private pred EqualDef: equal_graphs(G,H) means
+    for x, y being object holds (ordered_pair(x,y) in G iff ordered_pair(x,y) in H);
+end;
+
+definition
+  let F, G, H be set;
+  private pred ProductsDef: same_products(F,G,H) means
+    for x, z being object holds (path(x,z,G,F) iff path(x,z,H,F));
+end;
+
+definition
+  let F, G, H be set;
+  private pred CandidatesDef: candidates(F,G,H) means
+    function_graph(G) & function_graph(H) & feeds(G,F) & feeds(H,F);
+end;
+
+definition
+  let F be set;
+  private pred CancellationDef: cancels(F) means
+    for G, H being set st function_graph(G) & function_graph(H) &
+      feeds(G,F) & feeds(H,F) & same_domain(G,H) & same_products(F,G,H)
+    holds equal_graphs(G,H);
+end;
+
+:: Keep the endpoints as singleton membership tests until a row is fixed.
+definition
+  let w, a be object;
+  let G be set;
+  private pred ProbeDef: probe(w,a,G) means
+    for x, y being object holds (ordered_pair(x,y) in G iff
+      (x in unordered_pair(w,w) & y in unordered_pair(a,a)));
+end;
+
+definition
+  let w be object;
+  let G, F be set;
+  private pred LoopDef: returns_to(w,G,F) means
+    feeds(G,F) & (for x being object holds (defined_at(x,G) iff x in unordered_pair(w,w))) &
+    (for x, z being object holds (path(x,z,G,F) iff
+      (x in unordered_pair(w,w) & z in unordered_pair(w,w))));
+end;
+
+definition
+  let F, G be set;
+  private pred TraceDef: traces(F,G) means
+    for w, a being object st ordered_pair(a,w) in F & probe(w,a,G)
+      holds returns_to(w,G,F);
+end;
+
+theorem InjectiveCancellation:
+  for F being set st
+    (for p being object st p in F holds ex u, v being object st p = ordered_pair(u,v)) &
+    (for u, v, w being object st ordered_pair(u,v) in F & ordered_pair(u,w) in F
+      holds v = w)
+  holds ((for u, v, w being object st ordered_pair(u,w) in F & ordered_pair(v,w) in F
+    holds u = v) iff
+    (for G, H being set st
+      ((for p being object st p in G holds ex u, v being object st p = ordered_pair(u,v)) &
+       (for u, v, w being object st ordered_pair(u,v) in G & ordered_pair(u,w) in G
+         holds v = w)) &
+      ((for p being object st p in H holds ex u, v being object st p = ordered_pair(u,v)) &
+       (for u, v, w being object st ordered_pair(u,v) in H & ordered_pair(u,w) in H
+         holds v = w)) &
+      (for x, y being object st ordered_pair(x,y) in G holds ex z being object st
+        ordered_pair(y,z) in F) &
+      (for x, y being object st ordered_pair(x,y) in H holds ex z being object st
+        ordered_pair(y,z) in F) &
+      (for x being object holds ((ex y being object st ordered_pair(x,y) in G) iff
+        (ex y being object st ordered_pair(x,y) in H))) &
+      (for x, z being object holds
+        ((ex y being object st ordered_pair(x,y) in G & ordered_pair(y,z) in F) iff
+         (ex y being object st ordered_pair(x,y) in H & ordered_pair(y,z) in F)))
+    holds for x, y being object holds (ordered_pair(x,y) in G iff ordered_pair(x,y) in H)))
+proof
+  :: Follow an edge through F. The other path must use the same middle point.
+  Recover: (for F, G, H being set st injective(F) & feeds(G,F) & same_products(F,G,H)
+    holds included_edges(G,H))
+  proof
+    let F, G, H be set;
+    assume Data: injective(F) & feeds(G,F) & same_products(F,G,H);
+    Rows: (for x, y being object st ordered_pair(x,y) in G holds ordered_pair(x,y) in H)
+    proof
+      let x, y be object;
+      assume Edge: ordered_pair(x,y) in G;
+      Coverage: (for i, j being object st ordered_pair(i,j) in G holds defined_at(j,F))
+      proof
+        thus thesis by Data, RangeDef;
+      end;
+      AtEdge: (ordered_pair(x,y) in G implies defined_at(y,F))
+      proof
+        thus thesis by Coverage;
+      end;
+      Defined: (defined_at(y,F))
+      proof
+        thus thesis by Edge, AtEdge;
+      end;
+      Output: (ex z being object st z in unordered_pair(z,z) & ordered_pair(y,z) in F)
+      proof
+        thus thesis by Defined, DefinedDef, UnorderedPairDef;
+      end;
+      Each: (for z being object st z in unordered_pair(z,z) holds
+        (ordered_pair(y,z) in F implies ordered_pair(x,y) in H))
+      proof
+        let z be object;
+        assume Point: z in unordered_pair(z,z);
+        assume Last: ordered_pair(y,z) in F;
+        Via: (ex t being object st ordered_pair(x,t) in G & ordered_pair(t,z) in F)
+        proof
+          take y;
+          thus thesis by Edge, Last;
+        end;
+        First: (path(x,z,G,F))
+        proof
+          thus thesis by Via, PathDef;
+        end;
+        Products: (for i, j being object holds (path(i,j,G,F) iff path(i,j,H,F)))
+        proof
+          thus thesis by Data, ProductsDef;
+        end;
+        AtEnds: (path(x,z,G,F) iff path(x,z,H,F))
+        proof
+          thus thesis by Products;
+        end;
+        Second: (path(x,z,H,F))
+        proof
+          thus thesis by First, AtEnds;
+        end;
+        Middle: (ex t being object st t in unordered_pair(t,t) &
+          (ordered_pair(x,t) in H & ordered_pair(t,z) in F))
+        proof
+          thus thesis by Second, PathDef, UnorderedPairDef;
+        end;
+        Match: (for t being object st t in unordered_pair(t,t) holds
+          (ordered_pair(x,t) in H & ordered_pair(t,z) in F implies ordered_pair(x,y) in H))
+        proof
+          let t be object;
+          assume Key: t in unordered_pair(t,t);
+          assume Route: ordered_pair(x,t) in H & ordered_pair(t,z) in F;
+          Unique: (for u, v, w being object st ordered_pair(u,w) in F & ordered_pair(v,w) in F
+            holds u = v)
+          proof
+            thus thesis by Data, InjectiveDef;
+          end;
+          AtZ: (ordered_pair(t,z) in F & ordered_pair(y,z) in F implies t = y)
+          proof
+            thus thesis by Unique;
+          end;
+          Same: (t = y)
+          proof
+            thus thesis by Route, Last, AtZ;
+          end;
+          Pair: (ordered_pair(x,t) = ordered_pair(x,y))
+          proof
+            thus thesis by Same;
+          end;
+          thus thesis by Pair, Route;
+        end;
+        thus thesis by Middle, Match;
+      end;
+      thus thesis by Output, Each;
+    end;
+    thus thesis by Rows, InclusionDef;
+  end;
+
+  Forward: (for F being set st injective(F) holds cancels(F))
+  proof
+    let F be set;
+    assume Unique: injective(F);
+    Test: (for G, H being set st function_graph(G) & function_graph(H) &
+      feeds(G,F) & feeds(H,F) & same_domain(G,H) & same_products(F,G,H)
+      holds equal_graphs(G,H))
+    proof
+      let G, H be set;
+      assume Data: function_graph(G) & function_graph(H) & feeds(G,F) & feeds(H,F) &
+        same_domain(G,H) & same_products(F,G,H);
+      Products: (for x, z being object holds (path(x,z,G,F) iff path(x,z,H,F)))
+      proof
+        thus thesis by Data, ProductsDef;
+      end;
+      Swapped: (for x, z being object holds (path(x,z,H,F) iff path(x,z,G,F)))
+      proof
+        let x, z be object;
+        AtEnds: (path(x,z,G,F) iff path(x,z,H,F))
+        proof
+          thus thesis by Products;
+        end;
+        thus thesis by AtEnds;
+      end;
+      Reverse: (same_products(F,H,G))
+      proof
+        thus thesis by Swapped, ProductsDef;
+      end;
+      Inputs: (feeds(G,F) & feeds(H,F) & same_products(F,G,H))
+      proof
+        thus thesis by Data;
+      end;
+      Left: (injective(F) & feeds(G,F) & same_products(F,G,H) implies included_edges(G,H))
+      proof
+        thus thesis by Recover;
+      end;
+      Right: (injective(F) & feeds(H,F) & same_products(F,H,G) implies included_edges(H,G))
+      proof
+        thus thesis by Recover;
+      end;
+      FromG: (included_edges(G,H))
+      proof
+        thus thesis by Unique, Inputs, Left;
+      end;
+      ToH: (for x, y being object st ordered_pair(x,y) in G holds ordered_pair(x,y) in H)
+      proof
+        thus thesis by FromG, InclusionDef;
+      end;
+      FromH: (included_edges(H,G))
+      proof
+        thus thesis by Unique, Inputs, Reverse, Right;
+      end;
+      ToG: (for x, y being object st ordered_pair(x,y) in H holds ordered_pair(x,y) in G)
+      proof
+        thus thesis by FromH, InclusionDef;
+      end;
+      Rows: (for x, y being object holds (ordered_pair(x,y) in G iff ordered_pair(x,y) in H))
+      proof
+        let x, y be object;
+        A: (ordered_pair(x,y) in G implies ordered_pair(x,y) in H)
+        proof
+          thus thesis by ToH;
+        end;
+        B: (ordered_pair(x,y) in H implies ordered_pair(x,y) in G)
+        proof
+          thus thesis by ToG;
+        end;
+        thus thesis by A, B;
+      end;
+      thus thesis by Rows, EqualDef;
+    end;
+    thus thesis by Test, CancellationDef;
+  end;
+
+  :: A single ordered pair suffices to test a possible collision.
+  Build: (for w, a being object holds
+    function_graph(unordered_pair(ordered_pair(w,a),ordered_pair(w,a))) &
+    probe(w,a,unordered_pair(ordered_pair(w,a),ordered_pair(w,a))))
+  proof
+    let w, a be object;
+    Pairs: (for p being object st p in unordered_pair(ordered_pair(w,a),ordered_pair(w,a))
+      holds ex u, v being object st p = ordered_pair(u,v))
+    proof
+      let p be object;
+      assume Member: p in unordered_pair(ordered_pair(w,a),ordered_pair(w,a));
+      take w, a;
+      thus thesis by Member, UnorderedPairDef;
+    end;
+    Rows: (for x, y, z being object st
+      ordered_pair(x,y) in unordered_pair(ordered_pair(w,a),ordered_pair(w,a)) &
+      ordered_pair(x,z) in unordered_pair(ordered_pair(w,a),ordered_pair(w,a)) holds y = z)
+    proof
+      let x, y, z be object;
+      assume Both: ordered_pair(x,y) in unordered_pair(ordered_pair(w,a),ordered_pair(w,a)) &
+        ordered_pair(x,z) in unordered_pair(ordered_pair(w,a),ordered_pair(w,a));
+      thus thesis by Both, OrderedPairDef, UnorderedPairDef;
+    end;
+    Edges: (for x, y being object holds
+      (ordered_pair(x,y) in unordered_pair(ordered_pair(w,a),ordered_pair(w,a)) iff
+        (x in unordered_pair(w,w) & y in unordered_pair(a,a))))
+    proof
+      let x, y be object;
+      thus thesis by OrderedPairDef, UnorderedPairDef;
+    end;
+    thus thesis by Pairs, Rows, Edges, FunctionGraphDef, ProbeDef;
+  end;
+
+  :: If F takes a to w, the test map w -> a can be followed by F.
+  Trace: (for F, G being set st function_graph(F) holds traces(F,G))
+  proof
+    let F, G be set;
+    assume Map: function_graph(F);
+    AllProbes: (for w, a being object st ordered_pair(a,w) in F & probe(w,a,G)
+      holds returns_to(w,G,F))
+    proof
+      let w, a be object;
+      assume Data: ordered_pair(a,w) in F & probe(w,a,G);
+      Edges: (for x, y being object holds (ordered_pair(x,y) in G iff
+        (x in unordered_pair(w,w) & y in unordered_pair(a,a))))
+      proof
+        thus thesis by Data, ProbeDef;
+      end;
+      Cover: (for x, y being object st ordered_pair(x,y) in G holds defined_at(y,F))
+      proof
+        let x, y be object;
+        assume Edge: ordered_pair(x,y) in G;
+        Read: (ordered_pair(x,y) in G iff (x in unordered_pair(w,w) & y in unordered_pair(a,a)))
+        proof
+          thus thesis by Edges;
+        end;
+        Same: (y = a)
+        proof
+          thus thesis by Read, Edge, UnorderedPairDef;
+        end;
+        Pair: (ordered_pair(y,w) = ordered_pair(a,w))
+        proof
+          thus thesis by Same;
+        end;
+        Hit: (ex z being object st ordered_pair(y,z) in F)
+        proof
+          take w;
+          thus thesis by Pair, Data;
+        end;
+        thus thesis by Hit, DefinedDef;
+      end;
+      Domain: (for x being object holds (defined_at(x,G) iff x in unordered_pair(w,w)))
+      proof
+        let x be object;
+        Only: (defined_at(x,G) implies x = w)
+        proof
+          assume Known: defined_at(x,G);
+          Hit: (ex t being object st t in unordered_pair(t,t) & ordered_pair(x,t) in G)
+          proof
+            thus thesis by Known, DefinedDef, UnorderedPairDef;
+          end;
+          Each: (for t being object st t in unordered_pair(t,t) holds
+            (ordered_pair(x,t) in G implies x = w))
+          proof
+            let t be object;
+            assume Point: t in unordered_pair(t,t);
+            assume Edge: ordered_pair(x,t) in G;
+            Read: (ordered_pair(x,t) in G iff (x in unordered_pair(w,w) & t in unordered_pair(a,a)))
+            proof
+              thus thesis by Edges;
+            end;
+            thus thesis by Edge, Read, UnorderedPairDef;
+          end;
+          thus thesis by Hit, Each;
+        end;
+        Exists: (x = w implies defined_at(x,G))
+        proof
+          assume Key: x = w;
+          Read: (ordered_pair(x,a) in G iff (x in unordered_pair(w,w) & a in unordered_pair(a,a)))
+          proof
+            thus thesis by Edges;
+          end;
+          Hit: (ex y being object st ordered_pair(x,y) in G)
+          proof
+            take a;
+            thus thesis by Key, Read, UnorderedPairDef;
+          end;
+          thus thesis by Hit, DefinedDef;
+        end;
+        thus thesis by Only, Exists, UnorderedPairDef;
+      end;
+      Paths: (for x, z being object holds (path(x,z,G,F) iff
+        (x in unordered_pair(w,w) & z in unordered_pair(w,w))))
+      proof
+        let x, z be object;
+        Only: (path(x,z,G,F) implies (x = w & z = w))
+        proof
+          assume Seen: path(x,z,G,F);
+          Hit: (ex t being object st t in unordered_pair(t,t) &
+            (ordered_pair(x,t) in G & ordered_pair(t,z) in F))
+          proof
+            thus thesis by Seen, PathDef, UnorderedPairDef;
+          end;
+          Each: (for t being object st t in unordered_pair(t,t) holds
+            (ordered_pair(x,t) in G & ordered_pair(t,z) in F implies (x = w & z = w)))
+          proof
+            let t be object;
+            assume Point: t in unordered_pair(t,t);
+            assume Route: ordered_pair(x,t) in G & ordered_pair(t,z) in F;
+            Read: (ordered_pair(x,t) in G iff (x in unordered_pair(w,w) & t in unordered_pair(a,a)))
+            proof
+              thus thesis by Edges;
+            end;
+            Same: (x = w & t = a)
+            proof
+              thus thesis by Read, Route, UnorderedPairDef;
+            end;
+            Pair: (ordered_pair(t,z) = ordered_pair(a,z))
+            proof
+              thus thesis by Same;
+            end;
+            Final: (ordered_pair(a,z) in F)
+            proof
+              thus thesis by Route, Pair;
+            end;
+            Unique: (for i, j, k being object st ordered_pair(i,j) in F & ordered_pair(i,k) in F
+              holds j = k)
+            proof
+              thus thesis by Map, FunctionGraphDef;
+            end;
+            AtA: (ordered_pair(a,z) in F & ordered_pair(a,w) in F implies z = w)
+            proof
+              thus thesis by Unique;
+            end;
+            thus thesis by Same, Final, Data, AtA;
+          end;
+          thus thesis by Hit, Each;
+        end;
+        Loop: ((x = w & z = w) implies path(x,z,G,F))
+        proof
+          assume Ends: x = w & z = w;
+          Read: (ordered_pair(x,a) in G iff (x in unordered_pair(w,w) & a in unordered_pair(a,a)))
+          proof
+            thus thesis by Edges;
+          end;
+          Pair: (ordered_pair(a,z) = ordered_pair(a,w))
+          proof
+            thus thesis by Ends;
+          end;
+          Via: (ex t being object st ordered_pair(x,t) in G & ordered_pair(t,z) in F)
+          proof
+            take a;
+            thus thesis by Read, Ends, Pair, Data, UnorderedPairDef;
+          end;
+          thus thesis by Via, PathDef;
+        end;
+        thus thesis by Only, Loop, UnorderedPairDef;
+      end;
+      thus thesis by Cover, Domain, Paths, RangeDef, LoopDef;
+    end;
+    thus thesis by AllProbes, TraceDef;
+  end;
+
+  Law: (for F being set st function_graph(F) holds (injective(F) iff cancels(F)))
+  proof
+    let F be set;
+    assume Map: function_graph(F);
+    Suffices: (injective(F) implies cancels(F))
+    proof
+      thus thesis by Forward;
+    end;
+    Necessary: (cancels(F) implies injective(F))
+    proof
+      assume Can: cancels(F);
+      Unique: (for a, b, w being object st ordered_pair(a,w) in F & ordered_pair(b,w) in F
+        holds a = b)
+      proof
+        let a, b, w be object;
+        assume Collision: ordered_pair(a,w) in F & ordered_pair(b,w) in F;
+        :: Both tests close the same loop. Cancel F to identify their values.
+        Compare: (for G, H being set st function_graph(G) & probe(w,a,G) &
+          function_graph(H) & probe(w,b,H) holds a = b)
+        proof
+          let G, H be set;
+          assume Tests: function_graph(G) & probe(w,a,G) & function_graph(H) & probe(w,b,H);
+          InputG: (ordered_pair(a,w) in F & probe(w,a,G))
+          proof
+            thus thesis by Collision, Tests;
+          end;
+          RuleG: (function_graph(F) implies traces(F,G))
+          proof
+            thus thesis by Trace;
+          end;
+          TestG: (traces(F,G))
+          proof
+            thus thesis by Map, RuleG;
+          end;
+          AllG: (for i, j being object st ordered_pair(j,i) in F & probe(i,j,G)
+            holds returns_to(i,G,F))
+          proof
+            thus thesis by TestG, TraceDef;
+          end;
+          AtG: (ordered_pair(a,w) in F & probe(w,a,G) implies returns_to(w,G,F))
+          proof
+            thus thesis by AllG;
+          end;
+          LoopG: (returns_to(w,G,F))
+          proof
+            thus thesis by InputG, AtG;
+          end;
+          CoverG: (feeds(G,F))
+          proof
+            thus thesis by LoopG, LoopDef;
+          end;
+          SourceG: (for x being object holds (defined_at(x,G) iff x in unordered_pair(w,w)))
+          proof
+            thus thesis by LoopG, LoopDef;
+          end;
+          PathG: (for x, z being object holds (path(x,z,G,F) iff
+            (x in unordered_pair(w,w) & z in unordered_pair(w,w))))
+          proof
+            thus thesis by LoopG, LoopDef;
+          end;
+          InputH: (ordered_pair(b,w) in F & probe(w,b,H))
+          proof
+            thus thesis by Collision, Tests;
+          end;
+          RuleH: (function_graph(F) implies traces(F,H))
+          proof
+            thus thesis by Trace;
+          end;
+          TestH: (traces(F,H))
+          proof
+            thus thesis by Map, RuleH;
+          end;
+          AllH: (for i, j being object st ordered_pair(j,i) in F & probe(i,j,H)
+            holds returns_to(i,H,F))
+          proof
+            thus thesis by TestH, TraceDef;
+          end;
+          AtH: (ordered_pair(b,w) in F & probe(w,b,H) implies returns_to(w,H,F))
+          proof
+            thus thesis by AllH;
+          end;
+          LoopH: (returns_to(w,H,F))
+          proof
+            thus thesis by InputH, AtH;
+          end;
+          CoverH: (feeds(H,F))
+          proof
+            thus thesis by LoopH, LoopDef;
+          end;
+          SourceH: (for x being object holds (defined_at(x,H) iff x in unordered_pair(w,w)))
+          proof
+            thus thesis by LoopH, LoopDef;
+          end;
+          PathH: (for x, z being object holds (path(x,z,H,F) iff
+            (x in unordered_pair(w,w) & z in unordered_pair(w,w))))
+          proof
+            thus thesis by LoopH, LoopDef;
+          end;
+          Domains: (for x being object holds (defined_at(x,G) iff defined_at(x,H)))
+          proof
+            let x be object;
+            GDom: (defined_at(x,G) iff x in unordered_pair(w,w))
+            proof
+              thus thesis by SourceG;
+            end;
+            HDom: (defined_at(x,H) iff x in unordered_pair(w,w))
+            proof
+              thus thesis by SourceH;
+            end;
+            thus thesis by GDom, HDom;
+          end;
+          Paths: (for x, z being object holds (path(x,z,G,F) iff path(x,z,H,F)))
+          proof
+            let x, z be object;
+            ViaG: (path(x,z,G,F) iff (x in unordered_pair(w,w) & z in unordered_pair(w,w)))
+            proof
+              thus thesis by PathG;
+            end;
+            ViaH: (path(x,z,H,F) iff (x in unordered_pair(w,w) & z in unordered_pair(w,w)))
+            proof
+              thus thesis by PathH;
+            end;
+            thus thesis by ViaG, ViaH;
+          end;
+          Match: (same_domain(G,H) & same_products(F,G,H))
+          proof
+            thus thesis by Domains, Paths, DomainDef, ProductsDef;
+          end;
+          Maps: (function_graph(G) & function_graph(H))
+          proof
+            thus thesis by Tests;
+          end;
+          Ready: (candidates(F,G,H))
+          proof
+            thus thesis by Maps, CoverG, CoverH, CandidatesDef;
+          end;
+          Cancel: (for U, V being set st candidates(F,U,V) & same_domain(U,V) &
+            same_products(F,U,V) holds equal_graphs(U,V))
+          proof
+            thus thesis by Can, CancellationDef, CandidatesDef;
+          end;
+          CancelPair: (candidates(F,G,H) & same_domain(G,H) & same_products(F,G,H)
+            implies equal_graphs(G,H))
+          proof
+            thus thesis by Cancel;
+          end;
+          Equal: (equal_graphs(G,H))
+          proof
+            thus thesis by Ready, Match, CancelPair;
+          end;
+          Agreement: (for x, y being object holds (ordered_pair(x,y) in G iff ordered_pair(x,y) in H))
+          proof
+            thus thesis by Equal, EqualDef;
+          end;
+          ReadG: (for x, y being object holds (ordered_pair(x,y) in G iff
+            (x in unordered_pair(w,w) & y in unordered_pair(a,a))))
+          proof
+            thus thesis by Tests, ProbeDef;
+          end;
+          ReadH: (for x, y being object holds (ordered_pair(x,y) in H iff
+            (x in unordered_pair(w,w) & y in unordered_pair(b,b))))
+          proof
+            thus thesis by Tests, ProbeDef;
+          end;
+          Same: (ordered_pair(w,a) in G iff ordered_pair(w,a) in H)
+          proof
+            thus thesis by Agreement;
+          end;
+          InG: (ordered_pair(w,a) in G iff (w in unordered_pair(w,w) & a in unordered_pair(a,a)))
+          proof
+            thus thesis by ReadG;
+          end;
+          InH: (ordered_pair(w,a) in H iff (w in unordered_pair(w,w) & a in unordered_pair(b,b)))
+          proof
+            thus thesis by ReadH;
+          end;
+          thus thesis by Same, InG, InH, UnorderedPairDef;
+        end;
+        First: (function_graph(unordered_pair(ordered_pair(w,a),ordered_pair(w,a))) &
+          probe(w,a,unordered_pair(ordered_pair(w,a),ordered_pair(w,a))))
+        proof
+          thus thesis by Build;
+        end;
+        Second: (function_graph(unordered_pair(ordered_pair(w,b),ordered_pair(w,b))) &
+          probe(w,b,unordered_pair(ordered_pair(w,b),ordered_pair(w,b))))
+        proof
+          thus thesis by Build;
+        end;
+        Apply: (function_graph(unordered_pair(ordered_pair(w,a),ordered_pair(w,a))) &
+          probe(w,a,unordered_pair(ordered_pair(w,a),ordered_pair(w,a))) &
+          function_graph(unordered_pair(ordered_pair(w,b),ordered_pair(w,b))) &
+          probe(w,b,unordered_pair(ordered_pair(w,b),ordered_pair(w,b))) implies a = b)
+        proof
+          thus thesis by Compare;
+        end;
+        thus thesis by First, Second, Apply;
+      end;
+      thus thesis by Unique, InjectiveDef;
+    end;
+    thus thesis by Suffices, Necessary;
+  end;
+  thus thesis by Law, FunctionGraphDef, InjectiveDef, CancellationDef, RangeDef,
+    DomainDef, DefinedDef, ProductsDef, PathDef, EqualDef;
+end;

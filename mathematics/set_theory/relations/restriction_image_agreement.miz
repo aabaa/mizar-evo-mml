@@ -1,0 +1,101 @@
+:: MML 5.106.1517, RELAT_1:T166 (2712-2718).
+import base.relations;
+
+definition
+  let R be set;
+  private pred RelationGraphDef: relation_graph(R) means
+    for p being object st p in R holds ex u, v being object st p = ordered_pair(u,v);
+end;
+
+definition
+  let D, F, G be set;
+  private pred RestrictionsDef: equal_restrictions(D,F,G) means
+    for x, y being object holds
+      ((x in D & ordered_pair(x,y) in F) iff (x in D & ordered_pair(x,y) in G));
+end;
+
+definition
+  let y be object;
+  let R, A be set;
+  private pred ImageDef: in_image(y,R,A) means
+    ex x being object st x in A & ordered_pair(x,y) in R;
+end;
+
+theorem RestrictionImageAgreement:
+  for A, Q, R being set st
+    (for p being object st p in Q holds ex u, v being object st p = ordered_pair(u,v)) &
+    (for p being object st p in R holds ex u, v being object st p = ordered_pair(u,v)) &
+    (for x, y being object holds
+      ((x in A & ordered_pair(x,y) in Q) iff (x in A & ordered_pair(x,y) in R)))
+  holds for y being object holds
+    ((ex x being object st x in A & ordered_pair(x,y) in Q) iff
+     (ex x being object st x in A & ordered_pair(x,y) in R))
+proof
+  Law: (for A, Q, R being set st relation_graph(Q) & relation_graph(R) &
+    equal_restrictions(A,Q,R) holds for y being object holds
+    (in_image(y,Q,A) iff in_image(y,R,A)))
+  proof
+    let A, Q, R be set;
+    assume Data: relation_graph(Q) & relation_graph(R) & equal_restrictions(A,Q,R);
+    let y be object;
+    Rows: (for u, v being object holds
+      ((u in A & ordered_pair(u,v) in Q) iff (u in A & ordered_pair(u,v) in R)))
+    proof
+      thus thesis by Data, RestrictionsDef;
+    end;
+    Forward: (in_image(y,Q,A) implies in_image(y,R,A))
+    proof
+      assume Hit: in_image(y,Q,A);
+      Found: (ex x being object st x in A & ordered_pair(x,y) in Q)
+      proof
+        thus thesis by Hit, ImageDef;
+      end;
+      ToR: (for x being object st x in A holds
+        (ordered_pair(x,y) in Q implies in_image(y,R,A)))
+      proof
+        let x be object;
+        assume Source: x in A;
+        assume Edge: ordered_pair(x,y) in Q;
+        AtPair: ((x in A & ordered_pair(x,y) in Q) iff (x in A & ordered_pair(x,y) in R))
+        proof
+          thus thesis by Rows;
+        end;
+        Witness: (ex u being object st u in A & ordered_pair(u,y) in R)
+        proof
+          take x;
+          thus thesis by Source, Edge, AtPair;
+        end;
+        thus thesis by Witness, ImageDef;
+      end;
+      thus thesis by Found, ToR;
+    end;
+    Reverse: (in_image(y,R,A) implies in_image(y,Q,A))
+    proof
+      assume Hit: in_image(y,R,A);
+      Found: (ex x being object st x in A & ordered_pair(x,y) in R)
+      proof
+        thus thesis by Hit, ImageDef;
+      end;
+      ToQ: (for x being object st x in A holds
+        (ordered_pair(x,y) in R implies in_image(y,Q,A)))
+      proof
+        let x be object;
+        assume Source: x in A;
+        assume Edge: ordered_pair(x,y) in R;
+        AtPair: ((x in A & ordered_pair(x,y) in Q) iff (x in A & ordered_pair(x,y) in R))
+        proof
+          thus thesis by Rows;
+        end;
+        Witness: (ex u being object st u in A & ordered_pair(u,y) in Q)
+        proof
+          take x;
+          thus thesis by Source, Edge, AtPair;
+        end;
+        thus thesis by Witness, ImageDef;
+      end;
+      thus thesis by Found, ToQ;
+    end;
+    thus thesis by Forward, Reverse;
+  end;
+  thus thesis by Law, RelationGraphDef, RestrictionsDef, ImageDef;
+end;

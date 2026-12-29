@@ -1,0 +1,82 @@
+:: MML 5.106.1517, RELAT_1 T154 (2497-2503).
+import base.relations;
+
+definition
+  let R be set;
+  private pred RelationDef: relation_graph(R) means
+    for p being object st p in R holds ex u, v being object st p = ordered_pair(u,v);
+end;
+
+definition
+  let x be object;
+  let R be set;
+  private pred RowDef: has_row(x,R) means
+    ex y being object st ordered_pair(x,y) in R;
+end;
+
+definition
+  let x be object;
+  let S, R be set;
+  private pred RestrictedDef: restricted_row(x,S,R) means
+    ex z being object st has_row(x,R) & ordered_pair(x,z) in S;
+end;
+
+theorem RestrictionByRestrictedDomain:
+  for R, S being set st
+    (for p being object st p in R holds ex u, v being object st p = ordered_pair(u,v)) &
+    (for p being object st p in S holds ex u, v being object st p = ordered_pair(u,v))
+  holds for x, y being object holds
+    (((ex z being object st ordered_pair(x,z) in S) & ordered_pair(x,y) in R) iff
+     ((ex z being object st (ex t being object st ordered_pair(x,t) in R) &
+       ordered_pair(x,z) in S) & ordered_pair(x,y) in R))
+proof
+  Law: (for R, S being set st relation_graph(R) & relation_graph(S)
+    holds for x, y being object holds
+      ((has_row(x,S) & ordered_pair(x,y) in R) iff
+       (restricted_row(x,S,R) & ordered_pair(x,y) in R)))
+  proof
+    let R, S be set;
+    assume Graphs: relation_graph(R) & relation_graph(S);
+    let x, y be object;
+    Forward: ((has_row(x,S) & ordered_pair(x,y) in R) implies
+      (restricted_row(x,S,R) & ordered_pair(x,y) in R))
+    proof
+      assume Both: has_row(x,S) & ordered_pair(x,y) in R;
+      :: The R edge supplies the source test. The S edge may end elsewhere.
+      Source: (ex t being object st ordered_pair(x,t) in R)
+      proof
+        take y;
+        thus thesis by Both;
+      end;
+      Found: (ex z being object st z in unordered_pair(z,z) & ordered_pair(x,z) in S)
+      proof
+        thus thesis by Both, RowDef, UnorderedPairDef;
+      end;
+      Keep: (for z being object st z in unordered_pair(z,z) holds
+        (ordered_pair(x,z) in S implies restricted_row(x,S,R)))
+      proof
+        let z be object;
+        assume Member: z in unordered_pair(z,z);
+        assume Edge: ordered_pair(x,z) in S;
+        Witness: (ex u being object st has_row(x,R) & ordered_pair(x,u) in S)
+        proof
+          take z;
+          thus thesis by Source, RowDef, Edge;
+        end;
+        thus thesis by Witness, RestrictedDef;
+      end;
+      Restricted: (restricted_row(x,S,R))
+      proof
+        thus thesis by Found, Keep;
+      end;
+      thus thesis by Restricted, Both;
+    end;
+    Reverse: ((restricted_row(x,S,R) & ordered_pair(x,y) in R) implies
+      (has_row(x,S) & ordered_pair(x,y) in R))
+    proof
+      thus thesis by RestrictedDef, RowDef;
+    end;
+    thus thesis by Forward, Reverse;
+  end;
+  thus thesis by Law, RelationDef, RestrictedDef, RowDef;
+end;

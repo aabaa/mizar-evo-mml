@@ -1,0 +1,213 @@
+:: MML 5.106.1517, RELSET_1 T9 (245-266) and T10 (268-289).
+import base.relations;
+import base.subset;
+
+:: T9. Test the source carrier by the existence of an edge at each point.
+definition
+  let x be object;
+  let R be set;
+  private pred SourceDef: is_source(x,R) means
+    ex y being object st ordered_pair(x,y) in R;
+end;
+
+definition
+  let R, X be set;
+  private pred CoverDomainDef: covers_sources(R,X) means
+    for x being object st x in X holds is_source(x,R);
+  private pred ExactDomainDef: exact_domain(R,X) means
+    for x being object holds (is_source(x,R) iff x in X);
+end;
+
+theorem FullDomain:
+  for X, Y, R being set st R c= cartesian_product(X,Y) holds
+    ((for x being object st x in X holds ex y being object st ordered_pair(x,y) in R)
+      iff (for x being object holds ((ex y being object st ordered_pair(x,y) in R) iff x in X)))
+proof
+  Law: (for X, Y, R being set st R c= cartesian_product(X,Y) holds
+    (covers_sources(R,X) iff exact_domain(R,X)))
+  proof
+    let X, Y, R be set;
+    assume Bound: R c= cartesian_product(X,Y);
+    Grid: (for p being object st p in R holds p in cartesian_product(X,Y))
+    proof
+      thus thesis by Bound, SubsetDef;
+    end;
+    Forward: (covers_sources(R,X) implies exact_domain(R,X))
+    proof
+      assume Cover: covers_sources(R,X);
+      Witnesses: (for x being object st x in X holds is_source(x,R))
+      proof
+        thus thesis by Cover, CoverDomainDef;
+      end;
+      Equality: (for x being object holds (is_source(x,R) iff x in X))
+      proof
+        let x be object;
+        Inside: (is_source(x,R) implies x in X)
+        proof
+          assume Hit: is_source(x,R);
+          :: The singleton guard admits every witness.
+          Found: (ex y being object st y in unordered_pair(y,y) & ordered_pair(x,y) in R)
+          proof
+            thus thesis by Hit, SourceDef, UnorderedPairDef;
+          end;
+          Locate: (for y being object st y in unordered_pair(y,y) holds
+            (ordered_pair(x,y) in R implies x in X))
+          proof
+            let y be object;
+            assume Member: y in unordered_pair(y,y);
+            assume Edge: ordered_pair(x,y) in R;
+            :: Carry this very edge through the product inclusion.
+            Witness: (ex p being object st p = ordered_pair(x,y) &
+              p in R & p in cartesian_product(X,Y))
+            proof
+              take ordered_pair(x,y);
+              Lift: (ordered_pair(x,y) in R implies ordered_pair(x,y) in cartesian_product(X,Y))
+              proof
+                thus thesis by Grid;
+              end;
+              thus thesis by Edge, Lift;
+            end;
+            InProduct: (ordered_pair(x,y) in cartesian_product(X,Y))
+            proof
+              thus thesis by Witness;
+            end;
+            thus thesis by InProduct, CartesianProductDef, OrderedPairDef, UnorderedPairDef;
+          end;
+          thus thesis by Found, Locate;
+        end;
+        Covered: (x in X implies is_source(x,R))
+        proof
+          thus thesis by Witnesses;
+        end;
+        thus thesis by Inside, Covered;
+      end;
+      thus thesis by Equality, ExactDomainDef;
+    end;
+    Reverse: (exact_domain(R,X) implies covers_sources(R,X))
+    proof
+      assume Exact: exact_domain(R,X);
+      Equality: (for x being object holds (is_source(x,R) iff x in X))
+      proof
+        thus thesis by Exact, ExactDomainDef;
+      end;
+      Witnesses: (for x being object st x in X holds is_source(x,R))
+      proof
+        let x be object;
+        assume Point: x in X;
+        AtPoint: (is_source(x,R) iff x in X)
+        proof
+          thus thesis by Equality;
+        end;
+        thus thesis by Point, AtPoint;
+      end;
+      thus thesis by Witnesses, CoverDomainDef;
+    end;
+    thus thesis by Forward, Reverse;
+  end;
+  thus thesis by Law, CoverDomainDef, ExactDomainDef, SourceDef;
+end;
+
+:: T10. Test the target carrier by the existence of an edge at each point.
+definition
+  let y be object;
+  let R be set;
+  private pred TargetDef: is_target(y,R) means
+    ex x being object st ordered_pair(x,y) in R;
+end;
+
+definition
+  let R, Y be set;
+  private pred CoverRangeDef: covers_targets(R,Y) means
+    for y being object st y in Y holds is_target(y,R);
+  private pred ExactRangeDef: exact_range(R,Y) means
+    for y being object holds (is_target(y,R) iff y in Y);
+end;
+
+theorem FullRange:
+  for X, Y, R being set st R c= cartesian_product(X,Y) holds
+    ((for y being object st y in Y holds ex x being object st ordered_pair(x,y) in R)
+      iff (for y being object holds ((ex x being object st ordered_pair(x,y) in R) iff y in Y)))
+proof
+  Law: (for X, Y, R being set st R c= cartesian_product(X,Y) holds
+    (covers_targets(R,Y) iff exact_range(R,Y)))
+  proof
+    let X, Y, R be set;
+    assume Bound: R c= cartesian_product(X,Y);
+    Grid: (for p being object st p in R holds p in cartesian_product(X,Y))
+    proof
+      thus thesis by Bound, SubsetDef;
+    end;
+    Forward: (covers_targets(R,Y) implies exact_range(R,Y))
+    proof
+      assume Cover: covers_targets(R,Y);
+      Witnesses: (for y being object st y in Y holds is_target(y,R))
+      proof
+        thus thesis by Cover, CoverRangeDef;
+      end;
+      Equality: (for y being object holds (is_target(y,R) iff y in Y))
+      proof
+        let y be object;
+        Inside: (is_target(y,R) implies y in Y)
+        proof
+          assume Hit: is_target(y,R);
+          :: The singleton guard admits every witness.
+          Found: (ex x being object st x in unordered_pair(x,x) & ordered_pair(x,y) in R)
+          proof
+            thus thesis by Hit, TargetDef, UnorderedPairDef;
+          end;
+          Locate: (for x being object st x in unordered_pair(x,x) holds
+            (ordered_pair(x,y) in R implies y in Y))
+          proof
+            let x be object;
+            assume Member: x in unordered_pair(x,x);
+            assume Edge: ordered_pair(x,y) in R;
+            :: Carry this very edge through the product inclusion.
+            Witness: (ex p being object st p = ordered_pair(x,y) &
+              p in R & p in cartesian_product(X,Y))
+            proof
+              take ordered_pair(x,y);
+              Lift: (ordered_pair(x,y) in R implies ordered_pair(x,y) in cartesian_product(X,Y))
+              proof
+                thus thesis by Grid;
+              end;
+              thus thesis by Edge, Lift;
+            end;
+            InProduct: (ordered_pair(x,y) in cartesian_product(X,Y))
+            proof
+              thus thesis by Witness;
+            end;
+            thus thesis by InProduct, CartesianProductDef, OrderedPairDef, UnorderedPairDef;
+          end;
+          thus thesis by Found, Locate;
+        end;
+        Covered: (y in Y implies is_target(y,R))
+        proof
+          thus thesis by Witnesses;
+        end;
+        thus thesis by Inside, Covered;
+      end;
+      thus thesis by Equality, ExactRangeDef;
+    end;
+    Reverse: (exact_range(R,Y) implies covers_targets(R,Y))
+    proof
+      assume Exact: exact_range(R,Y);
+      Equality: (for y being object holds (is_target(y,R) iff y in Y))
+      proof
+        thus thesis by Exact, ExactRangeDef;
+      end;
+      Witnesses: (for y being object st y in Y holds is_target(y,R))
+      proof
+        let y be object;
+        assume Point: y in Y;
+        AtPoint: (is_target(y,R) iff y in Y)
+        proof
+          thus thesis by Equality;
+        end;
+        thus thesis by Point, AtPoint;
+      end;
+      thus thesis by Witnesses, CoverRangeDef;
+    end;
+    thus thesis by Forward, Reverse;
+  end;
+  thus thesis by Law, CoverRangeDef, ExactRangeDef, TargetDef;
+end;

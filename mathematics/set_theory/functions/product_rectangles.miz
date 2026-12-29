@@ -1,0 +1,231 @@
+:: MML 5.106.1517, FUNCT_3:T72 (2070-2118) and T73 (2120-2163).
+import base.relations;
+
+definition
+  let F be set;
+  private pred FunctionGraphDef: function_graph(F) means
+    (for p being object st p in F holds ex a, b being object st p = ordered_pair(a,b)) &
+    (for a, b, c being object st ordered_pair(a,b) in F & ordered_pair(a,c) in F
+      holds b = c);
+end;
+
+definition
+  let u be object;
+  let F, B be set;
+  private pred ImageDef: in_image(u,F,B) means
+    ex x being object st x in B & ordered_pair(x,u) in F;
+end;
+
+:: D8 acts on two independent arguments. An edge in each factor
+:: supplies both domain tests as well as both values.
+definition
+  let u, v be object;
+  let F, G, B, A be set;
+  private pred ProductImageDef: in_product_image(u,v,F,G,B,A) means
+    ex x, y being object st ordered_pair(x,y) in cartesian_product(B,A) &
+      ordered_pair(x,u) in F & ordered_pair(y,v) in G;
+end;
+
+theorem ProductRectangleImage:
+  for F, G, B, A being set st
+    ((for p being object st p in F holds ex a, b being object st p = ordered_pair(a,b)) &
+     (for a, b, c being object st ordered_pair(a,b) in F & ordered_pair(a,c) in F
+       holds b = c)) &
+    ((for p being object st p in G holds ex a, b being object st p = ordered_pair(a,b)) &
+     (for a, b, c being object st ordered_pair(a,b) in G & ordered_pair(a,c) in G
+       holds b = c))
+  holds for u, v being object holds
+    ((ex x, y being object st ordered_pair(x,y) in cartesian_product(B,A) &
+        ordered_pair(x,u) in F & ordered_pair(y,v) in G) iff
+     ((ex x being object st x in B & ordered_pair(x,u) in F) &
+      (ex y being object st y in A & ordered_pair(y,v) in G)))
+proof
+  Law: (for F, G, B, A being set st function_graph(F) & function_graph(G)
+    holds for u, v being object holds
+      (in_product_image(u,v,F,G,B,A) iff (in_image(u,F,B) & in_image(v,G,A))))
+  proof
+    let F, G, B, A be set;
+    assume Maps: function_graph(F) & function_graph(G);
+    let u, v be object;
+    Forward: (in_product_image(u,v,F,G,B,A) implies
+      (in_image(u,F,B) & in_image(v,G,A)))
+    proof
+      assume Hit: in_product_image(u,v,F,G,B,A);
+      Project: (for x being object st x in B holds for y being object st y in A holds
+        ((ordered_pair(x,u) in F & ordered_pair(y,v) in G) implies
+          (in_image(u,F,B) & in_image(v,G,A))))
+      proof
+        let x be object;
+        assume First: x in B;
+        let y be object;
+        assume Second: y in A;
+        assume Edges: ordered_pair(x,u) in F & ordered_pair(y,v) in G;
+        Left: (ex t being object st t in B & ordered_pair(t,u) in F)
+        proof
+          take x;
+          thus thesis by First, Edges;
+        end;
+        Right: (ex t being object st t in A & ordered_pair(t,v) in G)
+        proof
+          take y;
+          thus thesis by Second, Edges;
+        end;
+        thus thesis by Left, Right, ImageDef;
+      end;
+      thus thesis by Hit, Project, ProductImageDef, CartesianProductDef,
+        OrderedPairDef, UnorderedPairDef;
+    end;
+    Reverse: ((in_image(u,F,B) & in_image(v,G,A)) implies
+      in_product_image(u,v,F,G,B,A))
+    proof
+      assume Both: in_image(u,F,B) & in_image(v,G,A);
+      Left: (ex x being object st x in B & ordered_pair(x,u) in F)
+      proof
+        thus thesis by Both, ImageDef;
+      end;
+      Right: (ex y being object st y in A & ordered_pair(y,v) in G)
+      proof
+        thus thesis by Both, ImageDef;
+      end;
+      Combine: (for x being object st x in B holds
+        (ordered_pair(x,u) in F implies in_product_image(u,v,F,G,B,A)))
+      proof
+        let x be object;
+        assume First: x in B;
+        assume FirstEdge: ordered_pair(x,u) in F;
+        Complete: (for y being object st y in A holds
+          (ordered_pair(y,v) in G implies in_product_image(u,v,F,G,B,A)))
+        proof
+          let y be object;
+          assume Second: y in A;
+          assume SecondEdge: ordered_pair(y,v) in G;
+          Inside: (ordered_pair(x,y) in cartesian_product(B,A))
+          proof
+            thus thesis by First, Second, CartesianProductDef, OrderedPairDef, UnorderedPairDef;
+          end;
+          Witness: (ex a, b being object st ordered_pair(a,b) in cartesian_product(B,A) &
+            ordered_pair(a,u) in F & ordered_pair(b,v) in G)
+          proof
+            take x, y;
+            thus thesis by Inside, FirstEdge, SecondEdge;
+          end;
+          thus thesis by Witness, ProductImageDef;
+        end;
+        thus thesis by Right, Complete;
+      end;
+      thus thesis by Left, Combine;
+    end;
+    thus thesis by Forward, Reverse;
+  end;
+  thus thesis by Law, FunctionGraphDef, ProductImageDef, ImageDef;
+end;
+
+definition
+  let x be object;
+  let F, B be set;
+  private pred PreimageDef: in_preimage(x,F,B) means
+    ex u being object st u in B & ordered_pair(x,u) in F;
+end;
+
+:: For T73 the rectangle selects the outputs of the two edges.
+definition
+  let x, y be object;
+  let F, G, B, A be set;
+  private pred ProductPreimageDef: in_product_preimage(x,y,F,G,B,A) means
+    ex u, v being object st ordered_pair(u,v) in cartesian_product(B,A) &
+      ordered_pair(x,u) in F & ordered_pair(y,v) in G;
+end;
+
+theorem ProductRectanglePreimage:
+  for F, G, B, A being set st
+    ((for p being object st p in F holds ex a, b being object st p = ordered_pair(a,b)) &
+     (for a, b, c being object st ordered_pair(a,b) in F & ordered_pair(a,c) in F
+       holds b = c)) &
+    ((for p being object st p in G holds ex a, b being object st p = ordered_pair(a,b)) &
+     (for a, b, c being object st ordered_pair(a,b) in G & ordered_pair(a,c) in G
+       holds b = c))
+  holds for x, y being object holds
+    ((ex u, v being object st ordered_pair(u,v) in cartesian_product(B,A) &
+        ordered_pair(x,u) in F & ordered_pair(y,v) in G) iff
+     ((ex u being object st u in B & ordered_pair(x,u) in F) &
+      (ex v being object st v in A & ordered_pair(y,v) in G)))
+proof
+  Law: (for F, G, B, A being set st function_graph(F) & function_graph(G)
+    holds for x, y being object holds
+      (in_product_preimage(x,y,F,G,B,A) iff (in_preimage(x,F,B) & in_preimage(y,G,A))))
+  proof
+    let F, G, B, A be set;
+    assume Maps: function_graph(F) & function_graph(G);
+    let x, y be object;
+    Forward: (in_product_preimage(x,y,F,G,B,A) implies
+      (in_preimage(x,F,B) & in_preimage(y,G,A)))
+    proof
+      assume Hit: in_product_preimage(x,y,F,G,B,A);
+      Project: (for u being object st u in B holds for v being object st v in A holds
+        ((ordered_pair(x,u) in F & ordered_pair(y,v) in G) implies
+          (in_preimage(x,F,B) & in_preimage(y,G,A))))
+      proof
+        let u be object;
+        assume First: u in B;
+        let v be object;
+        assume Second: v in A;
+        assume Edges: ordered_pair(x,u) in F & ordered_pair(y,v) in G;
+        Left: (ex t being object st t in B & ordered_pair(x,t) in F)
+        proof
+          take u;
+          thus thesis by First, Edges;
+        end;
+        Right: (ex t being object st t in A & ordered_pair(y,t) in G)
+        proof
+          take v;
+          thus thesis by Second, Edges;
+        end;
+        thus thesis by Left, Right, PreimageDef;
+      end;
+      thus thesis by Hit, Project, ProductPreimageDef, CartesianProductDef,
+        OrderedPairDef, UnorderedPairDef;
+    end;
+    Reverse: ((in_preimage(x,F,B) & in_preimage(y,G,A)) implies
+      in_product_preimage(x,y,F,G,B,A))
+    proof
+      assume Both: in_preimage(x,F,B) & in_preimage(y,G,A);
+      Left: (ex u being object st u in B & ordered_pair(x,u) in F)
+      proof
+        thus thesis by Both, PreimageDef;
+      end;
+      Right: (ex v being object st v in A & ordered_pair(y,v) in G)
+      proof
+        thus thesis by Both, PreimageDef;
+      end;
+      Combine: (for u being object st u in B holds
+        (ordered_pair(x,u) in F implies in_product_preimage(x,y,F,G,B,A)))
+      proof
+        let u be object;
+        assume First: u in B;
+        assume FirstEdge: ordered_pair(x,u) in F;
+        Complete: (for v being object st v in A holds
+          (ordered_pair(y,v) in G implies in_product_preimage(x,y,F,G,B,A)))
+        proof
+          let v be object;
+          assume Second: v in A;
+          assume SecondEdge: ordered_pair(y,v) in G;
+          Inside: (ordered_pair(u,v) in cartesian_product(B,A))
+          proof
+            thus thesis by First, Second, CartesianProductDef, OrderedPairDef, UnorderedPairDef;
+          end;
+          Witness: (ex a, b being object st ordered_pair(a,b) in cartesian_product(B,A) &
+            ordered_pair(x,a) in F & ordered_pair(y,b) in G)
+          proof
+            take u, v;
+            thus thesis by Inside, FirstEdge, SecondEdge;
+          end;
+          thus thesis by Witness, ProductPreimageDef;
+        end;
+        thus thesis by Right, Complete;
+      end;
+      thus thesis by Left, Combine;
+    end;
+    thus thesis by Forward, Reverse;
+  end;
+  thus thesis by Law, FunctionGraphDef, ProductPreimageDef, PreimageDef;
+end;

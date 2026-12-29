@@ -1,0 +1,43 @@
+:: MML 5.106.1517, SETFAM_1 T47 and T48.
+import base.subset;
+
+:: Subset-Family of X, as in relative_intersection.
+definition
+  let R, X be set;
+  private pred FamilyOnDef: family_on(R,X) means
+    for Y being set st Y in R holds Y c= X;
+end;
+
+:: D12 on a family of subsets of X.
+definition
+  let R, X be set;
+  private pred OmitsCarrierDef: omits_carrier(R,X) means
+    not X in R;
+end;
+
+:: T47. Any occurrence of X in G would also be an occurrence in F.
+theorem ProperSubsetsInherited:
+  for X, F, G being set st family_on(F,X) & family_on(G,X) &
+    omits_carrier(F,X) & G c= F holds omits_carrier(G,X)
+proof
+  let X, F, G be set;
+  assume Data: family_on(F,X) & family_on(G,X) &
+    omits_carrier(F,X) & G c= F;
+  Lift: (X in G implies X in F)
+  proof
+    assume Hit: X in G;
+    Source: (ex H being set st X in H & H c= F)
+    proof
+      take G;
+      thus thesis by Hit, Data;
+    end;
+    thus thesis by Source, SubsetDef;
+  end;
+  thus thesis by Lift, Data, OmitsCarrierDef;
+end;
+
+:: T48. Expand membership of X in the binary union of the families.
+theorem ProperSubsetsUnderUnion:
+  for X, A, B being set st not X = {} & family_on(A,X) & family_on(B,X) &
+    omits_carrier(A,X) & omits_carrier(B,X) holds not (X in A or X in B)
+  by OmitsCarrierDef;

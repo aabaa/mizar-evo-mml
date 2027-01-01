@@ -1,0 +1,12 @@
+:: MML 5.106.1517, MCART_1 T35.
+import base.relations;
+
+:: Each factor fixes one witness in the product membership test.
+theorem SingletonTriple:
+  for a, b, c being object holds
+    cartesian_product(
+      cartesian_product(unordered_pair(a,a),unordered_pair(b,b)),
+      unordered_pair(c,c)) =
+    unordered_pair(ordered_pair(ordered_pair(a,b),c),
+                   ordered_pair(ordered_pair(a,b),c))
+  by CartesianProductDef, UnorderedPairDef;

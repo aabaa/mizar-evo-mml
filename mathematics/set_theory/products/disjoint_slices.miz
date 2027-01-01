@@ -1,0 +1,40 @@
+:: MML 5.106.1517, ZFMISC_1 T108.
+:: A row fixes the first coordinate. A column fixes the second.
+import base.relations;
+import base.ordered_pair_injectivity;
+
+theorem DisjointSlices:
+  for X, Y being set holds
+    for x, y being object st x <> y holds
+      for p being object holds
+        (((ex a being object st a in X & p = ordered_pair(x,a)) implies
+          (for b being object st b in Y holds p <> ordered_pair(y,b))) &
+         ((ex a being object st a in X & p = ordered_pair(a,x)) implies
+          (for b being object st b in Y holds p <> ordered_pair(b,y))))
+proof
+  let X, Y be set;
+  let x, y be object;
+  assume Distinct: x <> y;
+  :: The same choice of free coordinates works for both comparisons.
+  Separate: (for a being object st a in X holds
+    for b being object st b in Y holds
+      ex r, c being object st r = ordered_pair(x,a) & c = ordered_pair(a,x) &
+        r <> ordered_pair(y,b) & c <> ordered_pair(b,y))
+  proof
+    let a be object;
+    assume Left: a in X;
+    let b be object;
+    assume Right: b in Y;
+    take ordered_pair(x,a), ordered_pair(a,x);
+    Row: (ordered_pair(x,a) = ordered_pair(y,b) iff (x = y & a = b))
+    proof
+      thus thesis by OrderedPairInjectivity;
+    end;
+    Column: (ordered_pair(a,x) = ordered_pair(b,y) iff (a = b & x = y))
+    proof
+      thus thesis by OrderedPairInjectivity;
+    end;
+    thus thesis by Distinct, Row, Column;
+  end;
+  thus thesis by Separate;
+end;

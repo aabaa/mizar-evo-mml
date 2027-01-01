@@ -1,0 +1,19 @@
+:: MML 5.106.1517, XBOOLE_1 T74. Forget the last membership test.
+import base.relations;
+
+theorem OverlapProjection:
+  for X, Y, Z being set holds
+    ((ex p being object st p in set_intersection(X,set_intersection(Y,Z))) implies
+     (ex q being object st q in X & q in Y))
+proof
+  let X, Y, Z be set;
+  Project: (for u being object st u in set_intersection(X,set_intersection(Y,Z))
+    holds ex q being object st q in X & q in Y)
+  proof
+    let u be object;
+    assume Hit: u in set_intersection(X,set_intersection(Y,Z));
+    take u;
+    thus thesis by Hit, SetIntersectionDef;
+  end;
+  thus thesis by Project;
+end;

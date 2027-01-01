@@ -1,0 +1,20 @@
+:: MML 5.106.1517, XBOOLE_1 T69. Keep the point in the smaller set.
+import base.subset;
+
+theorem SubsetOverlap:
+  for Y, A being set st A c= Y holds
+    ((ex p being object st p in A) implies
+     (ex q being object st q in A & q in Y))
+proof
+  let Y, A be set;
+  assume Bound: A c= Y;
+  Lift: (for u being object st u in A holds
+    ex q being object st q in A & q in Y)
+  proof
+    let u be object;
+    assume Member: u in A;
+    take u;
+    thus thesis by Member, Bound, SubsetDef;
+  end;
+  thus thesis by Lift;
+end;

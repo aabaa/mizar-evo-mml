@@ -1,0 +1,34 @@
+:: MML 5.106.1517, ZFMISC_1 T104.
+:: Range over A x B by its coordinates and test each pair against C x D.
+import base.relations;
+import base.product_membership;
+
+theorem ProductDisjointness:
+  for A, B, C, D being set holds
+    (((for x being object st x in A holds not x in C) or
+      (for y being object st y in B holds not y in D)) implies
+      (for a being object st a in A holds
+        for b being object st b in B holds
+          not ordered_pair(a,b) in cartesian_product(C,D)))
+proof
+  let A, B, C, D be set;
+  :: Record the test on the actual pair, so the disjoint factor rules it out.
+  Test: (for a being object st a in A holds
+    for b being object st b in B holds
+      ex p being object st p = ordered_pair(a,b) &
+        (p in cartesian_product(C,D) iff (a in C & b in D)))
+  proof
+    let a be object;
+    assume First: a in A;
+    let b be object;
+    assume Second: b in B;
+    take ordered_pair(a,b);
+    Membership: (ordered_pair(a,b) in cartesian_product(C,D) iff
+      (a in C & b in D))
+    proof
+      thus thesis by CartesianProductMembership;
+    end;
+    thus thesis by Membership;
+  end;
+  thus thesis by Test;
+end;

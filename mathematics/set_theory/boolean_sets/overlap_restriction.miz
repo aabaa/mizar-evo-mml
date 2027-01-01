@@ -1,0 +1,25 @@
+:: MML 5.106.1517, XBOOLE_1 T77. Restrict Y to a set containing X.
+import base.relations;
+import base.subset;
+
+theorem OverlapRestriction:
+  for X, Y, Z being set st X c= Z holds
+    ((ex p being object st p in set_intersection(X,Y)) implies
+     (ex q being object st q in X & q in set_intersection(Y,Z)))
+proof
+  let X, Y, Z be set;
+  assume Bound: X c= Z;
+  Restrict: (for u being object st u in set_intersection(X,Y) holds
+    ex q being object st q in X & q in set_intersection(Y,Z))
+  proof
+    let u be object;
+    assume Hit: u in set_intersection(X,Y);
+    Inside: (u in Z)
+    proof
+      thus thesis by Hit, Bound, SetIntersectionDef, SubsetDef;
+    end;
+    take u;
+    thus thesis by Hit, Inside, SetIntersectionDef;
+  end;
+  thus thesis by Restrict;
+end;

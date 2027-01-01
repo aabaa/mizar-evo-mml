@@ -1,0 +1,26 @@
+:: MML 5.106.1517, XTUPLE_0 T16.
+:: Carry the entire tuple into Y before forgetting the trailing coordinates.
+import base.relations;
+import base.subset;
+
+theorem QuadrupleFirstProjectionMonotonicity:
+  for X, Y being set st X c= Y holds
+    for x, y, z, w being object st ordered_pair(ordered_pair(ordered_pair(x,y),z),w) in X
+    holds ex a, b, c being object st ordered_pair(ordered_pair(ordered_pair(x,a),b),c) in Y
+proof
+  let X, Y be set;
+  assume Bound: X c= Y;
+  Inclusion: (for p being object st p in X holds p in Y)
+  proof
+    thus thesis by Bound, SubsetDef;
+  end;
+  let x, y, z, w be object;
+  assume Entry: ordered_pair(ordered_pair(ordered_pair(x,y),z),w) in X;
+  Transfer: (ordered_pair(ordered_pair(ordered_pair(x,y),z),w) in X implies
+    ordered_pair(ordered_pair(ordered_pair(x,y),z),w) in Y)
+  proof
+    thus thesis by Inclusion;
+  end;
+  take y, z, w;
+  thus thesis by Entry, Transfer;
+end;

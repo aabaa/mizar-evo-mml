@@ -1,0 +1,31 @@
+:: MML 5.106.1517, XTUPLE_0 T32.
+:: One common tuple gives two independent witnesses for its first coordinate.
+import base.relations;
+
+theorem TripleFirstProjectionIntersection:
+  for X, Y being set holds
+    for x, y, z being object st
+      ordered_pair(ordered_pair(x,y),z) in set_intersection(X,Y)
+    holds (ex a, b being object st ordered_pair(ordered_pair(x,a),b) in X) &
+      (ex d, e being object st ordered_pair(ordered_pair(x,d),e) in Y)
+proof
+  let X, Y be set;
+  let x, y, z be object;
+  assume Common: ordered_pair(ordered_pair(x,y),z) in set_intersection(X,Y);
+  Both: (ordered_pair(ordered_pair(x,y),z) in X &
+    ordered_pair(ordered_pair(x,y),z) in Y)
+  proof
+    thus thesis by Common, SetIntersectionDef;
+  end;
+  Left: (ex a, b being object st ordered_pair(ordered_pair(x,a),b) in X)
+  proof
+    take y, z;
+    thus thesis by Both;
+  end;
+  Right: (ex d, e being object st ordered_pair(ordered_pair(x,d),e) in Y)
+  proof
+    take y, z;
+    thus thesis by Both;
+  end;
+  thus thesis by Left, Right;
+end;

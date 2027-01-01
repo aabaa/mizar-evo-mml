@@ -1,0 +1,28 @@
+:: MML 5.106.1517, FUNCT_1 T81.
+:: An edge into Y from X already ends in the image of X.
+import base.relations;
+
+theorem PreimageImageIntersection:
+  for R, X, Y being set st
+    (for p being object st p in R holds ex a, b being object st p = ordered_pair(a,b))
+  holds for x, y being object st x in X & y in Y & ordered_pair(x,y) in R
+    holds ex z being object st ordered_pair(x,z) in R & z in Y &
+      (ex t being object st t in X & ordered_pair(t,z) in R)
+proof
+  let R, X, Y be set;
+  Retain: (for x, y being object st x in X & y in Y & ordered_pair(x,y) in R
+    holds ex z being object st ordered_pair(x,z) in R & z in Y &
+      (ex t being object st t in X & ordered_pair(t,z) in R))
+  proof
+    let x, y be object;
+    assume Edge: x in X & y in Y & ordered_pair(x,y) in R;
+    Image: (ex t being object st t in X & ordered_pair(t,y) in R)
+    proof
+      take x;
+      thus thesis by Edge;
+    end;
+    take y;
+    thus thesis by Edge, Image;
+  end;
+  thus thesis by Retain;
+end;

@@ -1,0 +1,75 @@
+:: MML 5.106.1517, MCART_1 T36.
+import base.relations;
+import base.product_membership;
+
+theorem TripleFirstChoice:
+  for a, b, c, d being object holds
+    cartesian_product(
+      cartesian_product(unordered_pair(a,d),unordered_pair(b,b)),
+      unordered_pair(c,c)) =
+    unordered_pair(ordered_pair(ordered_pair(a,b),c),
+                   ordered_pair(ordered_pair(d,b),c))
+proof
+  let a, b, c, d be object;
+  :: Fix the second coordinate before adjoining the common last one.
+  Points: (ex u, v being object st
+    u = ordered_pair(ordered_pair(a,b),c) &
+    v = ordered_pair(ordered_pair(d,b),c) &
+    u in cartesian_product(
+      cartesian_product(unordered_pair(a,d),unordered_pair(b,b)),unordered_pair(c,c)) &
+    v in cartesian_product(
+      cartesian_product(unordered_pair(a,d),unordered_pair(b,b)),unordered_pair(c,c)))
+  proof
+    take ordered_pair(ordered_pair(a,b),c), ordered_pair(ordered_pair(d,b),c);
+    Original: (ordered_pair(ordered_pair(a,b),c) in cartesian_product(
+      cartesian_product(unordered_pair(a,d),unordered_pair(b,b)),unordered_pair(c,c)))
+    proof
+      Inner: (ordered_pair(a,b) in cartesian_product(unordered_pair(a,d),unordered_pair(b,b)) iff
+        (a in unordered_pair(a,d) & b in unordered_pair(b,b)))
+      proof
+        thus thesis by CartesianProductMembership;
+      end;
+      Outer: (ordered_pair(ordered_pair(a,b),c) in cartesian_product(
+        cartesian_product(unordered_pair(a,d),unordered_pair(b,b)),unordered_pair(c,c))
+        iff (ordered_pair(a,b) in cartesian_product(unordered_pair(a,d),unordered_pair(b,b)) &
+          c in unordered_pair(c,c)))
+      proof
+        thus thesis by CartesianProductMembership;
+      end;
+      thus thesis by Inner, Outer, UnorderedPairDef;
+    end;
+    Alternate: (ordered_pair(ordered_pair(d,b),c) in cartesian_product(
+      cartesian_product(unordered_pair(a,d),unordered_pair(b,b)),unordered_pair(c,c)))
+    proof
+      Inner: (ordered_pair(d,b) in cartesian_product(unordered_pair(a,d),unordered_pair(b,b)) iff
+        (d in unordered_pair(a,d) & b in unordered_pair(b,b)))
+      proof
+        thus thesis by CartesianProductMembership;
+      end;
+      Outer: (ordered_pair(ordered_pair(d,b),c) in cartesian_product(
+        cartesian_product(unordered_pair(a,d),unordered_pair(b,b)),unordered_pair(c,c))
+        iff (ordered_pair(d,b) in cartesian_product(unordered_pair(a,d),unordered_pair(b,b)) &
+          c in unordered_pair(c,c)))
+      proof
+        thus thesis by CartesianProductMembership;
+      end;
+      thus thesis by Inner, Outer, UnorderedPairDef;
+    end;
+    thus thesis by Original, Alternate;
+  end;
+  Members: (for p being object holds
+    (p in cartesian_product(
+      cartesian_product(unordered_pair(a,d),unordered_pair(b,b)),unordered_pair(c,c)) iff
+     p in unordered_pair(ordered_pair(ordered_pair(a,b),c),ordered_pair(ordered_pair(d,b),c))))
+  proof
+    let p be object;
+    Exhaust: (p in cartesian_product(
+      cartesian_product(unordered_pair(a,d),unordered_pair(b,b)),unordered_pair(c,c))
+      implies (p = ordered_pair(ordered_pair(a,b),c) or p = ordered_pair(ordered_pair(d,b),c)))
+    proof
+      thus thesis by CartesianProductDef, UnorderedPairDef;
+    end;
+    thus thesis by Exhaust, Points, UnorderedPairDef;
+  end;
+  thus thesis by Members;
+end;

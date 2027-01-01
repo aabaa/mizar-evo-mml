@@ -1,0 +1,18 @@
+:: MML 5.106.1517, RELAT_2 T1.
+:: A missing diagonal edge at x would have a second coordinate y
+:: equal to x. Eliminating that coordinate gives the loop test.
+import base.relations;
+
+theorem FieldDiagonalInclusion:
+  for R being set st
+    (for p being object st p in R holds ex a, b being object st p = ordered_pair(a,b))
+  holds
+    ((for x being object st
+        ((ex u being object st ordered_pair(x,u) in R) or
+         (ex v being object st ordered_pair(v,x) in R))
+      holds ordered_pair(x,x) in R)
+    iff
+     (for x being object st
+        ((ex u being object st ordered_pair(x,u) in R) or
+         (ex v being object st ordered_pair(v,x) in R))
+      holds not (ex y being object st x = y & not ordered_pair(x,y) in R)));

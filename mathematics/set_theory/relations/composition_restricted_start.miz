@@ -1,0 +1,24 @@
+:: MML 5.106.1517, RELAT_1 T63.
+:: Removing the test on the source keeps the two edges of every path.
+import base.relations;
+
+theorem CompositionRestrictedStart:
+  for R, P, X being set st
+    (for p being object st p in R holds ex a, b being object st p = ordered_pair(a,b)) &
+    (for p being object st p in P holds ex a, b being object st p = ordered_pair(a,b))
+  holds for x, y, z being object st
+    (x in X & ordered_pair(x,y) in R) & ordered_pair(y,z) in P
+  holds ex t being object st ordered_pair(x,t) in R & ordered_pair(t,z) in P
+proof
+  let R, P, X be set;
+  Paths: (for x, y, z being object st
+    (x in X & ordered_pair(x,y) in R) & ordered_pair(y,z) in P
+    holds ex t being object st ordered_pair(x,t) in R & ordered_pair(t,z) in P)
+  proof
+    let x, y, z be object;
+    assume Steps: (x in X & ordered_pair(x,y) in R) & ordered_pair(y,z) in P;
+    take y;
+    thus thesis by Steps;
+  end;
+  thus thesis by Paths;
+end;

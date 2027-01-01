@@ -1,0 +1,34 @@
+:: MML 5.106.1517, RELAT_1 T30.
+:: The first edge can change graphs without changing the connecting point.
+import base.relations;
+import base.subset;
+
+theorem CompositionFirstInclusion:
+  for P, Q, R being set st P c= Q holds
+    ((for p being object st p in P holds ex a, b being object st p = ordered_pair(a,b)) &
+     (for p being object st p in Q holds ex a, b being object st p = ordered_pair(a,b)) &
+     (for p being object st p in R holds ex a, b being object st p = ordered_pair(a,b)))
+    implies
+    (for x, y, z being object st ordered_pair(x,y) in P & ordered_pair(y,z) in R
+      holds ex t being object st ordered_pair(x,t) in Q & ordered_pair(t,z) in R)
+proof
+  let P, Q, R be set;
+  assume Bound: P c= Q;
+  Transfer: (for p being object st p in P holds p in Q)
+  proof
+    thus thesis by Bound, SubsetDef;
+  end;
+  Paths: (for x, y, z being object st ordered_pair(x,y) in P & ordered_pair(y,z) in R
+    holds ex t being object st ordered_pair(x,t) in Q & ordered_pair(t,z) in R)
+  proof
+    let x, y, z be object;
+    assume Edges: ordered_pair(x,y) in P & ordered_pair(y,z) in R;
+    First: (ordered_pair(x,y) in P implies ordered_pair(x,y) in Q)
+    proof
+      thus thesis by Transfer;
+    end;
+    take y;
+    thus thesis by Edges, First;
+  end;
+  thus thesis by Paths;
+end;

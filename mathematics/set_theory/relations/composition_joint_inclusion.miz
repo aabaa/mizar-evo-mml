@@ -1,0 +1,43 @@
+:: MML 5.106.1517, RELAT_1 T31.
+:: Transfer both edges separately, then exhibit a single connecting point.
+import base.relations;
+import base.subset;
+
+theorem CompositionJointInclusion:
+  for P, Q, R, S being set st P c= R & Q c= S holds
+    ((for p being object st p in P holds ex a, b being object st p = ordered_pair(a,b)) &
+     (for p being object st p in Q holds ex a, b being object st p = ordered_pair(a,b)) &
+     (for p being object st p in R holds ex a, b being object st p = ordered_pair(a,b)) &
+     (for p being object st p in S holds ex a, b being object st p = ordered_pair(a,b)))
+    implies
+    (for x, y, z being object st ordered_pair(x,y) in P & ordered_pair(y,z) in Q
+      holds ex t being object st ordered_pair(x,t) in R & ordered_pair(t,z) in S)
+proof
+  let P, Q, R, S be set;
+  assume Bounds: P c= R & Q c= S;
+  Left: (for p being object st p in P holds p in R)
+  proof
+    thus thesis by Bounds, SubsetDef;
+  end;
+  Right: (for p being object st p in Q holds p in S)
+  proof
+    thus thesis by Bounds, SubsetDef;
+  end;
+  Paths: (for x, y, z being object st ordered_pair(x,y) in P & ordered_pair(y,z) in Q
+    holds ex t being object st ordered_pair(x,t) in R & ordered_pair(t,z) in S)
+  proof
+    let x, y, z be object;
+    assume Edges: ordered_pair(x,y) in P & ordered_pair(y,z) in Q;
+    First: (ordered_pair(x,y) in P implies ordered_pair(x,y) in R)
+    proof
+      thus thesis by Left;
+    end;
+    Second: (ordered_pair(y,z) in Q implies ordered_pair(y,z) in S)
+    proof
+      thus thesis by Right;
+    end;
+    take y;
+    thus thesis by Edges, First, Second;
+  end;
+  thus thesis by Paths;
+end;

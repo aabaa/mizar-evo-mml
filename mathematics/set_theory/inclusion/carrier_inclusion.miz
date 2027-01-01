@@ -1,0 +1,9 @@
+:: MML 5.106.1517, SUBSET_1 T2.
+:: Each member of A lies in the region where the transfer rule applies.
+import base.subset;
+
+theorem CarrierInclusion:
+  for E, A, B being set st A c= E & B c= E &
+    (for x being object st x in E holds (x in A implies x in B))
+  holds A c= B
+  by SubsetDef;

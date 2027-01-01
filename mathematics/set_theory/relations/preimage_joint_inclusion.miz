@@ -1,0 +1,41 @@
+:: MML 5.106.1517, RELAT_1 T145.
+:: Transport the edge and its target membership independently.
+import base.relations;
+import base.subset;
+
+theorem PreimageJointInclusion:
+  for P, R, X, Y being set st P c= R & X c= Y holds
+    ((for p being object st p in P holds ex a, b being object st p = ordered_pair(a,b)) &
+     (for p being object st p in R holds ex a, b being object st p = ordered_pair(a,b)))
+    implies
+    (for x, y being object st ordered_pair(x,y) in P & y in X
+      holds ex z being object st ordered_pair(x,z) in R & z in Y)
+proof
+  let P, R, X, Y be set;
+  assume Bounds: P c= R & X c= Y;
+  Edges: (for p being object st p in P holds p in R)
+  proof
+    thus thesis by Bounds, SubsetDef;
+  end;
+  Targets: (for t being object st t in X holds t in Y)
+  proof
+    thus thesis by Bounds, SubsetDef;
+  end;
+  Transfer: (for x, y being object st ordered_pair(x,y) in P & y in X
+    holds ex z being object st ordered_pair(x,z) in R & z in Y)
+  proof
+    let x, y be object;
+    assume Hit: ordered_pair(x,y) in P & y in X;
+    Edge: (ordered_pair(x,y) in P implies ordered_pair(x,y) in R)
+    proof
+      thus thesis by Edges;
+    end;
+    Target: (y in X implies y in Y)
+    proof
+      thus thesis by Targets;
+    end;
+    take y;
+    thus thesis by Hit, Edge, Target;
+  end;
+  thus thesis by Transfer;
+end;

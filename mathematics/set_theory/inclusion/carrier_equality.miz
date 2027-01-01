@@ -1,0 +1,10 @@
+:: MML 5.106.1517, SUBSET_1 T3.
+:: In either direction the starting set puts the test point in E.
+:: The conclusion compares membership at every object.
+import base.subset;
+
+theorem CarrierEquality:
+  for E, A, B being set st A c= E & B c= E &
+    (for x being object st x in E holds (x in A iff x in B))
+  holds for p being object holds (p in A iff p in B)
+  by SubsetDef;

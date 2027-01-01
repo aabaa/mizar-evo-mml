@@ -1,0 +1,26 @@
+:: MML 5.106.1517, SUBSET_1 T6.
+import base.relations;
+import base.subset;
+
+theorem CarrierIntersection:
+  for E, A, B, C being set st A c= E & B c= E & C c= E holds
+    ((for x being object st x in E holds (x in A iff (x in B & x in C)))
+      implies A = set_intersection(B,C))
+proof
+  let E, A, B, C be set;
+  assume Bounds: A c= E & B c= E & C c= E;
+  :: Represent each point of A by itself in the carrier.
+  Left: (for p being object st p in A holds ex q being object st q in E & q = p)
+  proof
+    let p be object;
+    assume Point: p in A;
+    take p;
+    thus thesis by Point, Bounds, SubsetDef;
+  end;
+  :: Membership in just the first factor suffices on the reverse path.
+  Right: (B c= E)
+  proof
+    thus thesis by Bounds;
+  end;
+  thus thesis by Left, Right, SubsetDef, SetIntersectionDef;
+end;
